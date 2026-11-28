@@ -2996,6 +2996,7 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .widget-tip-steps { list-style: none; margin: 2px 0 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; width: 100%; text-align: left; border-radius: 20px; background: rgba(40, 20, 110, 0.25); }
 .widget-tip-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; font-weight: 700; line-height: 1.4; }
 .widget-tip-steps b { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #7654d9; font-size: 13px; }
+.dark-tip .streak-welcome-berri { width: 150px; height: auto; }
 .widget-tip-later { min-height: 44px; padding: 0 16px; color: #fff; font-weight: 800; font-size: 15px; opacity: 0.9; background: none; border: 0; }
 @media (prefers-reduced-motion: reduce) { .widget-tip-preview { animation: none; } }
 

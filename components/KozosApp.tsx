@@ -55,6 +55,8 @@ import { useRun } from "./useRun";
 import Celebration, { type CelebrationItem } from "./Celebration";
 import StreakWelcome from "./StreakWelcome";
 import WidgetTip from "./WidgetTip";
+import DarkTip from "./DarkTip";
+import { darkTipDue, darkTipSeen } from "@/lib/darkTip";
 import { useAppetite } from "./world/BerriHome";
 import { hasWidget } from "@/lib/nativeBridge";
 import { widgetTipDone, widgetTipDue, widgetTipLater } from "@/lib/widgetTip";
@@ -249,6 +251,8 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   const todayFree = tab === "home" && !askReminder && !quest && !reward && !detail && !nextCelebration && !inviteOpen && !composerOpen;
   // In the iPhone app, on a later visit (never right after the greeting): Berri can live on the Home Screen too.
   const [widgetTip, setWidgetTip] = useState(false);
+  // Once per device, also on a later visit: the dark theme is here (before the widget tip).
+  const [darkTip, setDarkTip] = useState(false);
   const tipChecked = useRef(false);
   const scenePicked = snapshot.me.scenePicked;
   useEffect(() => {
@@ -260,7 +264,8 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     }
     if (tipChecked.current) return;
     tipChecked.current = true;
-    if (scenePicked && hasWidget() && widgetTipDue(meId, view.today)) setWidgetTip(true);
+    if (scenePicked && darkTipDue()) setDarkTip(true);
+    else if (scenePicked && hasWidget() && widgetTipDue(meId, view.today)) setWidgetTip(true);
   }, [todayFree, meId, view.today, view.streak, scenePicked]);
   const closeStreakWelcome = useCallback(() => setStreakWelcome(null), []);
 
@@ -273,7 +278,8 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   }, []);
   const settledIn = [...view.facts.myActiveDates].some(day => day < view.today)
     || view.dailyDoneByMe || view.journey.doneToday || !!view.goalState?.doneToday;
-  const showEmailAsk = emailAsk === "ask" && todayFree && settledIn && scenePicked && !streakWelcome && !widgetTip;
+  const showEmailAsk = emailAsk === "ask" && todayFree && settledIn && scenePicked && !streakWelcome && !widgetTip && !darkTip;
+  const closeDarkTip = useCallback(() => { darkTipSeen(); setDarkTip(false); }, []);
   const tipDone = useCallback(() => { widgetTipDone(meId); setWidgetTip(false); }, [meId]);
   const tipLater = useCallback(() => { widgetTipLater(meId, view.today); setWidgetTip(false); }, [meId, view.today]);
   const appetite = useAppetite(view);
@@ -607,6 +613,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
       {widgetTip && todayFree && !streakWelcome && (
         <WidgetTip streak={view.streak.current} bites={appetite.mealsToday.length} wear={wornHeadItem(snapshot.wardrobe)} onDone={tipDone} onLater={tipLater} />
       )}
+      {darkTip && todayFree && !streakWelcome && <DarkTip onDone={closeDarkTip} />}
       {showEmailAsk && <EmailReminderPrompt notify={notify} onDone={() => setEmailAsk("done")} />}
       {toast && <Toast key={toast.id} message={toast.message} />}
       {nextCelebration && !quest && !reward && <Celebration key={`${nextCelebration.kind}:${nextCelebration.id}`} item={nextCelebration} onDone={finishCelebration} />}

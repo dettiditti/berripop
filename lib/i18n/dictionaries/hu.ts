@@ -868,6 +868,14 @@ export const hu: Dictionary = {
     grow: { name: "Fejlődés", tagline: "Tegyél egy apró lépést előre." },
   },
 
+  darkTip: {
+    title: "Itt a sötét téma",
+    body: "Esti naplózáshoz, vagy csak mert jobban szereted: mostantól sötétben is használhatod a Berripopot. A Ma oldal tetején lévő gombbal vagy a Beállításokban bármikor válthatsz.",
+    tryIt: "Kipróbálom",
+    stayLight: "Maradok a világosnál",
+    keepDark: "Szuper, maradjon így",
+    toLight: "Inkább világos",
+  },
   widgetTip: {
     title: "Vidd magaddal Berrit!",
     body: "Tedd ki Berrit a kezdőképernyődre. Egy pillantással látod, éhes-e, és hány napos a szikrád.",

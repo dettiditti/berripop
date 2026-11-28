@@ -874,6 +874,14 @@ export const en = {
     grow: { name: "Grow", tagline: "Take one small step forward." },
   },
 
+  darkTip: {
+    title: "Dark theme is here",
+    body: "For journaling in the evening, or just because you like it: you can now use Berripop in the dark. Switch any time with the button at the top of Today or in Settings.",
+    tryIt: "Try it",
+    stayLight: "Stay with light",
+    keepDark: "Great, keep it",
+    toLight: "Light, please",
+  },
   widgetTip: {
     title: "Take Berri with you!",
     body: "Put Berri on your Home Screen. At a glance you'll see whether Berri is hungry and how long your spark is.",
