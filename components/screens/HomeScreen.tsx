@@ -17,6 +17,7 @@ import RelationshipHomeCard from "../relationship/RelationshipHomeCard";
 import CheckinCard from "../checkin/CheckinCard";
 import Feed from "../Feed";
 import StarChip from "../StarChip";
+import ThemeToggle from "../ThemeToggle";
 import StreakIndicator from "../StreakIndicator";
 import ThemeGlyph from "../world/ThemeGlyph";
 import BerriHome from "../world/BerriHome";
@@ -112,7 +113,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
           <span className="eyebrow">{td.eyebrow}</span>
           <h1>{view.snapshot.me.name ? t(td.titleNamed, { name: view.snapshot.me.name }) : td.title}</h1>
         </div>
-        <div className="home-chips"><StreakIndicator streak={view.streak} /><StarChip wardrobe={view.snapshot.wardrobe} onOpen={openChest} /></div>
+        <div className="home-chips"><ThemeToggle /><StreakIndicator streak={view.streak} /><StarChip wardrobe={view.snapshot.wardrobe} onOpen={openChest} /></div>
       </header>
 
       <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} />

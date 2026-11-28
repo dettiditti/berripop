@@ -16,6 +16,7 @@ import AboutYouCard from "./AboutYouCard";
 import SceneCard from "./SceneCard";
 import SubscriptionCard from "./billing/SubscriptionCard";
 import LanguageSelector from "./LanguageSelector";
+import ThemeSelector from "./ThemeSelector";
 import { Toast } from "./Modals";
 
 /** Signed-in settings: account, language, subscription (Stripe portal), legal links, data export and account deletion. */
@@ -126,6 +127,8 @@ export default function SettingsPage() {
             <SceneCard initial={snapshot.me.scene} notify={notify} />
 
             <LanguageSelector persist onChanged={notify} />
+
+            <ThemeSelector onChanged={notify} />
 
             <ReminderCard notify={notify} />
             <EmailReminderCard notify={notify} />

@@ -379,6 +379,12 @@ button.avatar:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ton
 .xp-chip { color: #9a6a00; border-color: var(--sun-soft); background: #fffaf0; }
 .star-chip { color: #b8860b; border-color: var(--sun-soft); background: #fffaf0; font-family: inherit; line-height: inherit; cursor: pointer; }
 .star-chip:active { transform: scale(0.96); }
+/* Light / dark switch on Today (components/ThemeToggle.tsx): a round chip beside the spark and the stars. */
+.theme-chip {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0;
+  background: var(--chip-bg, var(--paper)); border: var(--chip-border, 2px solid var(--line)); color: var(--purple-text, var(--purple-dark)); cursor: pointer;
+}
+.theme-chip:active { transform: scale(0.94); }
 .star-chip:focus-visible { outline: 3px solid var(--sun-soft); outline-offset: 2px; }
 @keyframes flicker { 50% { transform: scale(1.1) rotate(-4deg); } }
 
@@ -870,6 +876,8 @@ button.avatar:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ton
   transition: background 0.15s, color 0.15s, transform 0.1s, box-shadow 0.15s;
 }
 .segmented-option:active { transform: scale(0.97); }
+.segmented--theme { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.segmented--theme .segmented-option { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; padding: 8px 4px; }
 .segmented-option.is-active { background: #fff; color: var(--purple-dark); box-shadow: 0 3px 0 var(--lavender-line); }
 .field-hint { margin: 0; font-size: 13px; font-weight: 800; color: var(--coral-dark); }
 .quest-flow-actions .field-hint { align-self: flex-start; }

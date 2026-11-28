@@ -1,0 +1,64 @@
+/*
+ * Dark theme: hand-tuned tokens and fixes on top of the generated
+ * app/theme-dark.css. Same prefix: dark only on the app's own screens.
+ * Night palette: deep plum, the same brand colours, soft light ink.
+ */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) {
+  color-scheme: dark;
+  --cream: #16121f; --cream-2: #1b1626; --paper: #221c2e;
+  --ink: #efe9fb; --ink-2: #cfc6e2; --muted: #a79dbb;
+  --line: #3a3149;
+  --purple-soft: #2c2342; --lavender: #211a30; --lavender-line: #3d3354;
+  --coral-soft: #3a221e; --mint-soft: #15312a; --sun-soft: #3a2f12; --sky-soft: #172a40;
+  /* Brand colours as text: light enough to read on the night surfaces. */
+  --purple-text: #b9a3ff; --coral-text: #ff9e87; --mint-text: #5fe0b6; --sun-text: #ffd76a; --sky-text: #8cc0ff;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .app {
+  --cream: #16121f; --ink: #efe9fb; --ink-2: #cfc6e2; --muted: #a79dbb;
+  --purple-soft: #2c2342; --lavender: #211a30; --lavender-line: #3d3354;
+  --glass-strong: rgba(34, 28, 46, 0.9);
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --glass-line: #352c45;
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --glass-shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --card-bg: rgba(38, 31, 52, 0.78);
+  --chip-bg: rgba(46, 38, 62, 0.72);
+  --ghost-bg: rgba(46, 38, 62, 0.72);
+}
+
+/* The tone colours as text (chips, nav, headings in a tone). */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .tone-purple { --tone-text: var(--purple-text); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .tone-coral { --tone-text: var(--coral-text); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .tone-mint { --tone-text: var(--mint-text); --tone-ink: #10241e; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .tone-sun { --tone-text: var(--sun-text); --tone-ink: #2b2140; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .tone-sky { --tone-text: var(--sky-text); }
+
+/* The light ambient glow behind the app becomes a faint night glow. */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .app::before {
+  background:
+    radial-gradient(42vmax 42vmax at -6% -10%, rgba(118, 84, 217, 0.22), transparent 70%),
+    radial-gradient(30vmax 30vmax at 104% 12%, rgba(255, 122, 92, 0.1), transparent 70%),
+    radial-gradient(30vmax 30vmax at 40% 108%, rgba(45, 212, 160, 0.08), transparent 70%),
+    #16121f;
+}
+html[data-theme="dark"]:has(.app, .splash, .settings-page) body {
+  background: #16121f;
+  background-image: none;
+}
+
+/* Light islands (see LIGHT_ISLANDS in scripts/build-dark-theme.mjs): the celebrations and Berri's intro keep their day colours. */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.berri-stage, .streak-welcome, .celebrate, .celebration) {
+  color-scheme: light;
+  --cream: #fffaf5; --cream-2: #fff1de; --paper: #ffffff;
+  --ink: #302943; --ink-2: #514868; --muted: #8a8199; --line: #e9e0f0;
+  --purple: #7654d9; --purple-dark: #5a3cb8; --purple-soft: #ece5fd; --lavender: #f3eefe; --lavender-line: #e4daf9;
+  --coral-soft: #ffe6de; --mint-soft: #dbf7ec; --sun-soft: #fff3cc; --sky-soft: #e2efff;
+  --purple-text: #5a3cb8; --coral-text: #e0573a; --mint-text: #16a77a; --sun-text: #e3a400; --sky-text: #2a78dc;
+  --glass-strong: rgba(255, 252, 250, 0.86); --glass-edge: rgba(255, 255, 255, 0.8); --glass-line: #e9e0f0;
+  --card-bg: rgba(255, 255, 255, 0.7); --chip-bg: rgba(255, 255, 255, 0.66); --ghost-bg: rgba(255, 255, 255, 0.66);
+}
+
+/* The chosen option of a switch (language, theme, chapters): a lifted purple tint, so it reads at a glance. */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .segmented-option.is-active { background: var(--purple-soft); color: var(--purple-text); }

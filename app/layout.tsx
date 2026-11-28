@@ -7,7 +7,10 @@ import { defaultLocale, isLocale, LOCALE_COOKIE, type Locale } from "@/lib/i18n/
 import { LocaleProvider } from "@/lib/i18n/client";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isNativeApp } from "@/lib/native";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
+import "./theme-dark.css";
+import "./theme-dark-overrides.css";
 
 const d = getDictionary(defaultLocale);
 
@@ -95,6 +98,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     >
       <html lang={locale} data-app={inApp ? "" : undefined} suppressHydrationWarning>
         <body>
+          {/* Light or dark theme before anything is drawn (Settings → Megjelenés; lib/theme.ts). */}
+          <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
           {/* Reports uncaught page errors (type, short message, code location, path) to the server logs: never the member or anything typed. */}
           <script dangerouslySetInnerHTML={{ __html: ERROR_REPORTER }} />
           <LocaleProvider locale={locale}>{children}</LocaleProvider>
