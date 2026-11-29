@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { hapticSuccess, pushPermission, pushToken } from "@/lib/nativeBridge";
@@ -39,6 +39,8 @@ export default function ReminderPrompt({ onClose, notify }: { onClose: () => voi
   const r = d.appStart.reminder;
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Set on the first answer: a tap that reaches the backdrop under iOS's own permission dialog is not a second one.
+  const answered = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -56,12 +58,16 @@ export default function ReminderPrompt({ onClose, notify }: { onClose: () => voi
   }, []);
 
   function close() {
+    if (answered.current) return;
+    answered.current = true;
     log("reminder_prompt_answered", "no");
     markAsked();
     onClose();
   }
 
   async function yes() {
+    if (answered.current) return;
+    answered.current = true;
     setBusy(true);
     markAsked();
     log("reminder_prompt_answered", "yes");
