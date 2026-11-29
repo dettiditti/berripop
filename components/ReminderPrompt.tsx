@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { hapticSuccess, pushPermission, pushToken } from "@/lib/nativeBridge";
-import { setPushReminderAction } from "@/lib/server/actions";
+import { setPushReminderAction, trackAction } from "@/lib/server/actions";
 import BerripopMascot from "./berripop/BerripopMascot";
 import { Sheet } from "./Modals";
 
 const ASKED = "berripop.reminderAsked";
+
+const log = (event: string, context: string) => void trackAction(event, context).catch(() => {});
 
 function askedBefore(): boolean {
   try {
@@ -41,9 +43,10 @@ export default function ReminderPrompt({ onClose, notify }: { onClose: () => voi
   useEffect(() => {
     let live = true;
     (async () => {
-      if (askedBefore()) return onClose();
+      if (askedBefore()) { log("reminder_prompt_checked", "asked_before"); return onClose(); }
       const permission = await pushPermission();
       if (!live) return;
+      log("reminder_prompt_checked", permission);
       // Only a phone that has never been asked: a yes or no given before is respected.
       if (permission !== "prompt") return onClose();
       setShow(true);
@@ -53,6 +56,7 @@ export default function ReminderPrompt({ onClose, notify }: { onClose: () => voi
   }, []);
 
   function close() {
+    log("reminder_prompt_answered", "no");
     markAsked();
     onClose();
   }
@@ -60,14 +64,18 @@ export default function ReminderPrompt({ onClose, notify }: { onClose: () => voi
   async function yes() {
     setBusy(true);
     markAsked();
+    log("reminder_prompt_answered", "yes");
     try {
       const tk = await pushToken();
-      if (tk === "denied") notify(r.denied);
-      else if (tk && (await setPushReminderAction(tk, true, Intl.DateTimeFormat().resolvedOptions().timeZone)).ok) {
+      if (tk === "denied") { log("push_permission_result", "denied"); notify(r.denied); }
+      else if (!tk) { log("push_permission_result", "no_token"); notify(d.settings.reminderError); }
+      else if ((await setPushReminderAction(tk, true, Intl.DateTimeFormat().resolvedOptions().timeZone)).ok) {
+        log("push_permission_result", "saved");
         hapticSuccess();
         notify(r.on);
-      } else notify(d.settings.reminderError);
+      } else { log("push_permission_result", "save_failed"); notify(d.settings.reminderError); }
     } catch {
+      log("push_permission_result", "error");
       notify(d.settings.reminderError);
     }
     onClose();

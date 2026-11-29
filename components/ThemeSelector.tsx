@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
+import { trackAction } from "@/lib/server/actions";
 import { readThemePref, setThemePref, themePrefs, type ThemePref } from "@/lib/theme";
 
 const ICONS = { system: Monitor, light: Sun, dark: Moon } as const;
 
-/** Light, dark or the device's theme. Kept on this device only (see lib/theme.ts). */
+/** Light, dark or the device's theme. Kept on this device (see lib/theme.ts); only the choice is counted. */
 export default function ThemeSelector({ onChanged }: { onChanged?: (message: string) => void }) {
   const { d } = useI18n();
   const s = d.settings;
@@ -19,6 +20,7 @@ export default function ThemeSelector({ onChanged }: { onChanged?: (message: str
   function choose(next: ThemePref) {
     if (next === pref) return;
     setThemePref(next);
+    void trackAction("theme_chosen", next).catch(() => {});
     setPref(next);
     onChanged?.(s.themeChanged);
   }

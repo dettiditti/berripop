@@ -161,6 +161,8 @@ const CLIENT_EVENTS = new Set<string>([
   "signup_page_viewed", "signup_form_started", "signup_submitted", "signup_social_clicked", "signup_verify_viewed", "signup_error_shown", "signup_error_field",
   // Landing page App Store links, also before sign-in.
   "app_store_clicked",
+  // iPhone reminder sheet and permission; theme choice.
+  "reminder_prompt_checked", "reminder_prompt_answered", "push_permission_result", "theme_chosen",
 ]);
 export async function trackAction(event: string, context?: string): Promise<void> {
   if (!CLIENT_EVENTS.has(event)) return;
@@ -179,6 +181,13 @@ export async function trackPlanSelectedAction(plan: string, interval: string, co
 export async function appOpenedAction(): Promise<void> {
   const userId = await requireUserId();
   if (userId) await trackDaily(userId, "app_opened");
+}
+
+/** Once per member per local day: this device's push permission (iPhone app) or theme in use. */
+export async function trackDeviceStateAction(event: "push_state" | "theme_in_use", context: string): Promise<void> {
+  if (event !== "push_state" && event !== "theme_in_use") return;
+  const userId = await requireUserId();
+  if (userId) await trackDaily(userId, event, { context });
 }
 
 /* ---------- Circles ---------- */

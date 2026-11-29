@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useI18n } from "@/lib/i18n/client";
+import { trackAction } from "@/lib/server/actions";
 import { setThemePref } from "@/lib/theme";
 import { poseSrc } from "./berripop/BerriVideo";
 
@@ -22,7 +23,7 @@ export default function DarkTip({ onDone }: { onDone: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onDone]);
 
-  const choose = (pref: "light" | "dark") => { setThemePref(pref); onDone(); };
+  const choose = (pref: "light" | "dark") => { setThemePref(pref); void trackAction("theme_chosen", pref).catch(() => {}); onDone(); };
 
   return (
     <div className="streak-welcome widget-tip dark-tip" role="dialog" aria-modal="true" aria-labelledby="dark-tip-title" onClick={e => { if (e.target === e.currentTarget) onDone(); }}>

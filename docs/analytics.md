@@ -39,6 +39,12 @@ sets `user_id` to null, so counts stay but the person is gone.
 | `thought_dissector_premium_clicked` | The Premium button in the Gondolatboncoló was pressed | `thought` |
 | `signup_page_viewed` / `signup_form_started` / `signup_submitted` / `signup_verify_viewed` / `signup_error_shown` | Sign-up page, **before an account exists, so without a member id**; each once per browser tab (`components/auth/SignUpTracker.tsx`) | `app` in the iPhone app, else – |
 | `app_store_clicked` | A tap on an App Store link on the landing page, **without a member id or cookie**; once per link per browser tab (`components/landing/AppDownload.tsx`) | `landing_strip` (the strip under the hero buttons) or `landing_phone` (the tag on the phone picture) |
+| `reminder_prompt_checked` | iPhone app, right after the path is accepted: whether the "Shall I remind you tomorrow?" sheet could show (`components/ReminderPrompt.tsx`) | `prompt` (shown), `granted` / `denied` (iOS already answered, not shown), `unavailable` (no push plugin), `asked_before` (this phone was asked already) |
+| `reminder_prompt_answered` | The member's answer on that sheet (a tap outside counts as no) | `yes` or `no` |
+| `push_permission_result` | After a yes on the sheet, or switching reminders on in Settings: what iOS and saving the token did | `saved`, `denied` (iOS refused), `no_token` (iOS gave no token), `save_failed`, `error`; `settings_` prefix from Settings |
+| `push_state` | Once a day per member, in the iPhone app: this phone's notification permission | `granted`, `denied`, `prompt` (never asked), `unavailable` |
+| `theme_chosen` | A theme picked in Settings, with the toggle on Today, or on the dark-theme tip | `light`, `dark` or `system` |
+| `theme_in_use` | Once a day per member: the theme the app is drawn in | `light` / `dark` (chosen), `system_light` / `system_dark` (following the device) |
 | `signup_error_field` | Sign-up page, with each error shown: which part of the form it belongs to, from Clerk's class names only (never the message or what was typed); once per field per browser tab | `password`, `email`, `code` (email code), `form` (an alert above the form), `other`; with an `app_` prefix in the iPhone app |
 | `signup_social_clicked` | A Google or Apple button was tapped on the sign-up page (anonymous, once per tab) | `google`, `apple` or `social` |
 | `pricing_viewed`, `upgrade_prompt_*`, `checkout_*`, `subscription_canceled`, `plan_changed`, `ai_allowance_reached`, `premium_feature_requested` | Subscription funnel | where it came from |

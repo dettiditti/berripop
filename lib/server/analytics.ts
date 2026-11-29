@@ -25,6 +25,16 @@ export const FUNNEL_EVENTS = [
   "app_store_clicked",
   // Advent calendar: a window opened (no day, no content).
   "advent_window_opened",
+  // iPhone app reminders: the "Shall I remind you?" sheet after the path is ready (context: this phone's
+  // permission when it was due, which decides whether it shows), the answer, and what iOS and saving the
+  // token did (also from the Settings switch, "settings_" prefix). Once a day: this phone's permission.
+  "reminder_prompt_checked",
+  "reminder_prompt_answered",
+  "push_permission_result",
+  "push_state",
+  // Light or dark: a choice made (context: the choice), and once a day the theme in use on this device.
+  "theme_chosen",
+  "theme_in_use",
   "first_goal_created",
   "first_entry_saved",
   "first_reflection_received",
@@ -109,6 +119,11 @@ const CONTEXTS = new Set([
   "password", "email", "code", "form", "other", "app_password", "app_email", "app_code", "app_form", "app_other",
   // Kapcsolati világ features (PREMIUM_FEATURES in lib/relationship/types.ts).
   "relationship", "love_detail", "attachment_detail", "reflection", "trigger", "translator", "growth",
+  // Push permission and reminder answers (reminder_prompt_*, push_permission_result, push_state).
+  "prompt", "granted", "denied", "unavailable", "asked_before", "yes", "no", "saved", "no_token", "save_failed", "error",
+  "settings_saved", "settings_denied", "settings_no_token", "settings_save_failed", "settings_error",
+  // Theme (theme_chosen, theme_in_use).
+  "light", "dark", "system", "system_light", "system_dark",
 ]);
 export const isTrackContext = (c: string | undefined) => !!c && CONTEXTS.has(c);
 

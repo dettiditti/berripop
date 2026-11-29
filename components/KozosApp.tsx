@@ -15,7 +15,7 @@ import { termsPrompt, type LegalStatus } from "@/lib/legal/records";
 import type { AssessmentState } from "@/lib/assessment/types";
 import type { JournalState } from "@/lib/journal/types";
 import {
-  aiFollowUpAction, appOpenedAction, buildGoalJourneyAction, translateGoalJourneyAction, getAssessmentAction, getJournalAction, getLegalStatusAction, getMilestonesAction, getSnapshotAction, importMomentsAction, saveAnswerAction,
+  aiFollowUpAction, appOpenedAction, trackDeviceStateAction, buildGoalJourneyAction, translateGoalJourneyAction, getAssessmentAction, getJournalAction, getLegalStatusAction, getMilestonesAction, getSnapshotAction, importMomentsAction, saveAnswerAction,
   savePersonalAnswerAction, setAsideDailyAction, shareAnswerAction,
   getEmailReminderAction,
 } from "@/lib/server/actions";
@@ -58,7 +58,8 @@ import WidgetTip from "./WidgetTip";
 import DarkTip from "./DarkTip";
 import { darkTipDue, darkTipSeen } from "@/lib/darkTip";
 import { useAppetite } from "./world/BerriHome";
-import { hasWidget } from "@/lib/nativeBridge";
+import { hasWidget, pushPermission } from "@/lib/nativeBridge";
+import { readThemePref } from "@/lib/theme";
 import { widgetTipDone, widgetTipDue, widgetTipLater } from "@/lib/widgetTip";
 import { wornHeadItem } from "@/lib/wardrobe";
 import { claimStreakWelcome, streakWelcomeKind, type StreakWelcomeKind } from "@/lib/streakWelcome";
@@ -342,6 +343,14 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
 
   // Counted once a day on the server (retention); never blocks the app.
   useEffect(() => { appOpenedAction().catch(() => {}); }, []);
+
+  // Also once a day: the theme in use here and, in the iPhone app, this phone's push permission (no content).
+  useEffect(() => {
+    const pref = readThemePref();
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    trackDeviceStateAction("theme_in_use", pref === "system" ? (dark ? "system_dark" : "system_light") : pref).catch(() => {});
+    if (isNativeApp(navigator.userAgent)) pushPermission().then(p => trackDeviceStateAction("push_state", p)).catch(() => {});
+  }, []);
 
   // Inner World moments saved on this device move to the account once.
   useEffect(() => {

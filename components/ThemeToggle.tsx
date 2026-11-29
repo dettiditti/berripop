@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
+import { trackAction } from "@/lib/server/actions";
 import { setThemePref } from "@/lib/theme";
 
 /** Follows the theme on <html> (also when the device switches while "Rendszer" is chosen). */
@@ -19,7 +20,7 @@ export default function ThemeToggle() {
   const dark = useSyncExternalStore(subscribe, isDark, () => false);
   const label = dark ? d.settings.themeToLight : d.settings.themeToDark;
   return (
-    <button type="button" className="theme-chip" onClick={() => setThemePref(dark ? "light" : "dark")} aria-label={label} title={label}>
+    <button type="button" className="theme-chip" onClick={() => { const next = dark ? "light" : "dark"; setThemePref(next); void trackAction("theme_chosen", next).catch(() => {}); }} aria-label={label} title={label}>
       {dark ? <Sun size={18} strokeWidth={2.4} aria-hidden /> : <Moon size={18} strokeWidth={2.4} aria-hidden />}
     </button>
   );

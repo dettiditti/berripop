@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { pushPermission, pushToken } from "@/lib/nativeBridge";
-import { pushPrefsAction, sendTestPushAction, setPushPrefsAction, setPushReminderAction } from "@/lib/server/actions";
+import { pushPrefsAction, sendTestPushAction, setPushPrefsAction, setPushReminderAction, trackAction } from "@/lib/server/actions";
 import type { PushPrefs } from "@/lib/push/schedule";
 import NotifyKinds from "./NotifyKinds";
 import { useNativeApp } from "./useNativeApp";
@@ -49,17 +49,20 @@ export default function ReminderCard({ notify }: { notify: (message: string) => 
 
   async function change(on: boolean) {
     setBusy(true);
+    // Only switching on is logged: what iOS and saving the token did.
+    const log = (context: string) => { if (on) void trackAction("push_permission_result", `settings_${context}`).catch(() => {}); };
     try {
       let tk = token;
       if (on) {
         const r = await pushToken();
-        if (r === "denied") { setState("denied"); setBusy(false); return; }
+        if (r === "denied") { log("denied"); setState("denied"); setBusy(false); return; }
         tk = r;
       }
-      if (!tk) throw new Error("no token");
+      if (!tk) { log("no_token"); throw new Error("no token"); }
       setToken(tk);
       const r = await setPushReminderAction(tk, on, Intl.DateTimeFormat().resolvedOptions().timeZone);
-      if (!r.ok) throw new Error("not saved");
+      if (!r.ok) { log("save_failed"); throw new Error("not saved"); }
+      log("saved");
       setPrefs(r.on ? await pushPrefsAction(tk).catch(() => null) : null);
       setState(r.on ? "on" : "off");
       notify(s.reminderSaved);

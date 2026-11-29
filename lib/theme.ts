@@ -1,6 +1,7 @@
 /*
  * Light or dark theme of the app (Settings → Megjelenés). The choice lives in
- * this browser only (localStorage), nothing goes to the server. "system"
+ * this browser only (localStorage); the server only counts which theme is
+ * chosen and in use (theme_chosen, theme_in_use), never per-device state. "system"
  * follows the device. The resolved theme is `data-theme` on <html>; the dark
  * colours (app/theme-dark.css) apply only on the app's own screens, so the
  * landing, pricing, legal and sign-in pages stay light.
