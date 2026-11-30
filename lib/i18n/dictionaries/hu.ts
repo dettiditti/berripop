@@ -335,6 +335,7 @@ export const hu: Dictionary = {
       start: { title: "Ha mélyebbre mennél", body: "A Premiummal legfeljebb {goals} célon dolgozhatsz egyszerre, hetente {journal} naplóreflexiót és egy heti napló-összefoglalót kapsz, és a mentett gondolataidat is bevonhatod a reflexióba." },
       path: { title: "Dolgozz az utad minden célján", body: "A Premiummal legfeljebb {goals} célod lehet aktív egyszerre, így a javasolt célok mindegyikével haladhatsz, és hetente {journal} naplóreflexiót kapsz a lépéseidhez." },
       relationship: { title: "A teljes Kapcsolati világ a Premiummal", body: "Részletes elemzések, személyes AI-reflexió, trigger-térkép és kommunikációs fordító, hogy ne csak tudd, hanem értsd is, mi történik benned." },
+      trial_ending: { title: "Hamarosan véget ér a Premium-próbád", body: "{when} visszaállsz az ingyenes csomagra, terhelés nélkül. Minden megmarad, amit eddig létrehoztál. Ha továbbra is szeretnéd a Premium kereteit, most folytathatod." },
       offerPrice: "Premium: {price} / hó. Havonta megújul, bármikor lemondható.",
       offerCta: "Premium indítása: {price} / hó",
       compare: "Csomagok összehasonlítása",

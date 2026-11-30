@@ -1,11 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { ArrowRight, CalendarHeart, Check, Clock, Compass, HeartHandshake, Lock, NotebookPen, Sparkles, Sprout, UserPlus, Users } from "lucide-react";
 import { chapterNodes, chapterOf, journeyNodes } from "@/lib/content";
 import { berripopSays, type MessageKey } from "@/lib/berripop-messages";
 import { pathStartsToday, recommendNext } from "@/lib/domain/next";
 import type { View } from "@/lib/domain/view";
 import { useI18n } from "@/lib/i18n/client";
+import type { AccountDTO } from "@/lib/domain/types";
 import { questionText } from "@/lib/i18n/content";
 import { trackAction } from "@/lib/server/actions";
 import { goalNodes, goalRef } from "@/lib/journey/goal";
@@ -13,6 +15,8 @@ import type { Meal } from "@/lib/berriHunger";
 import { prefersReducedMotion } from "@/lib/motion";
 import AchievementBadge from "../AchievementBadge";
 import AdventCard from "../AdventCard";
+import UpgradePrompt from "../billing/UpgradePrompt";
+import { trialEndingWhen } from "@/lib/billing/trialEnding";
 import RelationshipHomeCard from "../relationship/RelationshipHomeCard";
 import CheckinCard from "../checkin/CheckinCard";
 import Feed from "../Feed";
@@ -115,6 +119,8 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
         </div>
         <div className="home-chips"><ThemeToggle /><StreakIndicator streak={view.streak} /><StarChip wardrobe={view.snapshot.wardrobe} onOpen={openChest} /></div>
       </header>
+
+      <TrialEnding account={view.snapshot.account} />
 
       <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} />
 
@@ -307,4 +313,19 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       )}
     </div>
   );
+}
+
+/**
+ * In the trial's last 24 hours: when it ends and how to keep Premium (the
+ * App Store plans in the iPhone app, the website's checkout elsewhere). It
+ * can be dismissed; nothing renews or is charged if the member does nothing.
+ */
+function TrialEnding({ account }: { account: AccountDTO }) {
+  const { locale } = useI18n();
+  const ent = account.entitlements;
+  // Read the clock after mounting, so the server and the first paint agree.
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => setNow(Date.now()), []);
+  const when = now === null ? null : trialEndingWhen(ent.tier === "trial" ? ent.trial.endsAt : null, now, locale);
+  return when ? <UpgradePrompt kind="trial_ending" timely vars={{ when }} /> : null;
 }

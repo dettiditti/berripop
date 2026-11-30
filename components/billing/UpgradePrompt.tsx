@@ -13,7 +13,7 @@ import { useNativeApp } from "../useNativeApp";
 import { Sheet } from "../Modals";
 import AppStorePaywall from "./AppStorePaywall";
 
-export type UpgradeKind = "goals" | "ai" | "summary" | "circles" | "journal" | "start" | "path" | "relationship";
+export type UpgradeKind = "goals" | "ai" | "summary" | "circles" | "journal" | "start" | "path" | "relationship" | "trial_ending";
 
 const key = (kind: UpgradeKind) => `kozos-upgrade-dismissed:${kind}`;
 
@@ -67,8 +67,10 @@ function wasDismissed(kind: UpgradeKind) {
  * Apple's own prices. Without the store (an older app version) a limit is
  * still explained in a neutral note.
  */
-export default function UpgradePrompt({ kind, vars = {}, force = false, atLimit = false, onAction }: {
+export default function UpgradePrompt({ kind, vars = {}, force = false, atLimit = false, timely = false, onAction }: {
   kind: UpgradeKind; vars?: Record<string, string | number>; force?: boolean; atLimit?: boolean;
+  /** Shown whenever it is due (like at a limit) but still dismissible, and not counted as a feature paywall (e.g. the trial's last day). */
+  timely?: boolean;
   /** Called when the member starts the trial, a checkout or the App Store plans from this offer (for attribution). */
   onAction?: () => void;
 }) {
@@ -80,7 +82,7 @@ export default function UpgradePrompt({ kind, vars = {}, force = false, atLimit 
   const price = money(PRICES.monthly.amount, PRICES.monthly.currency);
   const inApp = useNativeApp();
   const { activeDays, account, notify } = useContext(OfferContext);
-  const limit = atLimit || force;
+  const limit = atLimit || force || timely;
   const [storeOpen, setStoreOpen] = useState(false);
   const [storeReady, setStoreReady] = useState(false);
   useEffect(() => { setStoreReady(!!appStore()); }, []);
@@ -114,8 +116,8 @@ export default function UpgradePrompt({ kind, vars = {}, force = false, atLimit 
     setHidden(!allowed);
     if (!allowed) return;
     if (!limit) setSession(OFFER_CLAIM_KEY, kind);
-    countShown(kind, limit);
-  }, [kind, force, limit, activeDays, inApp, sellsInApp]);
+    countShown(kind, atLimit || force);
+  }, [kind, force, limit, atLimit, activeDays, inApp, sellsInApp]);
 
   if (inApp && !sellsInApp && !trialOpen) {
     const note = kind === "goals" || kind === "ai" ? d.billing.appLimits[kind] : null;

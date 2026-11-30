@@ -337,6 +337,7 @@ export const en = {
       circles: { title: "Own more circles with Premium", body: "Free lets you own one circle and join any number. Premium lets you own up to {n}." },
       start: { title: "If you'd like to go deeper", body: "With Premium you can work on up to {goals} goals at once, get {journal} journal reflections and a weekly journal summary every week, and include your saved thoughts in reflections." },
       path: { title: "Work on every goal of your path", body: "With Premium you can have up to {goals} active goals at once, so you can move forward on all suggested goals, with {journal} journal reflections a week for your steps." },
+      trial_ending: { title: "Your Premium trial ends soon", body: "On {when} you go back to Free, with no charge. Everything you've created stays. If you'd like to keep Premium's limits, you can continue now." },
       relationship: { title: "The full Relationship World with Premium", body: "Detailed analyses, a personal AI reflection, the trigger map and the communication translator, so you don't just know but understand what happens inside you." },
       offerPrice: "Premium: {price} / month. Renews monthly, cancel any time.",
       offerCta: "Start Premium: {price} / month",
