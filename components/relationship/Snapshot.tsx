@@ -204,8 +204,8 @@ function AreaCard({ title, area, value, band, tone }: { title: string; area: Sna
   );
 }
 
-export function SnapshotResultView({ record, onBack, onRetake, onDeleted, writeInJournal }: {
-  record: SnapshotRecordDTO; onBack: () => void; onRetake: () => void; onDeleted: () => void; writeInJournal: (s: string) => void;
+export function SnapshotResultView({ record, fresh = false, onBack, onRetake, onDeleted, writeInJournal }: {
+  record: SnapshotRecordDTO; fresh?: boolean; onBack: () => void; onRetake: () => void; onDeleted: () => void; writeInJournal: (s: string) => void;
 }) {
   const c = useRelCopy();
   const s = c.snap;
@@ -214,6 +214,7 @@ export function SnapshotResultView({ record, onBack, onRetake, onDeleted, writeI
   const r = record.result;
   const teaser = "teaser" in r;
   const [confirm, setConfirm] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(fresh);
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (teaser) trackOnce("premium_feature_previewed", "snapshot"); }, [teaser]);
 
@@ -247,7 +248,9 @@ export function SnapshotResultView({ record, onBack, onRetake, onDeleted, writeI
         )}
       </header>
 
-      {r.safety && <SnapshotSafetyCard />}
+      {r.safety && (helpOpen ? <SnapshotSafetyCard /> : (
+        <button type="button" className="btn btn--text btn--inline rel-safety-link" aria-expanded={false} onClick={() => setHelpOpen(true)}><ShieldCheck size={15} aria-hidden /> {s.safetyLink}</button>
+      ))}
 
       <section className="card rel-hero tone-purple">
         <BerriStill pose="care" className="rel-hero-berri" />

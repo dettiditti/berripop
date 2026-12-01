@@ -81,6 +81,9 @@ export function RelationshipWorld({ initial, goToday, notify, writeInJournal, to
   const show = useCallback((v: View) => { setView(v); window.scrollTo({ top: 0 }); }, []);
   const ctx = useMemo<RelCtx>(() => ({ state, setState, paywall: f => setPaywall(f), notify }), [state, notify]);
   const home = () => show("home");
+  // Just finished: the safety card opens in full once; on later visits it stays folded.
+  const [snapFresh, setSnapFresh] = useState(false);
+  const snapDone = () => { setSnapFresh(true); show("snap"); };
   return (
     <RelContext.Provider value={ctx}>
       <div className="rel-world">
@@ -91,10 +94,10 @@ export function RelationshipWorld({ initial, goToday, notify, writeInJournal, to
         {view === "attach" && (state.attachment ? <AttachmentResultView record={state.attachment} onBack={home} onRetake={() => show("attachQuiz")} /> : <AttachmentQuiz onBack={home} onDone={() => show("attach")} />)}
         {view === "trigger" && <TriggerMap onBack={home} />}
         {view === "translator" && <Translator onBack={home} />}
-        {state.snapshotEnabled && view === "snapQuiz" && <SnapshotQuiz onBack={home} onDone={() => show("snap")} toAttachment={() => show(state.attachment ? "attach" : "attachQuiz")} />}
+        {state.snapshotEnabled && view === "snapQuiz" && <SnapshotQuiz onBack={home} onDone={snapDone} toAttachment={() => show(state.attachment ? "attach" : "attachQuiz")} />}
         {state.snapshotEnabled && view === "snap" && (state.snapshot
-          ? <SnapshotResultView record={state.snapshot} onBack={home} onRetake={() => show("snapQuiz")} onDeleted={home} writeInJournal={writeInJournal} />
-          : <SnapshotQuiz onBack={home} onDone={() => show("snap")} toAttachment={() => show(state.attachment ? "attach" : "attachQuiz")} />)}
+          ? <SnapshotResultView record={state.snapshot} fresh={snapFresh} onBack={() => { setSnapFresh(false); home(); }} onRetake={() => show("snapQuiz")} onDeleted={home} writeInJournal={writeInJournal} />
+          : <SnapshotQuiz onBack={home} onDone={snapDone} toAttachment={() => show(state.attachment ? "attach" : "attachQuiz")} />)}
         {view === "snapSafety" && (
           <div className="stack">
             <button type="button" className="btn btn--text world-back" onClick={home}><ArrowLeft size={16} /> {c.back}</button>
