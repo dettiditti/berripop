@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "../db";
 import { appleSubscriptions, circleMembers, entitlementGrants, growthGoals, subscriptions } from "../db/schema";
 import { combinedEntitlements, type AppleRow } from "../billing/apple";
-import { allowance, PREMIUM_TRIAL, type Entitlements, type TrialGrant } from "../billing/entitlements";
+import { allowance, PREMIUM_TRIAL, testPremiumIds, withTestPremium, type Entitlements, type TrialGrant } from "../billing/entitlements";
 import { aiPeriodResets, type QuotaKey } from "../billing/plans";
 import { poolPeriod, poolsFor, type ReserveResult } from "../billing/quota";
 import { quotaUsage, releaseQuota, reserveQuota, settleQuota } from "./quota";
@@ -18,7 +18,7 @@ export async function getUserEntitlements(userId: string): Promise<Entitlements>
     appleRows(userId),
     trialGrant(userId),
   ]);
-  return combinedEntitlements(row ?? null, apple, new Date(), trial);
+  return withTestPremium(combinedEntitlements(row ?? null, apple, new Date(), trial), testPremiumIds(process.env.PREMIUM_TEST_USER_IDS).has(userId));
 }
 
 /** Before a migration has run its table does not exist (42P01): treated as empty. */

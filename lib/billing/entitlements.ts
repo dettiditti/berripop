@@ -79,6 +79,21 @@ export function entitlementsFrom(sub: SubscriptionRecord | null): Entitlements {
   };
 }
 
+/**
+ * Test accounts (PREMIUM_TEST_USER_IDS, comma-separated Clerk user ids) get
+ * Premium without a subscription, so the owner can try paid features. Only
+ * lifts a Free member; a real paid plan is left as it is. Nothing is stored
+ * and billing never sees it (source stays null, so no Stripe management).
+ */
+export function testPremiumIds(raw: string | undefined): Set<string> {
+  return new Set((raw ?? "").split(",").map(x => x.trim()).filter(Boolean));
+}
+
+export function withTestPremium(ent: Entitlements, isTestAccount: boolean): Entitlements {
+  if (!isTestAccount || ent.plan !== "free") return ent;
+  return { ...ent, plan: "premium", status: "test", tier: "premium", limits: PLAN_LIMITS.premium, source: null };
+}
+
 /** A Stripe status that currently grants the paid plan (including the past_due grace period). */
 export function isLiveStatus(status: string): boolean {
   return PREMIUM_STATUSES.has(status);

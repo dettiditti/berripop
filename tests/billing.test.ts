@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowance, entitlementsFrom, type SubscriptionRecord } from "../lib/billing/entitlements";
+import { allowance, entitlementsFrom, testPremiumIds, withTestPremium, type SubscriptionRecord } from "../lib/billing/entitlements";
 import { aiPeriodKey, aiPeriodResets, isPaidPlan, PLAN_LIMITS, planForLookupKey, PRICES, priceFor, stripeAmount } from "../lib/billing/plans";
 
 const sub = (over: Partial<SubscriptionRecord>): SubscriptionRecord => ({
@@ -118,5 +118,22 @@ describe("AI allowance", () => {
     expect(aiPeriodResets(wed)).toBe("2026-11-02");
     // Sunday late evening still belongs to the same week.
     expect(aiPeriodKey(new Date("2026-11-01T20:00:00Z"))).toBe("2026-10-26");
+  });
+});
+
+describe("test accounts (PREMIUM_TEST_USER_IDS)", () => {
+  it("parses a comma list, ignoring spaces and empties", () => {
+    expect([...testPremiumIds(" user_a, ,user_b ")]).toEqual(["user_a", "user_b"]);
+    expect(testPremiumIds(undefined).size).toBe(0);
+  });
+
+  it("lifts only a Free member to Premium, with no billing source; others unchanged", () => {
+    const free = entitlementsFrom(null);
+    const lifted = withTestPremium(free, true);
+    expect(lifted).toMatchObject({ plan: "premium", tier: "premium", source: null, status: "test" });
+    expect(lifted.limits).toEqual(PLAN_LIMITS.premium);
+    expect(withTestPremium(free, false)).toBe(free);
+    const plus = entitlementsFrom({ status: "active", planId: "premium_plus", interval: "month", currentPeriodEnd: null, cancelAtPeriodEnd: false });
+    expect(withTestPremium(plus, true)).toBe(plus);
   });
 });
