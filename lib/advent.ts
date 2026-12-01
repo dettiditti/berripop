@@ -2,7 +2,7 @@ import type { WorldItemId } from "./wardrobe";
 
 /*
  * The advent calendar: 24 windows, one opening each day from 1 to 24
- * December (Europe/Budapest). Each holds a short winter question or tiny
+ * December (Europe/Budapest). Each holds a short Christmas question or tiny
  * exercise, written in advance and the same for everyone (lib/i18n
  * dictionaries: advent.windows). Opening a window gives a star; a few days
  * also bring a thing for Berri's world, and three are star days (a few
