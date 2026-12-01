@@ -26,20 +26,43 @@ export default function RelationshipScreen({ go, notify, writeInJournal, view: a
   const c = useRelCopy();
   const [state, setState] = useState<RelationshipState | null>(null);
   const [failed, setFailed] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
+    const timer = setTimeout(() => { if (live) setSlow(true); }, 6000);
     getRelationshipStateAction({ opened: true })
       .then(r => { if (!live) return; if (r.ok) setState(r.state); else setFailed(true); })
-      .catch(() => { if (live) setFailed(true); });
-    return () => { live = false; };
-  }, []);
+      .catch(() => { if (live) setFailed(true); })
+      .finally(() => clearTimeout(timer));
+    return () => { live = false; clearTimeout(timer); };
+  }, [attempt]);
 
   if (!state) {
+    const l = c.loading;
     return (
       <div className="stack">
         <button type="button" className="btn btn--text world-back" onClick={() => go("home")}><ArrowLeft size={16} /> {c.back}</button>
-        <div className="card empty"><BerriStill pose={failed ? "care" : "wonder"} className="rel-empty-berri" /><p>{failed ? c.errors.ai_unavailable : "…"}</p></div>
+        {failed ? (
+          <div className="card empty rel-loading" role="alert">
+            <BerriStill pose="care" className="rel-empty-berri" />
+            <h2>{l.failedTitle}</h2>
+            <p className="muted">{l.failedBody}</p>
+            <button type="button" className="btn btn--primary btn--sm" onClick={() => { setFailed(false); setSlow(false); setAttempt(n => n + 1); }}>{l.retry}</button>
+          </div>
+        ) : (
+          <div className="card empty rel-loading" aria-busy="true" aria-live="polite">
+            <span className="eyebrow">{c.name}</span>
+            <BerriStill pose="wonder" className="rel-empty-berri" />
+            <h2>{l.title}</h2>
+            <p className="muted">{l.body}</p>
+            <ul className="rel-loading-parts">
+              {l.parts.map((p, i) => <li key={p} style={{ animationDelay: `${i * 0.35}s` }}><span className="rel-loading-dot" aria-hidden /> {p}</li>)}
+            </ul>
+            {slow && <p className="muted rel-small">{l.slow}</p>}
+          </div>
+        )}
       </div>
     );
   }

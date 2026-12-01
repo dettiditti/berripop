@@ -3026,6 +3026,14 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .rel-head p { color: var(--ink-2); }
 .berri-video.rel-head-berri { width: 100px; max-width: 100px; flex-shrink: 0; }
 .berri-video.rel-empty-berri { width: 96px; max-width: 96px; margin: 0 auto; }
+.rel-loading { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.rel-loading h2 { margin: 0; }
+.rel-loading p { margin: 0; max-width: 36ch; }
+.rel-loading-parts { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; align-self: stretch; text-align: left; }
+.rel-loading-parts li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--purple-soft); color: var(--ink-2); font-size: 14px; animation: rel-loading-pulse 1.6s ease-in-out infinite; }
+.rel-loading-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--purple); flex-shrink: 0; }
+@keyframes rel-loading-pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .rel-loading-parts li { animation: none; } }
 
 .rel-tier { display: flex; flex-direction: column; gap: 14px; }
 .rel-tier-head { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
