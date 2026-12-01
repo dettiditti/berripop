@@ -467,6 +467,7 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .advent-pane-hero::af
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .advent-pane-hero span { color: #c8beff }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .advent-pane-hero.is-eve { border: 1.5px solid #d9ab47 }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .advent-window .advent-prompt { color: var(--ink) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .star-shower i { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .advent-starday-body { color: var(--ink-2) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .advent-chip { border-radius: 999px; background: rgba(38, 33, 46, 0.75); border: 1px solid rgba(58, 53, 69, 0.9); box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.6) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .advent-chip.is-star { color: #ecbb76 }

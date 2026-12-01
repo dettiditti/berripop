@@ -1816,6 +1816,15 @@ html:has(.lp) { scroll-behavior: smooth; }
 .advent-pane-hero.is-eve { border: 1.5px solid #d9ab47; }
 .advent-window .advent-prompt { font-family: var(--font-display); font-size: 21px; font-weight: 500; line-height: 1.38; color: var(--ink); text-align: center; text-wrap: balance; }
 .advent-starday { display: flex; flex-direction: column; gap: 6px; }
+/* Star days: golden stars fall over the sheet like confetti (components/StarShower.tsx). */
+.star-shower { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+.star-shower i { position: absolute; top: -40px; display: block; line-height: 0; filter: drop-shadow(0 2px 4px rgba(227, 164, 0, 0.35)); animation: star-fall 2.4s cubic-bezier(0.3, 0.55, 0.55, 1) both; }
+@keyframes star-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0) scale(0.6); opacity: 0; }
+  8% { opacity: 1; }
+  100% { transform: translate3d(var(--sway, 20px), 110vh, 0) rotate(var(--spin, 360deg)) scale(1); opacity: 0.85; }
+}
+@media (prefers-reduced-motion: reduce) { .star-shower { display: none; } }
 .advent-starday-body { text-align: center; color: var(--ink-2); text-wrap: balance; }
 .advent-rewards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .advent-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-size: 14px; font-weight: 800; background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 4px 12px -6px rgba(84, 60, 150, 0.25); }

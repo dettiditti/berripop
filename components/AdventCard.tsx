@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { getAdventAction, openAdventWindowAction } from "@/lib/server/actions";
 import type { AdventState } from "@/lib/server/advent";
 import { Sheet } from "./Modals";
+import StarShower from "./StarShower";
 import type { Run } from "./screens/types";
 
 type Opened = { day: number; gift: string | null; fresh: boolean };
@@ -92,6 +93,7 @@ export default function AdventCard({ today, run, notify, writeInJournal, onWorld
         <Sheet title={shown ? t(a.windowLabel, { n: shown.day }) : a.sheetTitle} kicker={shown ? a.eyebrow : a.sheetKicker} onClose={close}>
           {shown ? (
             <div className={`advent-window${starDay ? " is-starday" : ""}`}>
+              {starDay && <StarShower key={shown.day} />}
               <div className="advent-window-hero" aria-hidden>
                 <div className={`advent-pane-hero${shown.day === ADVENT_DAYS ? " is-eve" : ""}`}>
                   <span>{shown.day}</span>
