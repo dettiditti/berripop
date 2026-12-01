@@ -68,7 +68,7 @@ export function RelationshipWorld({ initial, goToday, notify, writeInJournal, to
         {view === "translator" && <Translator onBack={home} />}
         {view === "growth" && <Growth onBack={home} writeInJournal={writeInJournal} onTrigger={() => show("trigger")} />}
       </div>
-      {paywall && !state.premium && <RelationshipPaywall feature={paywall} onClose={() => setPaywall(null)} />}
+      {paywall && (!state.premium || state.teaser) && <RelationshipPaywall feature={paywall} onClose={() => setPaywall(null)} />}
     </RelContext.Provider>
   );
 }
@@ -153,7 +153,7 @@ function PremiumSection({ onOpen }: { onOpen: (v: View) => void }) {
     <section className="rel-tier rel-tier--premium" aria-labelledby="rel-premium-title">
       <div className="rel-premium-glow" aria-hidden />
       <div className="rel-tier-head">
-        <PremiumBadge label={state.premium ? c.premiumIncluded : c.premiumBadge} />
+        <PremiumBadge label={state.teaser ? c.premiumTrial : state.premium ? c.premiumIncluded : c.premiumBadge} />
         <h2 id="rel-premium-title">{c.premiumTitle}</h2>
         <p>{c.premiumLead}</p>
       </div>

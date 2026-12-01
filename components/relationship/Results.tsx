@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowLeft, Check, MessageCircleHeart, RotateCcw, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Check, Lock, MessageCircleHeart, RotateCcw, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
-import { ATTACHMENT_AREAS, ATTACHMENT_PATTERNS, LOVE_LANGUAGES, type AttachmentPattern, type AttachmentRecordDTO, type LoveLanguage, type LoveLanguageRecordDTO, type LoveLanguageScores, type RelationshipError, type RelationshipReflection } from "@/lib/relationship/types";
+import { ATTACHMENT_AREAS, ATTACHMENT_PATTERNS, LOVE_LANGUAGES, type AttachmentPattern, type AttachmentRecordDTO, type LoveLanguage, type LoveLanguageRecordDTO, type LoveLanguageScores, type RelationshipError, type RelationshipReflection, type ReflectionTeaser } from "@/lib/relationship/types";
+import type { PremiumFeature } from "@/lib/relationship/copy";
 import { relationshipReflectionAction } from "@/lib/server/actions";
 import { BerriStill } from "../berripop/BerriVideo";
-import { Bar, LockedPreview, PremiumBadge, QuotaNote, RelError, useRel, useRelCopy } from "./shared";
+import { Bar, LockedPreview, PremiumBadge, QuotaNote, RelError, trackOnce, useRel, useRelCopy } from "./shared";
 
 export const LANG_TONE: Record<LoveLanguage, string> = { words: "purple", time: "sky", gifts: "sun", acts: "mint", touch: "coral" };
 const PATTERN_TONE: Record<AttachmentPattern, string> = { secure: "mint", anxious: "coral", avoidant: "sky", fearful: "purple" };
@@ -31,8 +32,27 @@ export function LangBars({ scores, label }: { scores: LoveLanguageScores; label:
   );
 }
 
-/** The personal AI reflection: shown when there is one, offered to Premium, previewed to Free. */
-function ReflectionBlock({ recordId, reflection }: { recordId: string; reflection: RelationshipReflection | null }) {
+/** A part held back in a teaser: named, never shown. */
+function LockedRow({ label, note }: { label: string; note?: string }) {
+  return <li className="rel-teaser-row"><span>{label}</span>{note && <small>{note}</small>}<Lock size={15} aria-hidden /></li>;
+}
+
+/** The end of a teaser: what is still waiting, that the result is saved, and the way to open it. */
+function TeaserLock({ feature, text }: { feature: PremiumFeature; text?: string }) {
+  const c = useRelCopy();
+  const { paywall } = useRel();
+  useEffect(() => { trackOnce("premium_feature_previewed", feature); }, [feature]);
+  return (
+    <div className="rel-teaser-lock">
+      {text && <strong>{text}</strong>}
+      <p className="muted rel-small">{c.teaser.unlockNote}</p>
+      <button type="button" className="btn btn--premium btn--sm" onClick={() => paywall(feature)}><Sparkles size={15} aria-hidden /> {c.teaser.cta}</button>
+    </div>
+  );
+}
+
+/** The personal AI reflection: shown when there is one (a teaser without a paid plan), offered to Premium, previewed to Free. */
+function ReflectionBlock({ recordId, reflection }: { recordId: string; reflection: RelationshipReflection | ReflectionTeaser | null }) {
   const c = useRelCopy();
   const r = c.reflection;
   const { state, setState, paywall } = useRel();
@@ -53,6 +73,21 @@ function ReflectionBlock({ recordId, reflection }: { recordId: string; reflectio
     setBusy(false);
   }
 
+  if (reflection && "teaser" in reflection) {
+    return (
+      <section className="card rel-premium-card rel-reflection stack-sm" aria-labelledby="rel-reflection-title">
+        <div className="rel-premium-head"><PremiumBadge label={c.premiumBadge} /><h2 id="rel-reflection-title">{r.title}</h2></div>
+        <span className="rel-teaser-badge">{c.teaser.badge}</span>
+        <p className="rel-reflection-summary">{reflection.summary}</p>
+        <ul className="rel-teaser-rows">
+          <LockedRow label={r.strengths} />
+          <LockedRow label={r.tender} />
+          <LockedRow label={r.tryThis} />
+        </ul>
+        <TeaserLock feature="reflection" text={c.teaser.reflectionMore(reflection.locked)} />
+      </section>
+    );
+  }
   if (reflection) {
     return (
       <section className="card rel-premium-card rel-reflection" aria-labelledby="rel-reflection-title">
@@ -159,7 +194,27 @@ export function LoveLanguageResultView({ record, onBack, onRetake }: { record: L
 
       <section className="card rel-premium-card stack-sm" aria-labelledby="rel-love-detail">
         <div className="rel-premium-head"><PremiumBadge label={c.premiumBadge} /><h2 id="rel-love-detail">{l.detailTitle}</h2></div>
-        {detail ? (
+        {detail && "teaser" in detail ? (
+          <>
+            <span className="rel-teaser-badge">{c.teaser.badge}</span>
+            <h3>{l.gapTitle}</h3>
+            {detail.firstGap ? (
+              <ul className="rel-gap-list">
+                <li>
+                  {detail.firstGap.give > detail.firstGap.receive ? l.gapMore(l.langs[detail.firstGap.lang].name) : l.gapLess(l.langs[detail.firstGap.lang].name)}
+                  <span className="muted tabular"> ({detail.firstGap.give}% / {detail.firstGap.receive}%)</span>
+                </li>
+              </ul>
+            ) : <p>{l.gapNone}</p>}
+            <ul className="rel-teaser-rows">
+              {detail.moreGaps > 0 && <LockedRow label={c.teaser.moreGaps(detail.moreGaps)} />}
+              {detail.mismatch && <LockedRow label={c.teaser.mismatch} />}
+              <LockedRow label={l.drainedTitle} />
+              <LockedRow label={l.howToAsk} />
+            </ul>
+            <TeaserLock feature="love_detail" />
+          </>
+        ) : detail ? (
           <>
             <h3>{l.gapTitle}</h3>
             {detail.gaps.length === 0 ? <p>{l.gapNone}</p> : (
@@ -264,7 +319,27 @@ export function AttachmentResultView({ record, onBack, onRetake }: { record: Att
 
       <section className="card rel-premium-card stack-sm" aria-labelledby="rel-attach-detail">
         <div className="rel-premium-head"><PremiumBadge label={c.premiumBadge} /><h2 id="rel-attach-detail">{a.detailTitle}</h2></div>
-        {detail ? (
+        {detail && "teaser" in detail ? (
+          <>
+            <span className="rel-teaser-badge">{c.teaser.badge}</span>
+            <div className="rel-bars">
+              <h3>{c.teaser.steadyShown}</h3>
+              <ul>
+                <li>
+                  <span className="rel-bars-name">{a.areas[detail.shown]}</span>
+                  <Bar value={detail.value} tone="mint" label={`${a.areas[detail.shown]}: ${detail.value}/100`} />
+                  <strong className="tabular">{detail.value}</strong>
+                </li>
+              </ul>
+            </div>
+            <ul className="rel-teaser-rows">
+              {detail.locked.map(x => <LockedRow key={x.area} label={a.areas[x.area]} note={x.tender ? c.teaser.tender : undefined} />)}
+              <LockedRow label={a.conflictTitle} />
+              <LockedRow label={a.growthTitle} />
+            </ul>
+            <TeaserLock feature="attachment_detail" text={c.teaser.moreAreas(detail.locked.length)} />
+          </>
+        ) : detail ? (
           <>
             <div className="rel-bars">
               <h3>{a.areasTitle}</h3>

@@ -287,7 +287,7 @@ export const en = {
     trial: {
       title: "4-day trial",
       body: "Try Premium free for 4 days: journal reflections, weekly summaries, more goals. No card needed, and no subscription starts by itself. After the 4 days you continue on Free.",
-      limits: "The trial has allowances too: {journal} journal reflections, {ai} AI assists and {goals} active goals.",
+      limits: "The trial has allowances too: {journal} journal reflections, {ai} AI assists and {goals} active goals. You get a taste of the detailed relationship analyses and Berri's test reflections; a subscription opens them in full.",
       limitsThought: "It includes one more Thought Dissector session.",
       cta: "Start the 4-day trial",
       starting: "Starting…",

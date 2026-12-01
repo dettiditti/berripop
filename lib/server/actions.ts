@@ -20,7 +20,7 @@ import * as journal from "./journal";
 import * as thought from "./thought";
 import type { ThoughtResult, ThoughtSessionDTO, ThoughtState } from "../thought/types";
 import * as relationship from "./relationship";
-import { PREMIUM_FEATURES, type RelationshipReflection, type RelationshipResult, type RelationshipState, type SummaryRecordDTO, type TranslationRecordDTO, type TriggerRecordDTO } from "../relationship/types";
+import { PREMIUM_FEATURES, type ReflectionTeaser, type RelationshipReflection, type RelationshipResult, type RelationshipState, type SummaryRecordDTO, type TranslationRecordDTO, type TriggerRecordDTO } from "../relationship/types";
 import * as legal from "./legal";
 import { loadMilestoneCounts } from "./milestones";
 import type { MilestoneCounts } from "../milestones";
@@ -803,7 +803,7 @@ export async function saveAttachmentAction(input: { answers: number[] }): Promis
   return r;
 }
 
-export async function relationshipReflectionAction(recordId: string): Promise<RelationshipResult<RelationshipReflection>> {
+export async function relationshipReflectionAction(recordId: string): Promise<RelationshipResult<RelationshipReflection | ReflectionTeaser>> {
   const userId = await requireUserId();
   if (!userId) return noRelUser;
   return relationship.reflectOnResult(userId, recordId, await locale());

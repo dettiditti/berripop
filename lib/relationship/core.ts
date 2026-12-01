@@ -9,12 +9,12 @@ import {
 import { RELATIONSHIP_COPY } from "./copy";
 import type { RelationshipKind, RelationshipRecordData, RelationshipRecordInsight, SummaryStats } from "./records";
 import {
-  attachmentDetail, growthWeeks, isoWeek, loveLanguageDetail, retestFrom, scoreAttachment, scoreLoveLanguages, triggerPatterns,
+  attachmentDetail, attachmentDetailTeaser, growthWeeks, isoWeek, loveDetailTeaser, loveLanguageDetail, reflectionTeaser, retestFrom, scoreAttachment, scoreLoveLanguages, triggerPatterns,
   validAttachmentAnswers, validLoveAnswers, weeklyQuestion,
 } from "./scoring";
 import {
   isFeeling, isReaction, isTranslateWho, NEEDS,
-  type AttachmentRecordDTO, type LoveLanguageRecordDTO, type RelationshipError, type RelationshipReflection, type RelationshipResult,
+  type AttachmentRecordDTO, type LoveLanguageRecordDTO, type ReflectionTeaser, type RelationshipError, type RelationshipReflection, type RelationshipResult,
   type GrowthState, type RelationshipState, type SummaryRecordDTO, type TranslationRecordDTO, type TriggerInput, type TriggerInsight,
   type TriggerRecordDTO, type WeeklySummary,
 } from "./types";
@@ -27,6 +27,9 @@ import {
  * - Test scoring is deterministic and free for everyone.
  * - Premium (a paid plan or the running trial) unlocks the detailed analyses,
  *   AI reflections and the trigger map; checked here, never trusted from the client.
+ * - The trial gets the keepable analyses (detailed test analyses, reflections) as
+ *   teasers: a first part in full, the rest only named. A saved reflection is a
+ *   teaser on Free too. A paid plan shows them in full from the same saved answers.
  * - The translator is Premium, with one free try per account (PLAN_QUOTAS.relationship).
  * - Texts that look like a crisis never go to the AI; the safety card is shown instead.
  * - Each test can be taken again once a month (RETEST_DAYS); earlier results are kept for comparison.
@@ -69,15 +72,28 @@ const fail = (error: RelationshipError): { ok: false; error: RelationshipError }
 
 const iso = (d: Date) => d.toISOString();
 
-function loveDTO(row: StoredRow, premium: boolean): LoveLanguageRecordDTO | null {
-  if (row.data.kind !== "love_language") return null;
-  const result = scoreLoveLanguages(row.data.receive, row.data.give);
-  return { id: row.id, createdAt: iso(row.createdAt), result, detail: premium ? loveLanguageDetail(result) : null, reflection: (row.insight as RelationshipReflection | null) ?? null };
+/** How much of the keepable analyses a member sees: a paid plan all, the trial a teaser, Free none (a saved reflection as a teaser). */
+export type DetailLevel = "full" | "teaser" | "none";
+
+export const detailLevel = (access: { premium: boolean; tier: string }): DetailLevel =>
+  !access.premium ? "none" : access.tier === "trial" ? "teaser" : "full";
+
+function reflectionFor(row: StoredRow, level: DetailLevel): RelationshipReflection | ReflectionTeaser | null {
+  const r = (row.insight as RelationshipReflection | null) ?? null;
+  return r && level !== "full" ? reflectionTeaser(r) : r;
 }
 
-function attachmentDTO(row: StoredRow, premium: boolean): AttachmentRecordDTO | null {
+function loveDTO(row: StoredRow, level: DetailLevel): LoveLanguageRecordDTO | null {
+  if (row.data.kind !== "love_language") return null;
+  const result = scoreLoveLanguages(row.data.receive, row.data.give);
+  const detail = level === "none" ? null : loveLanguageDetail(result);
+  return { id: row.id, createdAt: iso(row.createdAt), result, detail: detail && level === "teaser" ? loveDetailTeaser(detail) : detail, reflection: reflectionFor(row, level) };
+}
+
+function attachmentDTO(row: StoredRow, level: DetailLevel): AttachmentRecordDTO | null {
   if (row.data.kind !== "attachment") return null;
-  return { id: row.id, createdAt: iso(row.createdAt), result: scoreAttachment(row.data.answers), detail: premium ? attachmentDetail(row.data.answers) : null, reflection: (row.insight as RelationshipReflection | null) ?? null };
+  const detail = level === "none" ? null : attachmentDetail(row.data.answers);
+  return { id: row.id, createdAt: iso(row.createdAt), result: scoreAttachment(row.data.answers), detail: detail && level === "teaser" ? attachmentDetailTeaser(detail) : detail, reflection: reflectionFor(row, level) };
 }
 
 function triggerDTO(row: StoredRow): TriggerRecordDTO | null {
@@ -99,13 +115,13 @@ const nonNull = <T,>(xs: (T | null)[]) => xs.filter((x): x is T => x !== null);
 
 function growthState(at: Date, rows: { love: StoredRow[]; attach: StoredRow[]; triggers: StoredRow[]; translations: StoredRow[]; summaries: StoredRow[] }): GrowthState {
   const week = isoWeek(at);
-  const love = rows.love[0] ? loveDTO(rows.love[0], true) : null;
-  const attach = rows.attach[0] ? attachmentDTO(rows.attach[0], true) : null;
+  const love = rows.love[0] ? loveDTO(rows.love[0], "full") : null;
+  const attach = rows.attach[0] ? attachmentDTO(rows.attach[0], "full") : null;
   const triggers = nonNull(rows.triggers.map(triggerDTO));
   const summaries = nonNull(rows.summaries.map(summaryDTO));
   const weekAgo = at.getTime() - 7 * DAY;
-  const prevLove = rows.love[1] ? loveDTO(rows.love[1], false) : null;
-  const prevAttach = rows.attach[1] ? attachmentDTO(rows.attach[1], false) : null;
+  const prevLove = rows.love[1] ? loveDTO(rows.love[1], "none") : null;
+  const prevAttach = rows.attach[1] ? attachmentDTO(rows.attach[1], "none") : null;
   return {
     week,
     question: weeklyQuestion(week, love?.result.top[0] ?? null, attach?.result.main ?? null),
@@ -125,7 +141,8 @@ function growthState(at: Date, rows: { love: StoredRow[]; attach: StoredRow[]; t
 export async function loadState(deps: RelationshipDeps, userId: string): Promise<RelationshipState> {
   const access = await deps.access(userId);
   const quota = await deps.quota(userId);
-  const base = { enabled: deps.enabled(), aiConfigured: deps.aiConfigured(), premium: access.premium, plan: access.plan, tier: access.tier, quota };
+  const level = detailLevel(access);
+  const base = { enabled: deps.enabled(), aiConfigured: deps.aiConfigured(), premium: access.premium, teaser: level === "teaser", plan: access.plan, tier: access.tier, quota };
   if (!base.enabled) return { ...base, loveLanguage: null, attachment: null, triggers: [], patterns: null, translations: [], freeTranslationLeft: false, retest: { love: null, attachment: null }, growth: null };
   const [loves, attaches, triggers, translations, summaries] = await Promise.all([
     deps.store.list(userId, "love_language", 2),
@@ -140,8 +157,8 @@ export async function loadState(deps: RelationshipDeps, userId: string): Promise
   const triggerDTOs = nonNull(triggers.map(triggerDTO));
   return {
     ...base,
-    loveLanguage: love ? loveDTO(love, access.premium) : null,
-    attachment: attach ? attachmentDTO(attach, access.premium) : null,
+    loveLanguage: love ? loveDTO(love, level) : null,
+    attachment: attach ? attachmentDTO(attach, level) : null,
     // The member's own entries stay visible after a plan ends; only new ones need Premium.
     triggers: triggerDTOs,
     patterns: access.premium ? triggerPatterns(triggerDTOs.map(t => ({ feelings: t.input.feelings, reactions: t.input.reactions, needs: t.insight?.needs ?? [] }))) : null,
@@ -193,13 +210,15 @@ async function gate(deps: RelationshipDeps, userId: string, needsPremium: boolea
 }
 
 /** A personal AI reflection on the member's own test result. Asked again, the saved one is returned (no new charge). */
-export async function reflect(deps: RelationshipDeps, userId: string, recordId: unknown, locale: Locale): Promise<RelationshipResult<RelationshipReflection>> {
+export async function reflect(deps: RelationshipDeps, userId: string, recordId: unknown, locale: Locale): Promise<RelationshipResult<RelationshipReflection | ReflectionTeaser>> {
   const blocked = await gate(deps, userId, true);
   if (blocked) return fail(blocked);
   if (typeof recordId !== "string") return fail("invalid");
   const row = await deps.store.get(userId, recordId);
   if (!row || (row.data.kind !== "love_language" && row.data.kind !== "attachment")) return fail("not_found");
-  if (row.insight) return withState(deps, userId, row.insight as RelationshipReflection);
+  // The trial gets the teaser here too, so the held-back points never reach the client.
+  const shown = async (r: RelationshipReflection) => detailLevel(await deps.access(userId)) === "full" ? r : reflectionTeaser(r);
+  if (row.insight) return withState(deps, userId, await shown(row.insight as RelationshipReflection));
   let prompt: string;
   if (row.data.kind === "love_language") {
     const r = scoreLoveLanguages(row.data.receive, row.data.give);
@@ -211,7 +230,7 @@ export async function reflect(deps: RelationshipDeps, userId: string, recordId: 
   const err = aiError(out);
   if (err || !out.ok) return fail(err ?? "ai_failed");
   await deps.store.setInsight(userId, row.id, out.value.value);
-  return withState(deps, userId, out.value.value);
+  return withState(deps, userId, await shown(out.value.value));
 }
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");

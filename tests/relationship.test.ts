@@ -145,7 +145,7 @@ describe("AI responses are parsed strictly", () => {
 
 /* ---------- The server rules, in memory ---------- */
 
-function setup(opts: { premium?: boolean; freeLeft?: number; enabled?: boolean; aiText?: string } = {}) {
+function setup(opts: { premium?: boolean; trial?: boolean; freeLeft?: number; enabled?: boolean; aiText?: string } = {}) {
   const rows: (StoredRow & { userId: string })[] = [];
   let n = 0;
   let remaining = opts.freeLeft ?? (opts.premium ? 25 : 1);
@@ -155,7 +155,10 @@ function setup(opts: { premium?: boolean; freeLeft?: number; enabled?: boolean; 
     now: () => clock.now,
     enabled: () => opts.enabled ?? true,
     aiConfigured: () => true,
-    access: async () => ({ premium: !!opts.premium, plan: opts.premium ? "premium" : "free", tier: opts.premium ? "premium" : "free" }),
+    // Read on every call, so a test can end the trial or start a paid plan midway.
+    access: async () => opts.trial
+      ? { premium: true, plan: "free", tier: "trial" }
+      : { premium: !!opts.premium, plan: opts.premium ? "premium" : "free", tier: opts.premium ? "premium" : "free" },
     quota: async () => ({ used: 0, limit: 1, remaining, window: opts.premium ? "week" : "once", resets: null }),
     ai: async <T,>(_userId: string, ask: AiAsk<T>): Promise<AiOutcome<T>> => {
       aiCalls.push(ask as AiAsk<unknown>);
@@ -197,7 +200,49 @@ describe("Kapcsolati világ rules (server side)", () => {
 
     const paid = setup({ premium: true });
     const p = await core.saveAttachment(paid.deps, "u1", { answers: likert(2) });
-    expect(p.ok && p.state.attachment?.detail?.tender).toHaveLength(2);
+    const pd = p.ok ? p.state.attachment?.detail : null;
+    expect(pd && "tender" in pd ? pd.tender : null).toHaveLength(2);
+  });
+
+  it("the trial gets teasers of the detailed analyses: one part in full, the rest only named", async () => {
+    const trial = setup({ trial: true });
+    const a = await core.saveAttachment(trial.deps, "u1", { answers: likert(2) });
+    expect(a.ok && a.state.teaser).toBe(true);
+    const d = a.ok ? a.state.attachment?.detail : null;
+    expect(d && "teaser" in d).toBe(true);
+    if (!d || !("teaser" in d)) return;
+    expect(d.locked).toHaveLength(5);
+    expect(d.locked.map(x => x.area)).not.toContain(d.shown);
+    // Nothing beyond the shown area's value reaches the client.
+    expect(Object.keys(d).sort()).toEqual(["locked", "shown", "teaser", "value"]);
+
+    const l = await core.saveLoveLanguage(trial.deps, "u1", love);
+    const ld = l.ok ? l.state.loveLanguage?.detail : null;
+    expect(ld && "teaser" in ld && Object.keys(ld).sort()).toEqual(["firstGap", "mismatch", "moreGaps", "teaser"]);
+
+    const paid = setup({ premium: true });
+    const pa = await core.saveAttachment(paid.deps, "u1", { answers: likert(2) });
+    expect(pa.ok && pa.state.teaser).toBe(false);
+  });
+
+  it("a reflection made in the trial comes as a teaser, also in the reply; a paid plan opens it in full without a new AI call", async () => {
+    const opts = { trial: true, aiText: REFLECTION } as { trial?: boolean; premium?: boolean; aiText: string };
+    const t = setup(opts);
+    const s = await core.saveLoveLanguage(t.deps, "u1", love);
+    const id = s.ok ? s.data.id : "";
+    const r = await core.reflect(t.deps, "u1", id, "hu");
+    expect(r.ok && r.data).toEqual({ v: 1, teaser: true, summary: "Úgy tűnik…", locked: 3 });
+    expect(r.ok && r.state.loveLanguage?.reflection).toEqual({ v: 1, teaser: true, summary: "Úgy tűnik…", locked: 3 });
+
+    // Trial over, back on Free: still a teaser, never the full text.
+    opts.trial = false;
+    expect((await core.loadState(t.deps, "u1")).loveLanguage?.reflection).toMatchObject({ teaser: true });
+
+    // Subscribed: the saved reflection opens in full, no second AI call.
+    opts.premium = true;
+    const full = (await core.loadState(t.deps, "u1")).loveLanguage?.reflection;
+    expect(full).toMatchObject({ strengths: ["a"], tender: ["b"], tryThis: ["c"] });
+    expect(t.aiCalls).toHaveLength(1);
   });
 
   it("refuses incomplete or invalid answers, and does nothing while switched off", async () => {

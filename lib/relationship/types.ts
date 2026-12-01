@@ -100,6 +100,20 @@ export type RelationshipReflection = {
   tryThis: string[];
 };
 
+/*
+ * Teasers: what a member without a paid plan gets of the keepable analyses
+ * (the 4-day trial, or a saved reflection after it ended). Built on the server
+ * so the rest never reaches the client; a paid plan unlocks the full version
+ * from the same saved answers.
+ */
+
+/** The steadiest area in full; the other five by name only, with whether they are tender. */
+export type AttachmentDetailTeaser = { teaser: true; shown: AttachmentArea; value: number; locked: { area: AttachmentArea; tender: boolean }[] };
+/** The biggest give–receive gap in full; how many more there are and whether the mismatch note applies, without the text. */
+export type LoveLanguageDetailTeaser = { teaser: true; firstGap: { lang: LoveLanguage; give: number; receive: number } | null; moreGaps: number; mismatch: boolean };
+/** The reflection's opening summary; `locked` is how many points (strengths, tender spots, ideas) are held back. */
+export type ReflectionTeaser = { v: 1; teaser: true; summary: string; locked: number };
+
 export type TriggerInput = {
   situation: string;
   feelings: Feeling[];
@@ -125,8 +139,8 @@ export type TranslationResult = {
   why: string;
 };
 
-export type LoveLanguageRecordDTO = { id: string; createdAt: string; result: LoveLanguageResult; detail: LoveLanguageDetail | null; reflection: RelationshipReflection | null };
-export type AttachmentRecordDTO = { id: string; createdAt: string; result: AttachmentResult; detail: AttachmentDetail | null; reflection: RelationshipReflection | null };
+export type LoveLanguageRecordDTO = { id: string; createdAt: string; result: LoveLanguageResult; detail: LoveLanguageDetail | LoveLanguageDetailTeaser | null; reflection: RelationshipReflection | ReflectionTeaser | null };
+export type AttachmentRecordDTO = { id: string; createdAt: string; result: AttachmentResult; detail: AttachmentDetail | AttachmentDetailTeaser | null; reflection: RelationshipReflection | ReflectionTeaser | null };
 export type TriggerRecordDTO = { id: string; createdAt: string; input: TriggerInput; insight: TriggerInsight | null };
 export type TranslationRecordDTO = { id: string; createdAt: string; original: string; who: TranslateWho | null; result: TranslationResult };
 
@@ -179,6 +193,8 @@ export type RelationshipState = {
   aiConfigured: boolean;
   /** Premium-like access: a paid plan or the running trial. */
   premium: boolean;
+  /** The running trial: the detailed analyses and reflections come as teasers, a paid plan unlocks them. */
+  teaser: boolean;
   plan: string;
   tier: string;
   quota: { used: number; limit: number; remaining: number; window: "week" | "month" | "once"; resets: string | null };

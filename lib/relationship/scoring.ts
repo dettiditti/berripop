@@ -1,8 +1,8 @@
 import {
   ATTACHMENT_AREAS, ATTACHMENT_PATTERNS, FEELINGS, LOVE_LANGUAGES, NEEDS, REACTIONS,
-  type AttachmentArea, type AttachmentDetail, type AttachmentPattern, type AttachmentResult, type Feeling, type Likert,
-  type LoveLanguage, type LoveLanguageDetail, type LoveLanguageResult, type LoveLanguageScores, type Need, type PairChoice,
-  type GrowthQuestion, type GrowthWeek, type Reaction, type TriggerPatterns,
+  type AttachmentArea, type AttachmentDetail, type AttachmentDetailTeaser, type AttachmentPattern, type AttachmentResult, type Feeling, type Likert,
+  type LoveLanguage, type LoveLanguageDetail, type LoveLanguageDetailTeaser, type LoveLanguageResult, type LoveLanguageScores, type Need, type PairChoice,
+  type GrowthQuestion, type GrowthWeek, type Reaction, type RelationshipReflection, type ReflectionTeaser, type TriggerPatterns,
 } from "./types";
 
 /*
@@ -165,6 +165,29 @@ export function attachmentDetail(answers: readonly Likert[]): AttachmentDetail {
   ])) as Record<AttachmentArea, number>;
   const sorted = [...ATTACHMENT_AREAS].sort((x, y) => areas[y] - areas[x] || ATTACHMENT_AREAS.indexOf(x) - ATTACHMENT_AREAS.indexOf(y));
   return { areas, tender: sorted.slice(0, 2), steady: sorted.slice(-2).reverse() };
+}
+
+/* ---------- Teasers (trial) ---------- */
+
+/** The love-language detail as a teaser: the biggest gap only. */
+export function loveDetailTeaser(d: LoveLanguageDetail): LoveLanguageDetailTeaser {
+  return { teaser: true, firstGap: d.gaps[0] ?? null, moreGaps: Math.max(0, d.gaps.length - 1), mismatch: d.mismatch };
+}
+
+/** The attachment detail as a teaser: the steadiest area with its value, the rest by name. */
+export function attachmentDetailTeaser(d: AttachmentDetail): AttachmentDetailTeaser {
+  const shown = d.steady[0];
+  return {
+    teaser: true,
+    shown,
+    value: d.areas[shown],
+    locked: ATTACHMENT_AREAS.filter(a => a !== shown).map(area => ({ area, tender: d.tender.includes(area) })),
+  };
+}
+
+/** A saved reflection as a teaser: the summary, and how many points are held back. */
+export function reflectionTeaser(r: RelationshipReflection): ReflectionTeaser {
+  return { v: 1, teaser: true, summary: r.summary, locked: r.strengths.length + r.tender.length + r.tryThis.length };
 }
 
 /* ---------- Trigger map ---------- */
