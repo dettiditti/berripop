@@ -929,3 +929,12 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-weeks small { co
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-weeks-top div { border-radius: 16px; background: var(--lavender) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-weeks-top dt { color: var(--ink-2) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .unsubscribe-page { background: var(--bg, #221f2a) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-card.tone-mint { background: var(--mint-soft) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-card.tone-coral { background: var(--coral-soft) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-legend { color: var(--muted) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-legend i { border-radius: 50%; background: var(--purple) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-legend .tone-mint i { background: var(--mint, #3fbf9b) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-legend .tone-coral i { background: var(--coral, #ff8a7a) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-then li { border-radius: 14px; background: var(--cream) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-then .is-kept small, html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-then .is-grew small { color: var(--mint-text, #72d3b0) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-then .is-faded small { color: var(--coral-text) }

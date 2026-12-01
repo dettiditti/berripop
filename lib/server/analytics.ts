@@ -101,6 +101,8 @@ export const FUNNEL_EVENTS = [
   "love_language_test_completed",
   "attachment_test_started",
   "attachment_test_completed",
+  "snapshot_test_started",
+  "snapshot_test_completed",
   "premium_feature_previewed",
   "premium_paywall_viewed",
   "premium_checkout_started",

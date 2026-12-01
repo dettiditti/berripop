@@ -21,6 +21,8 @@ import { quotaUsage } from "./quota";
  */
 
 export const relationshipEnabled = () => process.env.RELATIONSHIP_WORLD_ENABLED === "1";
+/** Kapcsolati pillanatkép: off unless SNAPSHOT_TEST_ENABLED=1, until a professional has reviewed its questions (above all the safety block). */
+export const snapshotEnabled = () => process.env.SNAPSHOT_TEST_ENABLED === "1";
 
 const R = relationshipRecords;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -59,6 +61,7 @@ const store: RelationshipStore = {
 
 const deps: RelationshipDeps = {
   enabled: relationshipEnabled,
+  snapshotEnabled,
   aiConfigured,
   store,
   access: async userId => {
@@ -78,6 +81,7 @@ const loc = (l: string): Locale => (isLocale(l) ? l : "hu");
 export const loadRelationshipState = (userId: string): Promise<RelationshipState> => core.loadState(deps, userId);
 export const saveLoveLanguage = (userId: string, input: { receive?: unknown; give?: unknown }) => core.saveLoveLanguage(deps, userId, input);
 export const saveAttachment = (userId: string, input: { answers?: unknown }) => core.saveAttachment(deps, userId, input);
+export const saveSnapshot = (userId: string, input: { answers?: unknown; safety?: unknown; thenNow?: unknown }) => core.saveSnapshot(deps, userId, input);
 export const reflectOnResult = (userId: string, id: unknown, locale: string) => core.reflect(deps, userId, id, loc(locale));
 export const analyzeTrigger = (userId: string, input: unknown, locale: string): Promise<RelationshipResult<TriggerRecordDTO>> => core.analyzeTrigger(deps, userId, input, loc(locale));
 export const translateSentence = (userId: string, input: { original?: unknown; who?: unknown }, locale: string): Promise<RelationshipResult<TranslationRecordDTO>> => core.translate(deps, userId, input, loc(locale));

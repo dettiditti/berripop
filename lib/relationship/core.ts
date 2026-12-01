@@ -9,12 +9,12 @@ import {
 import { RELATIONSHIP_COPY } from "./copy";
 import type { RelationshipKind, RelationshipRecordData, RelationshipRecordInsight, SummaryStats } from "./records";
 import {
-  attachmentDetail, attachmentDetailTeaser, growthWeeks, isoWeek, loveDetailTeaser, loveLanguageDetail, reflectionTeaser, retestFrom, scoreAttachment, scoreLoveLanguages, triggerPatterns,
+  attachmentDetail, attachmentDetailTeaser, SNAPSHOT_RETEST_DAYS, scoreSnapshot, snapshotSafety, snapshotTeaser, validSnapshotAnswers, growthWeeks, isoWeek, loveDetailTeaser, loveLanguageDetail, reflectionTeaser, retestFrom, scoreAttachment, scoreLoveLanguages, triggerPatterns,
   validAttachmentAnswers, validLoveAnswers, weeklyQuestion,
 } from "./scoring";
 import {
   isFeeling, isReaction, isTranslateWho, NEEDS,
-  type AttachmentRecordDTO, type LoveLanguageRecordDTO, type ReflectionTeaser, type RelationshipError, type RelationshipReflection, type RelationshipResult,
+  type AttachmentRecordDTO, type LoveLanguageRecordDTO, type ReflectionTeaser, type Likert, type SafetyFreq, type SnapshotRecordDTO, type ThenNow, type RelationshipError, type RelationshipReflection, type RelationshipResult,
   type GrowthState, type RelationshipState, type SummaryRecordDTO, type TranslationRecordDTO, type TriggerInput, type TriggerInsight,
   type TriggerRecordDTO, type WeeklySummary,
 } from "./types";
@@ -53,6 +53,8 @@ export type AiAsk<T> = { feature: string; instructions: string; prompt: string; 
 
 export type RelationshipDeps = {
   enabled: () => boolean;
+  /** Kapcsolati pillanatkép, switched on separately until its questions have been reviewed by a professional. */
+  snapshotEnabled?: () => boolean;
   aiConfigured: () => boolean;
   store: RelationshipStore;
   access: (userId: string) => Promise<{ premium: boolean; plan: string; tier: string }>;
@@ -94,6 +96,13 @@ function attachmentDTO(row: StoredRow, level: DetailLevel): AttachmentRecordDTO 
   if (row.data.kind !== "attachment") return null;
   const detail = level === "none" ? null : attachmentDetail(row.data.answers);
   return { id: row.id, createdAt: iso(row.createdAt), result: scoreAttachment(row.data.answers), detail: detail && level === "teaser" ? attachmentDetailTeaser(detail) : detail, reflection: reflectionFor(row, level) };
+}
+
+/** The snapshot: in full on a paid plan, otherwise a teaser (only the trial can take it; a saved one stays a teaser on Free). */
+function snapshotDTO(row: StoredRow, level: DetailLevel): SnapshotRecordDTO | null {
+  if (row.data.kind !== "snapshot") return null;
+  const result = scoreSnapshot(row.data.answers, row.data.thenNow, row.data.safety);
+  return { id: row.id, createdAt: iso(row.createdAt), result: level === "full" ? result : snapshotTeaser(result) };
 }
 
 function triggerDTO(row: StoredRow): TriggerRecordDTO | null {
@@ -142,11 +151,13 @@ export async function loadState(deps: RelationshipDeps, userId: string): Promise
   const access = await deps.access(userId);
   const quota = await deps.quota(userId);
   const level = detailLevel(access);
-  const base = { enabled: deps.enabled(), aiConfigured: deps.aiConfigured(), premium: access.premium, teaser: level === "teaser", plan: access.plan, tier: access.tier, quota };
-  if (!base.enabled) return { ...base, loveLanguage: null, attachment: null, triggers: [], patterns: null, translations: [], freeTranslationLeft: false, retest: { love: null, attachment: null }, growth: null };
-  const [loves, attaches, triggers, translations, summaries] = await Promise.all([
+  const snapshotOn = deps.enabled() && (deps.snapshotEnabled?.() ?? false);
+  const base = { enabled: deps.enabled(), aiConfigured: deps.aiConfigured(), premium: access.premium, teaser: level === "teaser", plan: access.plan, tier: access.tier, quota, snapshotEnabled: snapshotOn };
+  if (!base.enabled) return { ...base, loveLanguage: null, attachment: null, snapshot: null, triggers: [], patterns: null, translations: [], freeTranslationLeft: false, retest: { love: null, attachment: null, snapshot: null }, growth: null };
+  const [loves, attaches, snap, triggers, translations, summaries] = await Promise.all([
     deps.store.list(userId, "love_language", 2),
     deps.store.list(userId, "attachment", 2),
+    snapshotOn ? deps.store.latest(userId, "snapshot") : Promise.resolve(null),
     deps.store.list(userId, "trigger", LIMITS.triggers),
     deps.store.list(userId, "translation", LIMITS.translationsCounted),
     access.premium ? deps.store.list(userId, "summary", LIMITS.summaries) : Promise.resolve([]),
@@ -159,12 +170,13 @@ export async function loadState(deps: RelationshipDeps, userId: string): Promise
     ...base,
     loveLanguage: love ? loveDTO(love, level) : null,
     attachment: attach ? attachmentDTO(attach, level) : null,
+    snapshot: snap ? snapshotDTO(snap, level) : null,
     // The member's own entries stay visible after a plan ends; only new ones need Premium.
     triggers: triggerDTOs,
     patterns: access.premium ? triggerPatterns(triggerDTOs.map(t => ({ feelings: t.input.feelings, reactions: t.input.reactions, needs: t.insight?.needs ?? [] }))) : null,
     translations: nonNull(translations.slice(0, LIMITS.translations).map(translationDTO)),
     freeTranslationLeft: !access.premium && quota.remaining > 0,
-    retest: { love: retestFrom(love?.createdAt ?? null, at), attachment: retestFrom(attach?.createdAt ?? null, at) },
+    retest: { love: retestFrom(love?.createdAt ?? null, at), attachment: retestFrom(attach?.createdAt ?? null, at), snapshot: retestFrom(snap?.createdAt ?? null, at, SNAPSHOT_RETEST_DAYS) },
     growth: access.premium ? growthState(at, { love: loves, attach: attaches, triggers, translations, summaries }) : null,
   };
 }
@@ -188,6 +200,22 @@ export async function saveAttachment(deps: RelationshipDeps, userId: string, inp
   if (!validAttachmentAnswers(input.answers)) return fail("invalid");
   if (retestFrom((await deps.store.latest(userId, "attachment"))?.createdAt ?? null, now(deps))) return fail("too_soon");
   const row = await deps.store.insert(userId, { v: 1, kind: "attachment", answers: input.answers }, null);
+  return withState(deps, userId, { id: row.id });
+}
+
+/**
+ * Kapcsolati pillanatkép: Premium (the trial may take it and gets a teaser).
+ * The safety answers only decide safety mode here; they are never stored,
+ * tracked or sent anywhere.
+ */
+export async function saveSnapshot(deps: RelationshipDeps, userId: string, input: { answers?: unknown; safety?: unknown; thenNow?: unknown }): Promise<RelationshipResult<{ id: string }>> {
+  if (!deps.enabled() || !(deps.snapshotEnabled?.() ?? false)) return fail("disabled");
+  if (!(await deps.access(userId)).premium) return fail("premium_required");
+  if (!validSnapshotAnswers(input.answers, input.safety, input.thenNow)) return fail("invalid");
+  if (retestFrom((await deps.store.latest(userId, "snapshot"))?.createdAt ?? null, now(deps), SNAPSHOT_RETEST_DAYS)) return fail("too_soon");
+  const answers = input.answers as Likert[];
+  const safety = snapshotSafety(input.safety as SafetyFreq[], answers);
+  const row = await deps.store.insert(userId, { v: 1, kind: "snapshot", answers, thenNow: input.thenNow as ThenNow[], safety }, null);
   return withState(deps, userId, { id: row.id });
 }
 

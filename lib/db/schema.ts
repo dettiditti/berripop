@@ -457,7 +457,7 @@ export const thoughtSessions = pgTable("thought_sessions", {
 export const relationshipRecords = pgTable("relationship_records", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  kind: text("kind", { enum: ["love_language", "attachment", "trigger", "translation", "summary"] }).notNull(),
+  kind: text("kind", { enum: ["love_language", "attachment", "snapshot", "trigger", "translation", "summary"] }).notNull(),
   /** The member's own input (test answers, a trigger entry, a sentence) and the computed result. */
   data: encryptedJson<RelationshipRecordData>()("data").notNull(),
   /** AI text for this record (a reflection, a trigger insight), when the member asked for one. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, Crown, HeartHandshake, Languages, Lock, MessageCircleQuestion, Route, ShieldCheck, Sparkles, Waypoints } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Check, Crown, HeartHandshake, Languages, Lock, MessageCircleQuestion, Route, ShieldCheck, Sparkles, Waypoints } from "lucide-react";
 import type { PremiumFeature } from "@/lib/relationship/copy";
 import { dailyQuestionIndex } from "@/lib/relationship/scoring";
 import type { RelationshipState } from "@/lib/relationship/types";
@@ -9,13 +9,14 @@ import { deleteAllRelationshipAction, getRelationshipStateAction } from "@/lib/s
 import { BerriStill } from "../berripop/BerriVideo";
 import type { ScreenProps } from "../screens/types";
 import { AttachmentQuiz, LoveLanguageQuiz } from "./Quizzes";
+import { SnapshotQuiz, SnapshotResultView, SnapshotSafetyCard } from "./Snapshot";
 import { AttachmentResultView, LoveLanguageResultView } from "./Results";
 import TriggerMap from "./TriggerMap";
 import Translator from "./Translator";
 import Growth from "./Growth";
 import { PremiumBadge, RelContext, RelationshipPaywall, trackOnce, useRel, useRelCopy, type RelCtx } from "./shared";
 
-type View = "home" | "love" | "loveQuiz" | "attach" | "attachQuiz" | "trigger" | "translator" | "growth";
+type View = "home" | "love" | "loveQuiz" | "attach" | "attachQuiz" | "trigger" | "translator" | "growth" | "snap" | "snapQuiz" | "snapSafety";
 
 /**
  * Kapcsolati világ: two free self-discovery tests with result cards, a daily
@@ -73,6 +74,7 @@ export default function RelationshipScreen({ go, notify, writeInJournal, view: a
 export function RelationshipWorld({ initial, goToday, notify, writeInJournal, today }: {
   initial: RelationshipState; goToday: () => void; notify: (m: string) => void; writeInJournal: (s: string) => void; today: string;
 }) {
+  const c = useRelCopy();
   const [state, setState] = useState(initial);
   const [view, setView] = useState<View>("home");
   const [paywall, setPaywall] = useState<PremiumFeature | null>(null);
@@ -89,6 +91,16 @@ export function RelationshipWorld({ initial, goToday, notify, writeInJournal, to
         {view === "attach" && (state.attachment ? <AttachmentResultView record={state.attachment} onBack={home} onRetake={() => show("attachQuiz")} /> : <AttachmentQuiz onBack={home} onDone={() => show("attach")} />)}
         {view === "trigger" && <TriggerMap onBack={home} />}
         {view === "translator" && <Translator onBack={home} />}
+        {state.snapshotEnabled && view === "snapQuiz" && <SnapshotQuiz onBack={home} onDone={() => show("snap")} toAttachment={() => show(state.attachment ? "attach" : "attachQuiz")} />}
+        {state.snapshotEnabled && view === "snap" && (state.snapshot
+          ? <SnapshotResultView record={state.snapshot} onBack={home} onRetake={() => show("snapQuiz")} onDeleted={home} writeInJournal={writeInJournal} />
+          : <SnapshotQuiz onBack={home} onDone={() => show("snap")} toAttachment={() => show(state.attachment ? "attach" : "attachQuiz")} />)}
+        {view === "snapSafety" && (
+          <div className="stack">
+            <button type="button" className="btn btn--text world-back" onClick={home}><ArrowLeft size={16} /> {c.back}</button>
+            <SnapshotSafetyCard />
+          </div>
+        )}
         {view === "growth" && <Growth onBack={home} writeInJournal={writeInJournal} onTrigger={() => show("trigger")} />}
       </div>
       {paywall && (!state.premium || state.teaser) && <RelationshipPaywall feature={paywall} onClose={() => setPaywall(null)} />}
@@ -142,6 +154,7 @@ function Home({ onOpen, goToday, writeInJournal, today }: { onOpen: (v: View) =>
         <p className="muted rel-small">{c.data.body}</p>
         <DeleteAll onDeleted={s => { setState(s); notify(c.data.deleted); }} />
       </section>
+      {state.snapshotEnabled && <button type="button" className="btn btn--text btn--inline rel-safety-link" onClick={() => onOpen("snapSafety")}><ShieldCheck size={15} aria-hidden /> {c.snap.safetyLink}</button>}
       <p className="muted rel-small">{c.disclaimer}</p>
     </div>
   );
@@ -166,6 +179,7 @@ function PremiumSection({ onOpen }: { onOpen: (v: View) => void }) {
   const { state, paywall } = useRel();
   useEffect(() => { if (!state.premium) trackOnce("premium_feature_previewed", "relationship"); }, [state.premium]);
   const tiles: { id: PremiumFeature; icon: ReactNode; name: string; short: string; view?: View }[] = [
+    ...(state.snapshotEnabled ? [{ id: "snapshot" as const, icon: <Camera size={20} />, name: c.snap.name, short: c.snap.short, view: (state.snapshot ? "snap" : "snapQuiz") as View }] : []),
     { id: "trigger", icon: <Route size={20} />, name: c.trigger.name, short: c.trigger.lead, view: "trigger" },
     { id: "translator", icon: <Languages size={20} />, name: c.translator.name, short: c.translator.short, view: "translator" },
     { id: "reflection", icon: <Sparkles size={20} />, name: c.reflection.title, short: c.reflection.body, view: state.loveLanguage ? "love" : state.attachment ? "attach" : undefined },
@@ -207,7 +221,7 @@ function PremiumSection({ onOpen }: { onOpen: (v: View) => void }) {
         </div>
         <div className="rel-compare-premium">
           <h3>{c.premiumTitle}</h3>
-          <ul>{c.compare.premium.map(x => <li key={x}><Sparkles size={15} aria-hidden /> {x}</li>)}</ul>
+          <ul>{c.compare.premium.filter(x => state.snapshotEnabled || x !== c.snap.name).map(x => <li key={x}><Sparkles size={15} aria-hidden /> {x}</li>)}</ul>
         </div>
       </div>
       <blockquote className="rel-premium-quote">{c.premiumQuote}</blockquote>

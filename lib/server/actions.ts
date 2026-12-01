@@ -803,6 +803,15 @@ export async function saveAttachmentAction(input: { answers: number[] }): Promis
   return r;
 }
 
+/** Kapcsolati pillanatkép. Tracked as completed only: never the answers, the result or whether safety mode is on. */
+export async function saveSnapshotAction(input: { answers: number[]; safety: number[]; thenNow: string[] }): Promise<RelationshipResult<{ id: string }>> {
+  const userId = await requireUserId();
+  if (!userId) return noRelUser;
+  const r = await relationship.saveSnapshot(userId, input);
+  if (r.ok) await track(userId, "snapshot_test_completed", { context: "relationship" });
+  return r;
+}
+
 export async function relationshipReflectionAction(recordId: string): Promise<RelationshipResult<RelationshipReflection | ReflectionTeaser>> {
   const userId = await requireUserId();
   if (!userId) return noRelUser;
@@ -840,7 +849,7 @@ export async function deleteAllRelationshipAction(): Promise<RelationshipResult>
   return relationship.deleteAllRelationship(userId);
 }
 
-const RELATIONSHIP_CLIENT_EVENTS = new Set<string>(["love_language_test_started", "attachment_test_started", "premium_feature_previewed", "premium_paywall_viewed", "premium_checkout_started"]);
+const RELATIONSHIP_CLIENT_EVENTS = new Set<string>(["love_language_test_started", "attachment_test_started", "snapshot_test_started", "premium_feature_previewed", "premium_paywall_viewed", "premium_checkout_started"]);
 const RELATIONSHIP_CONTEXTS = new Set<string>(PREMIUM_FEATURES);
 
 /** Module events from the app: an allowlisted name and a feature context, never content. */

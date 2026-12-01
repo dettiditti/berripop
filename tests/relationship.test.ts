@@ -4,9 +4,9 @@ import { RELATIONSHIP_COPY } from "../lib/relationship/copy";
 import * as core from "../lib/relationship/core";
 import type { AiAsk, RelationshipDeps, StoredRow } from "../lib/relationship/core";
 import {
-  ATTACHMENT_ITEMS, attachmentDetail, dailyQuestionIndex, GIVE_PAIRS, GROWTH_QUESTION_COUNTS, growthWeeks, isoWeek, retestFrom, weekStart, weeklyQuestion, loveLanguageDetail, RECEIVE_PAIRS, scoreAttachment, scoreLoveLanguages, toPercents, triggerPatterns,
+  ATTACHMENT_ITEMS, attachmentDetail, scoreSnapshot, SNAPSHOT_ITEMS, SNAPSHOT_ORDER, snapshotSafety, dailyQuestionIndex, GIVE_PAIRS, GROWTH_QUESTION_COUNTS, growthWeeks, isoWeek, retestFrom, weekStart, weeklyQuestion, loveLanguageDetail, RECEIVE_PAIRS, scoreAttachment, scoreLoveLanguages, toPercents, triggerPatterns,
 } from "../lib/relationship/scoring";
-import { LOVE_LANGUAGES, type Likert, type PairChoice } from "../lib/relationship/types";
+import { LOVE_LANGUAGES, SNAPSHOT_AREAS, type Likert, type PairChoice, type SafetyFreq, type ThenNow } from "../lib/relationship/types";
 import { PLAN_QUOTAS } from "../lib/billing/plans";
 import { readFileSync } from "node:fs";
 import type { AiOutcome } from "../lib/ai/run";
@@ -145,7 +145,7 @@ describe("AI responses are parsed strictly", () => {
 
 /* ---------- The server rules, in memory ---------- */
 
-function setup(opts: { premium?: boolean; trial?: boolean; freeLeft?: number; enabled?: boolean; aiText?: string } = {}) {
+function setup(opts: { premium?: boolean; trial?: boolean; freeLeft?: number; enabled?: boolean; snapshot?: boolean; aiText?: string } = {}) {
   const rows: (StoredRow & { userId: string })[] = [];
   let n = 0;
   let remaining = opts.freeLeft ?? (opts.premium ? 25 : 1);
@@ -154,6 +154,7 @@ function setup(opts: { premium?: boolean; trial?: boolean; freeLeft?: number; en
   const deps: RelationshipDeps = {
     now: () => clock.now,
     enabled: () => opts.enabled ?? true,
+    snapshotEnabled: () => opts.snapshot ?? true,
     aiConfigured: () => true,
     // Read on every call, so a test can end the trial or start a paid plan midway.
     access: async () => opts.trial
@@ -445,5 +446,139 @@ describe("growth path rules (server side)", () => {
     sum.later(8);
     const next = await core.summarize(sum.deps, "u1", "hu");
     expect(next.ok ? null : next.error).toBe("nothing_yet");
+  });
+});
+
+/* ---------- Kapcsolati pillanatkép ---------- */
+
+const snapAll = (v: Likert) => SNAPSHOT_ITEMS.map(i => (i.reverse ? 6 - v : v) as Likert);
+const noHarm: SafetyFreq[] = [0, 0, 0, 0];
+const kept: ThenNow[] = Array<ThenNow>(6).fill("kept");
+const snapInput = (answers = snapAll(5), safety: number[] = noHarm, thenNow: string[] = kept) => ({ answers, safety, thenNow });
+
+describe("snapshot: scoring and safety", () => {
+  it("three statements per area, one reversed in each; the asking order covers every statement once", () => {
+    for (const a of SNAPSHOT_AREAS) {
+      expect(SNAPSHOT_ITEMS.filter(i => i.area === a)).toHaveLength(3);
+      expect(SNAPSHOT_ITEMS.filter(i => i.area === a && i.reverse)).toHaveLength(1);
+    }
+    expect([...SNAPSHOT_ORDER].sort((x, y) => x - y)).toEqual(SNAPSHOT_ITEMS.map((_, i) => i));
+    const hu = RELATIONSHIP_COPY.hu.snap;
+    expect(hu.items).toHaveLength(SNAPSHOT_ITEMS.length);
+    expect(hu.safetyItems).toHaveLength(4);
+    expect(hu.thenItems).toHaveLength(6);
+    expect(RELATIONSHIP_COPY.en.snap.items).toHaveLength(SNAPSHOT_ITEMS.length);
+  });
+
+  it("bands, no total score; reversed statements count the other way", () => {
+    const good = scoreSnapshot(snapAll(5), kept, false);
+    expect(Object.values(good.areas).every(v => v === 100)).toBe(true);
+    expect(good.overall).toBe("mostly_strong");
+    expect(good.attention).toBeNull();
+    expect(good).not.toHaveProperty("total");
+    const low = scoreSnapshot(snapAll(1), kept, false);
+    expect(Object.values(low.bands).every(b => b === "attention")).toBe(true);
+    expect(low.overall).toBe("mostly_attention");
+    const mid = scoreSnapshot(snapAll(3), kept, false);
+    expect(Object.values(mid.bands).every(b => b === "mixed")).toBe(true);
+  });
+
+  it("names the weakest area for attention only when it is not strong", () => {
+    const answers = snapAll(5);
+    SNAPSHOT_ITEMS.forEach((it, i) => { if (it.area === "repair") answers[i] = (it.reverse ? 5 : 1) as Likert; });
+    const r = scoreSnapshot(answers, kept, false);
+    expect(r.attention).toBe("repair");
+    expect(r.bands.repair).toBe("attention");
+    expect(r.strongest).not.toBe("repair");
+  });
+
+  it("then and now: counts each answer", () => {
+    const r = scoreSnapshot(snapAll(4), ["kept", "faded", "faded", "grew", "never", "faded"], false);
+    expect(r.thenNow).toMatchObject({ kept: 1, faded: 3, grew: 1, never: 1 });
+  });
+
+  it("safety mode: threats, control or harm even rarely; fear sometimes; or holding back for fear plus fear rarely", () => {
+    const calm = snapAll(5);
+    expect(snapshotSafety([0, 0, 0, 0], calm)).toBe(false);
+    expect(snapshotSafety([1, 0, 0, 0], calm)).toBe(false);
+    expect(snapshotSafety([2, 0, 0, 0], calm)).toBe(true);
+    for (const i of [1, 2, 3]) {
+      const s: SafetyFreq[] = [0, 0, 0, 0];
+      s[i] = 1;
+      expect(snapshotSafety(s, calm)).toBe(true);
+    }
+    const holdsBack = [...calm];
+    holdsBack[10] = 5;
+    expect(snapshotSafety([0, 0, 0, 0], holdsBack)).toBe(false);
+    expect(snapshotSafety([1, 0, 0, 0], holdsBack)).toBe(true);
+  });
+});
+
+describe("snapshot: server rules", () => {
+  it("off unless the switch is on", async () => {
+    const t = setup({ premium: true, snapshot: false });
+    expect(await core.saveSnapshot(t.deps, "u1", snapInput())).toMatchObject({ ok: false, error: "disabled" });
+    const s = await core.loadState(t.deps, "u1");
+    expect(s.snapshotEnabled).toBe(false);
+    expect(s.snapshot).toBeNull();
+  });
+
+  it("Premium only; the free plan cannot save one", async () => {
+    const free = setup();
+    expect(await core.saveSnapshot(free.deps, "u1", snapInput())).toMatchObject({ ok: false, error: "premium_required" });
+    expect(free.rows).toHaveLength(0);
+  });
+
+  it("rejects incomplete or out-of-range answers", async () => {
+    const t = setup({ premium: true });
+    expect(await core.saveSnapshot(t.deps, "u1", snapInput(snapAll(5).slice(1)))).toMatchObject({ ok: false, error: "invalid" });
+    expect(await core.saveSnapshot(t.deps, "u1", snapInput(snapAll(5), [0, 0, 0, 4]))).toMatchObject({ ok: false, error: "invalid" });
+    expect(await core.saveSnapshot(t.deps, "u1", snapInput(snapAll(5), noHarm, ["kept", "kept", "kept", "kept", "kept", "maybe"]))).toMatchObject({ ok: false, error: "invalid" });
+  });
+
+  it("never stores the safety answers, only whether safety mode is on", async () => {
+    const t = setup({ premium: true });
+    const r = await core.saveSnapshot(t.deps, "u1", snapInput(snapAll(5), [0, 1, 0, 0]));
+    expect(r.ok && r.state.snapshot?.result.safety).toBe(true);
+    const data = t.rows[0].data as Record<string, unknown>;
+    expect(data.safety).toBe(true);
+    expect(JSON.stringify(data)).not.toContain("[0,1,0,0]");
+    expect(Object.keys(data).sort()).toEqual(["answers", "kind", "safety", "thenNow", "v"]);
+  });
+
+  it("retest after 21 days", async () => {
+    const t = setup({ premium: true });
+    expect((await core.saveSnapshot(t.deps, "u1", snapInput())).ok).toBe(true);
+    expect((await core.loadState(t.deps, "u1")).retest.snapshot).toBeTruthy();
+    t.later(10);
+    expect(await core.saveSnapshot(t.deps, "u1", snapInput())).toMatchObject({ ok: false, error: "too_soon" });
+    t.later(12);
+    expect((await core.saveSnapshot(t.deps, "u1", snapInput())).ok).toBe(true);
+  });
+
+  it("the trial can take it but sees a teaser: no attention area, no then-and-now; a paid plan opens it in full", async () => {
+    const opts: { trial?: boolean; premium?: boolean } = { trial: true };
+    const t = setup(opts);
+    const answers = snapAll(5);
+    SNAPSHOT_ITEMS.forEach((it, i) => { if (it.area === "honesty") answers[i] = (it.reverse ? 5 : 1) as Likert; });
+    const r = await core.saveSnapshot(t.deps, "u1", snapInput(answers));
+    const teaser = r.ok ? r.state.snapshot?.result : null;
+    expect(teaser && "teaser" in teaser).toBe(true);
+    expect(teaser).not.toHaveProperty("attention");
+    expect(teaser).not.toHaveProperty("thenNow");
+    expect(teaser && "hasAttention" in teaser && teaser.hasAttention).toBe(true);
+
+    opts.trial = false;
+    opts.premium = true;
+    const full = (await core.loadState(t.deps, "u1")).snapshot?.result;
+    expect(full && !("teaser" in full) && full.attention).toBe("honesty");
+  });
+
+  it("the result can be deleted", async () => {
+    const t = setup({ premium: true });
+    const r = await core.saveSnapshot(t.deps, "u1", snapInput());
+    const id = r.ok ? r.state.snapshot!.id : "";
+    const d = await core.deleteRecord(t.deps, "u1", id);
+    expect(d.ok && d.state.snapshot).toBeNull();
   });
 });

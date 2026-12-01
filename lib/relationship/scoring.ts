@@ -2,6 +2,7 @@ import {
   ATTACHMENT_AREAS, ATTACHMENT_PATTERNS, FEELINGS, LOVE_LANGUAGES, NEEDS, REACTIONS,
   type AttachmentArea, type AttachmentDetail, type AttachmentDetailTeaser, type AttachmentPattern, type AttachmentResult, type Feeling, type Likert,
   type LoveLanguage, type LoveLanguageDetail, type LoveLanguageDetailTeaser, type LoveLanguageResult, type LoveLanguageScores, type Need, type PairChoice,
+  SNAPSHOT_AREAS, THEN_NOW, type SafetyFreq, type SnapshotArea, type SnapshotBand, type SnapshotResult, type SnapshotTeaser, type ThenNow,
   type GrowthQuestion, type GrowthWeek, type Reaction, type RelationshipReflection, type ReflectionTeaser, type TriggerPatterns,
 } from "./types";
 
@@ -167,6 +168,76 @@ export function attachmentDetail(answers: readonly Likert[]): AttachmentDetail {
   return { areas, tender: sorted.slice(0, 2), steady: sorted.slice(-2).reverse() };
 }
 
+/* ---------- Kapcsolati pillanatkép ---------- */
+
+export type SnapshotItem = { area: SnapshotArea; reverse?: boolean };
+
+/** 18 statements, three per area, in canonical order (texts: copy.ts, same order). */
+export const SNAPSHOT_ITEMS: readonly SnapshotItem[] = [
+  { area: "understanding" }, { area: "understanding" }, { area: "understanding", reverse: true },
+  { area: "appreciation" }, { area: "appreciation" }, { area: "appreciation", reverse: true },
+  { area: "acceptance" }, { area: "acceptance", reverse: true }, { area: "acceptance" },
+  { area: "honesty" }, { area: "honesty", reverse: true }, { area: "honesty" },
+  { area: "closeness" }, { area: "closeness" }, { area: "closeness", reverse: true },
+  { area: "repair" }, { area: "repair" }, { area: "repair", reverse: true },
+];
+
+/** The order the statements are asked in: mixed, so no area comes in a block. Indices into SNAPSHOT_ITEMS. */
+export const SNAPSHOT_ORDER: readonly number[] = [0, 6, 12, 3, 9, 15, 7, 1, 13, 10, 4, 16, 2, 8, 14, 5, 11, 17];
+
+/** "Van, amit inkább elhallgatok előle, mert tartok a reakciójától." (canonical index). */
+const AFRAID_ITEM = 10;
+export const SNAPSHOT_SAFETY_COUNT = 4;
+export const THEN_NOW_COUNT = 6;
+
+const isFreq = (v: unknown): v is SafetyFreq => v === 0 || v === 1 || v === 2 || v === 3;
+
+export function validSnapshotAnswers(answers: unknown, safety: unknown, thenNow: unknown): boolean {
+  return Array.isArray(answers) && answers.length === SNAPSHOT_ITEMS.length && answers.every(isLikert)
+    && Array.isArray(safety) && safety.length === SNAPSHOT_SAFETY_COUNT && safety.every(isFreq)
+    && Array.isArray(thenNow) && thenNow.length === THEN_NOW_COUNT && thenNow.every(x => (THEN_NOW as readonly unknown[]).includes(x));
+}
+
+/**
+ * Safety mode, never tied to one answer: threats, control or physical harm at
+ * least rarely (B2–B4), being afraid of the partner's reaction at least
+ * sometimes (B1), or holding things back for fear of the reaction ("very true")
+ * together with being afraid at least rarely.
+ */
+export function snapshotSafety(safety: readonly SafetyFreq[], answers: readonly Likert[]): boolean {
+  const [afraid, humiliates, controls, hurts] = safety;
+  return humiliates >= 1 || controls >= 1 || hurts >= 1 || afraid >= 2 || (answers[AFRAID_ITEM] === 5 && afraid >= 1);
+}
+
+export const snapshotBand = (v: number): SnapshotBand => (v >= 70 ? "strong" : v >= 45 ? "mixed" : "attention");
+
+export function scoreSnapshot(answers: readonly Likert[], thenNow: readonly ThenNow[], safety: boolean): SnapshotResult {
+  const areas = Object.fromEntries(SNAPSHOT_AREAS.map(area => {
+    const vals = SNAPSHOT_ITEMS.flatMap((it, i) => (it.area === area ? [it.reverse ? 6 - answers[i] : answers[i]] : []));
+    return [area, Math.round(((mean(vals) - 1) / 4) * 100)];
+  })) as Record<SnapshotArea, number>;
+  const bands = Object.fromEntries(SNAPSHOT_AREAS.map(a => [a, snapshotBand(areas[a])])) as Record<SnapshotArea, SnapshotBand>;
+  const sorted = [...SNAPSHOT_AREAS].sort((x, y) => areas[y] - areas[x] || SNAPSHOT_AREAS.indexOf(x) - SNAPSHOT_AREAS.indexOf(y));
+  const strong = SNAPSHOT_AREAS.filter(a => bands[a] === "strong").length;
+  const weak = SNAPSHOT_AREAS.filter(a => bands[a] === "attention").length;
+  const lowest = sorted[sorted.length - 1];
+  const count = (k: ThenNow) => thenNow.filter(x => x === k).length;
+  return {
+    areas,
+    bands,
+    overall: weak >= 3 ? "mostly_attention" : strong >= 4 && weak === 0 ? "mostly_strong" : "mixed",
+    strongest: sorted[0],
+    attention: bands[lowest] === "strong" ? null : lowest,
+    thenNow: { items: [...thenNow], kept: count("kept"), faded: count("faded"), grew: count("grew"), never: count("never") },
+    safety,
+  };
+}
+
+/** The snapshot as a teaser: bars, bands and the stronger area; the attention card, Berri's question and then-and-now stay locked. */
+export function snapshotTeaser(r: SnapshotResult): SnapshotTeaser {
+  return { teaser: true, areas: r.areas, bands: r.bands, overall: r.overall, strongest: r.strongest, hasAttention: r.attention !== null, safety: r.safety };
+}
+
 /* ---------- Teasers (trial) ---------- */
 
 /** The love-language detail as a teaser: the biggest gap only. */
@@ -244,11 +315,13 @@ export function isoWeek(at: Date): string {
 
 /** A test can be taken again this many days after the last one, so a comparison means something. */
 export const RETEST_DAYS = 30;
+/** The snapshot of a current relationship changes sooner: a product choice, not a validated interval. */
+export const SNAPSHOT_RETEST_DAYS = 21;
 
 /** The date (YYYY-MM-DD) from when a test can be taken again, or null when it can be taken now. */
-export function retestFrom(last: Date | null, now: Date): string | null {
+export function retestFrom(last: Date | null, now: Date, days = RETEST_DAYS): string | null {
   if (!last) return null;
-  const from = last.getTime() + RETEST_DAYS * DAY;
+  const from = last.getTime() + days * DAY;
   return from > now.getTime() ? ymd(from) : null;
 }
 

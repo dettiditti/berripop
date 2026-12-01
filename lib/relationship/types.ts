@@ -33,12 +33,54 @@ export type Reaction = (typeof REACTIONS)[number];
 export const isReaction = (v: unknown): v is Reaction => typeof v === "string" && (REACTIONS as readonly string[]).includes(v);
 
 /** Premium features a paywall or preview can be about; also the analytics context of premium_* events. */
-export const PREMIUM_FEATURES = ["relationship", "love_detail", "attachment_detail", "reflection", "trigger", "translator", "growth"] as const;
+export const PREMIUM_FEATURES = ["relationship", "love_detail", "attachment_detail", "reflection", "trigger", "translator", "growth", "snapshot"] as const;
 export type PremiumFeature = (typeof PREMIUM_FEATURES)[number];
 
 export const TRANSLATE_WHO = ["partner", "friend", "family", "work"] as const;
 export type TranslateWho = (typeof TRANSLATE_WHO)[number];
 export const isTranslateWho = (v: unknown): v is TranslateWho => typeof v === "string" && (TRANSLATE_WHO as readonly string[]).includes(v);
+
+/* ---------- Kapcsolati pillanatkép (snapshot of the current relationship) ---------- */
+
+/** The six areas the snapshot looks at, three statements each. */
+export const SNAPSHOT_AREAS = ["understanding", "appreciation", "acceptance", "honesty", "closeness", "repair"] as const;
+export type SnapshotArea = (typeof SNAPSHOT_AREAS)[number];
+/** The test's own, informative bands (not validated thresholds): 70+ stronger, 45+ changing, below that asks for attention. */
+export type SnapshotBand = "strong" | "mixed" | "attention";
+/** One then-and-now gesture: still there, faded, grew, or never there. */
+export const THEN_NOW = ["kept", "faded", "grew", "never"] as const;
+export type ThenNow = (typeof THEN_NOW)[number];
+/** A safety question's answer: 0 never, 1 rarely, 2 sometimes, 3 often. */
+export type SafetyFreq = 0 | 1 | 2 | 3;
+
+/**
+ * The snapshot result. `safety` (safety mode) is decided on the server from the
+ * safety questions, which are never stored themselves: in safety mode the help
+ * card comes first and nothing suggests talking it through with the partner.
+ */
+export type SnapshotResult = {
+  /** 0–100 per area: the test's own informative value, not a measurement. */
+  areas: Record<SnapshotArea, number>;
+  bands: Record<SnapshotArea, SnapshotBand>;
+  overall: "mostly_strong" | "mixed" | "mostly_attention";
+  strongest: SnapshotArea;
+  /** The area asking for the most attention, or null when every area is in the stronger band. */
+  attention: SnapshotArea | null;
+  thenNow: { items: ThenNow[]; kept: number; faded: number; grew: number; never: number };
+  safety: boolean;
+};
+
+/** The trial's (and a saved result's on Free) teaser: the bars and the stronger area; the rest only named. Safety is never held back. */
+export type SnapshotTeaser = {
+  teaser: true;
+  areas: Record<SnapshotArea, number>;
+  bands: Record<SnapshotArea, SnapshotBand>;
+  overall: SnapshotResult["overall"];
+  strongest: SnapshotArea;
+  /** Whether there is an attention card behind the lock. */
+  hasAttention: boolean;
+  safety: boolean;
+};
 
 /** A love-language answer: the left option, both alike, or the right option. */
 export type PairChoice = "a" | "both" | "b";
@@ -141,6 +183,7 @@ export type TranslationResult = {
 
 export type LoveLanguageRecordDTO = { id: string; createdAt: string; result: LoveLanguageResult; detail: LoveLanguageDetail | LoveLanguageDetailTeaser | null; reflection: RelationshipReflection | ReflectionTeaser | null };
 export type AttachmentRecordDTO = { id: string; createdAt: string; result: AttachmentResult; detail: AttachmentDetail | AttachmentDetailTeaser | null; reflection: RelationshipReflection | ReflectionTeaser | null };
+export type SnapshotRecordDTO = { id: string; createdAt: string; result: SnapshotResult | SnapshotTeaser };
 export type TriggerRecordDTO = { id: string; createdAt: string; input: TriggerInput; insight: TriggerInsight | null };
 export type TranslationRecordDTO = { id: string; createdAt: string; original: string; who: TranslateWho | null; result: TranslationResult };
 
@@ -200,6 +243,9 @@ export type RelationshipState = {
   quota: { used: number; limit: number; remaining: number; window: "week" | "month" | "once"; resets: string | null };
   loveLanguage: LoveLanguageRecordDTO | null;
   attachment: AttachmentRecordDTO | null;
+  /** Kapcsolati pillanatkép: shown at all only while switched on (SNAPSHOT_TEST_ENABLED). */
+  snapshotEnabled: boolean;
+  snapshot: SnapshotRecordDTO | null;
   /** Premium only (empty on Free). */
   triggers: TriggerRecordDTO[];
   patterns: TriggerPatterns | null;
@@ -207,7 +253,7 @@ export type RelationshipState = {
   /** Free: whether the one free translation is still available. */
   freeTranslationLeft: boolean;
   /** Each test can be taken again once a month: the date (YYYY-MM-DD) from when, or null when it can be taken now. */
-  retest: { love: string | null; attachment: string | null };
+  retest: { love: string | null; attachment: string | null; snapshot: string | null };
   /** Premium only (null on Free). */
   growth: GrowthState | null;
 };
