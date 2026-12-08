@@ -16,5 +16,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  /**
+   * Short addresses to type from a social bio (no clickable link there): the
+   * mini test with its link tag, so those visitors are still counted by source
+   * (lib/attribution.ts). Temporary redirects, so the target can change later.
+   */
+  async redirects() {
+    return ["/tt", "/TT", "/Tt"].map(source => ({ source, destination: "/teszt?src=tiktok", permanent: false }));
+  },
 };
 export default nextConfig;
