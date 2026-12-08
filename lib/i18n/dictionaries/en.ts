@@ -1752,6 +1752,11 @@ export const en = {
     composerAddToCircle: "Also add it to our circle",
   },
 
+  tomorrowTeaser: {
+    eyebrow: "For tomorrow",
+    title: "I've already picked tomorrow's question for you",
+    opens: "It opens tomorrow morning, right here on Today.",
+  },
   miniTest: {
     metaTitle: "How do you attach? A free 1-minute test · Berripop",
     metaDescription: "Six statements, one minute: which way do you lean when someone gets close, goes quiet or you argue?",

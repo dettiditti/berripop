@@ -10,6 +10,7 @@ import { setLocale, useI18n } from "@/lib/i18n/client";
 import { isLocale } from "@/lib/i18n/config";
 import { isNativeApp } from "@/lib/native";
 import { clearStart } from "@/lib/onboarding/start";
+import { doneToday } from "@/lib/domain/dayOne";
 import { deriveWorld } from "@/lib/world";
 import { termsPrompt, type LegalStatus } from "@/lib/legal/records";
 import type { AssessmentState } from "@/lib/assessment/types";
@@ -34,7 +35,7 @@ import QuestionDetail from "./QuestionDetail";
 import { lookBackFor } from "@/lib/questions/lookBack";
 import { bankQuestion } from "@/lib/questions/bank";
 import { questionText } from "@/lib/i18n/content";
-import ReminderPrompt from "./ReminderPrompt";
+import ReminderPrompt, { askedBefore } from "./ReminderPrompt";
 import EmailReminderPrompt from "./EmailReminderPrompt";
 import PushTimeZoneSync from "./PushTimeZoneSync";
 import ScenePrompt from "./ScenePrompt";
@@ -279,9 +280,18 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     if (isNativeApp(navigator.userAgent)) return setEmailAsk("done");
     getEmailReminderAction().then(r => setEmailAsk(r.ok && r.state === "unasked" ? "ask" : "done")).catch(() => setEmailAsk("done"));
   }, []);
-  const settledIn = [...view.facts.myActiveDates].some(day => day < view.today)
-    || view.dailyDoneByMe || view.journey.doneToday || !!view.goalState?.doneToday;
+  const settledIn = [...view.facts.myActiveDates].some(day => day < view.today) || doneToday(view);
   const showEmailAsk = emailAsk === "ask" && todayFree && settledIn && scenePicked && !streakWelcome && !widgetTip && !darkTip;
+  // iPhone app: "Shall I remind you tomorrow?" right after the first thing done (an answer, a check-in,
+  // a journal entry), once per phone, when nothing else is open. Accepting a path still offers it too.
+  const reminderOffered = useRef(false);
+  const didSomething = doneToday(view);
+  useEffect(() => {
+    if (reminderOffered.current || !didSomething || !todayFree || streakWelcome || widgetTip || darkTip || !scenePicked) return;
+    if (!isNativeApp(navigator.userAgent) || askedBefore()) return;
+    reminderOffered.current = true;
+    setAskReminder(true);
+  }, [didSomething, todayFree, streakWelcome, widgetTip, darkTip, scenePicked]);
   const closeDarkTip = useCallback(() => { darkTipSeen(); setDarkTip(false); }, []);
   const tipDone = useCallback(() => { widgetTipDone(meId); setWidgetTip(false); }, [meId]);
   const tipLater = useCallback(() => { widgetTipLater(meId, view.today); setWidgetTip(false); }, [meId, view.today]);

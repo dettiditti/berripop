@@ -1746,6 +1746,11 @@ export const hu: Dictionary = {
     composerAddToCircle: "A körünkhöz is hozzáadom",
   },
 
+  tomorrowTeaser: {
+    eyebrow: "Holnapra",
+    title: "Holnapra már kiválasztottam neked egy kérdést",
+    opens: "Holnap reggel kinyílik, itt a Ma oldalon.",
+  },
   miniTest: {
     metaTitle: "Hogyan kötődsz? Ingyenes 1 perces teszt · Berripop",
     metaDescription: "Hat állítás, egy perc: merre hajlasz, amikor valaki közel kerül, elhallgat, vagy vitatkoztok?",

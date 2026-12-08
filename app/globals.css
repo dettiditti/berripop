@@ -3340,3 +3340,11 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .heard-from-chip { padding: 8px 14px; border-radius: 999px; border: 2px solid var(--line); background: #fff; font-weight: 800; cursor: pointer; }
 .heard-from-chip:hover { border-color: var(--purple); }
 .heard-from .btn--text { align-self: flex-start; }
+
+/* ---------- Tomorrow's question teaser on Today (components/TomorrowTeaser.tsx) ---------- */
+.tomorrow-teaser { display: flex; gap: 14px; align-items: center; background: linear-gradient(135deg, #fff8ee, #f4efff); }
+.tomorrow-teaser-berri { width: 76px; height: auto; flex-shrink: 0; }
+.tomorrow-teaser-copy { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tomorrow-teaser-copy h2 { font-size: 18px; line-height: 1.25; }
+.tomorrow-teaser-q { margin: 0; font-weight: 800; font-size: 16px; color: var(--ink); }
+.tomorrow-teaser-blur { filter: blur(5px); user-select: none; }

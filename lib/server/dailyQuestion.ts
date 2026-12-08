@@ -2,6 +2,7 @@ import "server-only";
 import { and, count, eq, isNotNull } from "drizzle-orm";
 import { getDb } from "../db";
 import { answers, circleQuestions, dailyQuests, personalDailyQuests, questionHistory, userActivity } from "../db/schema";
+import { addDays } from "../dates";
 import { dateOf, isCustomRef } from "../domain/rules";
 import { pickCircleQuestion, pickPersonalQuestion, type SeenQuestion } from "../questions/pickNext";
 
@@ -43,6 +44,14 @@ export async function ensurePersonalDaily(userId: string, today: string): Promis
   await db.insert(personalDailyQuests).values({ userId, date: today, questionRef: ref }).onConflictDoNothing();
   const [row] = await db.select().from(personalDailyQuests).where(where).limit(1);
   return row?.questionRef ?? ref;
+}
+
+/**
+ * Tomorrow's own daily question, picked (and kept) today, so Today can tease it
+ * on a new member's first days and tomorrow it is really that one.
+ */
+export async function tomorrowPersonalDaily(userId: string, today: string): Promise<string> {
+  return ensurePersonalDaily(userId, addDays(today, 1));
 }
 
 /**

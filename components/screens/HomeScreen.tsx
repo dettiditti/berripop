@@ -19,6 +19,8 @@ import UpgradePrompt from "../billing/UpgradePrompt";
 import { trialEndingWhen } from "@/lib/billing/trialEnding";
 import MiniTestContinue from "../relationship/MiniTestContinue";
 import HeardFrom from "../HeardFrom";
+import TomorrowTeaser from "../TomorrowTeaser";
+import { doneToday, inFirstDays } from "@/lib/domain/dayOne";
 import RelationshipHomeCard from "../relationship/RelationshipHomeCard";
 import CheckinCard from "../checkin/CheckinCard";
 import Feed from "../Feed";
@@ -218,6 +220,8 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
           </>
         )}
       </section>
+
+      {!view.circle && doneToday(view) && inFirstDays(view) && <TomorrowTeaser />}
 
       <nav className="home-shortcuts" aria-label={td.choicesTitle}>
         <button

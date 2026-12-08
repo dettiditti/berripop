@@ -12,7 +12,8 @@ const ASKED = "berripop.reminderAsked";
 
 const log = (event: string, context: string) => void trackAction(event, context).catch(() => {});
 
-function askedBefore(): boolean {
+/** This phone was already offered the reminder (once per phone). */
+export function askedBefore(): boolean {
   try {
     return window.localStorage.getItem(ASKED) === "1";
   } catch {

@@ -945,3 +945,6 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .mini-test-locked { b
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .mini-test-locked li svg { color: var(--purple-text) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .heard-from-chip { border-radius: 999px; border: 2px solid var(--line); background: #26212e }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .heard-from-chip:hover { border-color: var(--purple) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .tomorrow-teaser { background: linear-gradient(135deg, #24202d, #221e2a) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .tomorrow-teaser-q { color: var(--ink) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .tomorrow-teaser-blur { filter: blur(5px) }

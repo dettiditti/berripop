@@ -19,6 +19,8 @@ import * as growth from "./growth";
 import * as journal from "./journal";
 import * as berriKnows from "./berriKnows";
 import * as attribution from "./attribution";
+import * as dailyQuestion from "./dailyQuestion";
+import { circleToday } from "../domain/rules";
 import type { Source } from "../attribution";
 import type { BerriKnowsDTO } from "../berriKnows";
 import * as thought from "./thought";
@@ -901,4 +903,17 @@ export async function heardFromAction(answer: Source | "skipped"): Promise<{ ok:
   const userId = await requireUserId();
   if (!userId) return { ok: false };
   return { ok: await attribution.recordHeardFrom(userId, answer) };
+}
+
+/* ---------- Day-1 hook: tomorrow's question, teased on Today ---------- */
+
+/** Tomorrow's own daily question (reserved now, so it is the same tomorrow). Only the reference, never answers. */
+export async function tomorrowQuestionAction(): Promise<{ ok: true; ref: string } | { ok: false }> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false };
+  try {
+    return { ok: true, ref: await dailyQuestion.tomorrowPersonalDaily(userId, circleToday()) };
+  } catch {
+    return { ok: false };
+  }
 }
