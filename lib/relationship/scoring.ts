@@ -136,7 +136,23 @@ export function validAttachmentAnswers(answers: unknown): answers is Likert[] {
 const mean = (xs: number[]) => (xs.length ? xs.reduce((n, x) => n + x, 0) / xs.length : 0);
 
 export function scoreAttachment(answers: readonly Likert[]): AttachmentResult {
-  const axis = (k: AttachmentItem["axis"]) => mean(ATTACHMENT_ITEMS.flatMap((it, i) => (it.axis === k ? [itemValue(it, answers[i])] : [])));
+  return attachmentFrom(ATTACHMENT_ITEMS.map((it, i) => [it, answers[i]] as const));
+}
+
+/**
+ * The website's mini test (/teszt): six of the 18 statements, one per area,
+ * three per axis, one reversed on each axis. Indexes into ATTACHMENT_ITEMS, in
+ * the order they are asked; after sign-up they prefill the full test.
+ */
+export const MINI_ATTACHMENT_ITEMS: readonly number[] = [0, 1, 2, 3, 10, 11];
+
+/** A first direction from the six mini-test answers (same scale and thresholds as the full test). */
+export function scoreMiniAttachment(answers: readonly Likert[]): AttachmentResult {
+  return attachmentFrom(MINI_ATTACHMENT_ITEMS.map((idx, k) => [ATTACHMENT_ITEMS[idx], answers[k]] as const));
+}
+
+function attachmentFrom(pairs: readonly (readonly [AttachmentItem, Likert])[]): AttachmentResult {
+  const axis = (k: AttachmentItem["axis"]) => mean(pairs.flatMap(([it, ans]) => (it.axis === k ? [itemValue(it, ans)] : [])));
   const a = axis("anxiety");
   const v = axis("avoidance");
   // Two dimensions, four corners: each pattern's share is how close the answers sit to its corner.

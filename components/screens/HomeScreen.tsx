@@ -17,6 +17,8 @@ import AchievementBadge from "../AchievementBadge";
 import AdventCard from "../AdventCard";
 import UpgradePrompt from "../billing/UpgradePrompt";
 import { trialEndingWhen } from "@/lib/billing/trialEnding";
+import MiniTestContinue from "../relationship/MiniTestContinue";
+import HeardFrom from "../HeardFrom";
 import RelationshipHomeCard from "../relationship/RelationshipHomeCard";
 import CheckinCard from "../checkin/CheckinCard";
 import Feed from "../Feed";
@@ -125,6 +127,10 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} />
 
       <BerriHome view={view} covered={!!covered} onWorld={() => go("world")} onChest={openChest} onFeed={feed} fullMessage={berripopSays(d, key, view.today, { n: view.streak.current })} />
+
+      {relationshipEnabled && <MiniTestContinue onOpen={() => go("relationship")} />}
+
+      <HeardFrom notify={notify} />
 
       <section className="quest-card" aria-labelledby="next-title">
         {step.kind === "daily" && daily && view.dailyRef ? (

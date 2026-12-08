@@ -82,8 +82,6 @@ export type PlanLimits = {
   journalAiPerPeriod: number;
   /** AI weekly journal reflection. */
   weeklyJournal: boolean;
-  /** Use the member's approved growth insights to personalise journal reflections. */
-  insightContext: boolean;
   /** AI calls for the My Path assessment per week (from PLAN_QUOTAS.assessment; each assessment is also capped at MAX_AI_CALLS). */
   assessmentAiPerPeriod: number;
   /** Gondolatboncoló sessions in `thoughtWindow` (from PLAN_QUOTAS.thought). Continuing one never counts. */
@@ -109,14 +107,14 @@ export type PlanLimits = {
 type OwnLimits = Omit<PlanLimits, "aiPerPeriod" | "journalAiPerPeriod" | "assessmentAiPerPeriod" | "thoughtSessions" | "thoughtWindow">;
 
 const OWN: Record<Tier, OwnLimits> = {
-  free: { activeGoals: 1, ownedCircles: 1, weeklySummary: false, weeklyJournal: false, insightContext: false,
+  free: { activeGoals: 1, ownedCircles: 1, weeklySummary: false, weeklyJournal: false,
     thoughtViewpoints: 4, thoughtTurnsPerSession: 9, thoughtMaxOutputTokens: 500, thoughtDeep: false, aiMonthlyCostCapMicroUsd: 150_000 },
-  trial: { activeGoals: 3, ownedCircles: 1, weeklySummary: true, weeklyJournal: true, insightContext: true,
+  trial: { activeGoals: 3, ownedCircles: 1, weeklySummary: true, weeklyJournal: true,
     thoughtViewpoints: 6, thoughtTurnsPerSession: 18, thoughtMaxOutputTokens: 700, thoughtDeep: true, aiMonthlyCostCapMicroUsd: 500_000 },
-  premium: { activeGoals: 5, ownedCircles: 5, weeklySummary: true, weeklyJournal: true, insightContext: true,
+  premium: { activeGoals: 5, ownedCircles: 5, weeklySummary: true, weeklyJournal: true,
     thoughtViewpoints: 6, thoughtTurnsPerSession: 18, thoughtMaxOutputTokens: 700, thoughtDeep: true, aiMonthlyCostCapMicroUsd: 1_500_000 },
   // Higher, still capped limits (fair use and cost protection, never "unlimited").
-  premium_plus: { activeGoals: 10, ownedCircles: 10, weeklySummary: true, weeklyJournal: true, insightContext: true,
+  premium_plus: { activeGoals: 10, ownedCircles: 10, weeklySummary: true, weeklyJournal: true,
     thoughtViewpoints: 6, thoughtTurnsPerSession: 24, thoughtMaxOutputTokens: 700, thoughtDeep: true, aiMonthlyCostCapMicroUsd: 4_000_000 },
 };
 

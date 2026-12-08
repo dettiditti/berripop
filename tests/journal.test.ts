@@ -58,6 +58,5 @@ describe("journal plan limits", () => {
     expect(PLAN_LIMITS.premium.journalAiPerPeriod).toBeGreaterThan(PLAN_LIMITS.free.journalAiPerPeriod);
     expect(PLAN_LIMITS.free.weeklyJournal).toBe(false);
     expect(PLAN_LIMITS.premium.weeklyJournal).toBe(true);
-    expect(PLAN_LIMITS.free.insightContext).toBe(false);
   });
 });

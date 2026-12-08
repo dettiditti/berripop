@@ -13,6 +13,7 @@ import { INSIGHT_KINDS, isSupportMode, parseReflection, parseWeekly, type Insigh
 import type { JournalError, JournalReflectionDTO, JournalResult, JournalState, WeeklyJournalDTO } from "../journal/types";
 import { track, type FunnelEvent } from "./analytics";
 import { aiConfigured, runMeteredAi } from "./ai";
+import { berriPromptContext } from "./berriKnows";
 import { canAccessWeeklyJournal, getAiUsage, getUserEntitlements } from "./entitlements";
 
 /*
@@ -65,7 +66,6 @@ export async function loadJournal(userId: string): Promise<JournalState> {
     insights: insights.map(i => ({ id: i.id, kind: i.kind, text: i.text, goalId: i.goalId, sourceEntryId: i.sourceEntryId, origin: i.origin, updatedAt: i.updatedAt.toISOString() })),
     usage,
     weeklyJournal: ent.limits.weeklyJournal,
-    insightContext: ent.limits.insightContext,
     aiConfigured: aiConfigured(),
     thoughtEnabled: process.env.THOUGHT_DISSECTOR_ENABLED === "1",
   };
@@ -167,25 +167,22 @@ async function runAi<T>(userId: string, feature: string, instructions: string, p
 
 /**
  * Reflects on one saved entry, only when the owner asks. Context is minimal:
- * this entry and the owner's active goal titles. Saved insights are added only
- * when the owner ticks the opt-in for this request (Premium). Other entries are
- * never included. `mode` is the support the owner asked for (default: reflect).
+ * this entry, the owner's active goal titles and their approved "Amit Berri
+ * rólad tud" list (unless they switched it off). Other entries are never included. `mode` is the support the owner asked for (default: reflect).
  */
-export async function reflectOnEntry(userId: string, entryId: string, localeInput: string, useInsights = false, modeInput: unknown = "reflect"): Promise<JournalResult<{ reflectionId: string; safety: boolean }>> {
+export async function reflectOnEntry(userId: string, entryId: string, localeInput: string, modeInput: unknown = "reflect"): Promise<JournalResult<{ reflectionId: string; safety: boolean }>> {
   const mode: SupportMode = isSupportMode(modeInput) ? modeInput : "reflect";
   const entry = await ownEntry(userId, entryId);
   if (!entry) return fail("not_found");
   if (entry.status !== "saved" || entry.body.trim().length < 3) return fail("invalid");
   const locale: Locale = isLocale(localeInput) ? localeInput : "hu";
   const db = getDb();
-  const ent = await getUserEntitlements(userId);
   const goals = await db.select({ id: growthGoals.id, title: growthGoals.title }).from(growthGoals).where(and(eq(growthGoals.userId, userId), eq(growthGoals.status, "active")));
-  const insights = useInsights === true && ent.limits.insightContext
-    ? await db.select({ kind: growthInsights.kind, text: growthInsights.text }).from(growthInsights).where(eq(growthInsights.userId, userId)).orderBy(desc(growthInsights.updatedAt)).limit(8)
-    : [];
+  // "Amit Berri rólad tud": the member's approved list, unless they switched it off. Never other entries.
+  const known = await berriPromptContext(userId);
   const prompt = [
     goals.length ? `Goals (id: title):\n${goals.map(g => `${g.id}: ${g.title}`).join("\n")}` : "Goals: none",
-    insights.length ? `Insights they approved earlier:\n${insights.map(i => `- (${i.kind}) ${i.text}`).join("\n")}` : "",
+    known,
     `Journal entry:\n${entry.body}`,
   ].filter(Boolean).join("\n\n");
 
@@ -256,9 +253,9 @@ export async function deleteInsight(userId: string, insightId: string): Promise<
 
 /**
  * Not stored: generated on request; the owner chooses which proposals to keep.
- * Saved insights are included only when the owner opts in for this request.
+ * The approved "Amit Berri rólad tud" list is included unless the owner switched it off.
  */
-export async function weeklyJournal(userId: string, localeInput: string, useInsights = false): Promise<{ ok: true; weekly: WeeklyJournalDTO; state: JournalState } | { ok: false; error: JournalError }> {
+export async function weeklyJournal(userId: string, localeInput: string): Promise<{ ok: true; weekly: WeeklyJournalDTO; state: JournalState } | { ok: false; error: JournalError }> {
   if (!(await canAccessWeeklyJournal(userId))) {
     await track(userId, "premium_feature_requested", { context: "journal" });
     return fail("premium_required");
@@ -273,14 +270,12 @@ export async function weeklyJournal(userId: string, localeInput: string, useInsi
     .orderBy(desc(journalEntries.createdAt))
     .limit(14);
   if (!entries.length) return fail("invalid");
-  const insights = useInsights === true
-    ? await db.select({ kind: growthInsights.kind, text: growthInsights.text }).from(growthInsights).where(eq(growthInsights.userId, userId)).orderBy(desc(growthInsights.updatedAt)).limit(10)
-    : [];
+  const known = await berriPromptContext(userId);
   // Check-ins reach the weekly journal only as counts of topics and of the help asked for.
   const checkins = await db.select({ topics: dailyCheckins.topics, need: dailyCheckins.need }).from(dailyCheckins)
     .where(and(eq(dailyCheckins.userId, userId), gte(dailyCheckins.date, circleToday(since))));
   const prompt = [
-    insights.length ? `Saved insights:\n${insights.map(i => `- (${i.kind}) ${i.text}`).join("\n")}` : "",
+    known,
     checkinWeekLine(summarizeCheckins(checkins)),
     entries.map(e => `[${e.date}]\n${e.body.slice(0, 3000)}`).join("\n\n"),
   ].filter(Boolean).join("\n\n");

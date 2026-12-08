@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Sprout, Users } from "lucide-react";
 import type { Snapshot } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
+import { clearSource, readSource } from "@/lib/attribution";
 import { clearStart, readStart, resumeStep, type StartData } from "@/lib/onboarding/start";
-import { saveAssessmentAnswersAction, setDisplayNameAction, setProfileAction, setSceneAction, startAssessmentAction, startPersonalPathAction } from "@/lib/server/actions";
+import { saveAssessmentAnswersAction, signupRefAction, setDisplayNameAction, setProfileAction, setSceneAction, startAssessmentAction, startPersonalPathAction } from "@/lib/server/actions";
 import BerriIntro from "./BerriIntro";
 import BerripopMascot from "./berripop/BerripopMascot";
 import { BerriStill } from "./berripop/BerriVideo";
@@ -25,6 +26,11 @@ type Props = { name: string; onSnapshot: (s: Snapshot) => void; terms: { version
 export default function Onboarding(props: Props) {
   const [start, setStart] = useState<StartData | null | undefined>(undefined);
   useEffect(() => setStart(readStart()), []);
+  // A new account: credit the link tag this browser arrived with (?src=tiktok), once.
+  useEffect(() => {
+    const src = readSource();
+    if (src) void signupRefAction(src).then(clearSource).catch(() => {});
+  }, []);
   if (start === undefined) return null;
   if (start) return <ContinueFromStart {...props} start={start} onRestart={() => { clearStart(); setStart(null); }} />;
   return <FirstRun {...props} />;

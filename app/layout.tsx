@@ -8,6 +8,7 @@ import { LocaleProvider } from "@/lib/i18n/client";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isNativeApp } from "@/lib/native";
 import { THEME_SCRIPT } from "@/lib/theme";
+import SourceCapture from "@/components/SourceCapture";
 import "./globals.css";
 import "./theme-dark.css";
 import "./theme-dark-overrides.css";
@@ -103,6 +104,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           {/* Reports uncaught page errors (type, short message, code location, path) to the server logs: never the member or anything typed. */}
           <script dangerouslySetInnerHTML={{ __html: ERROR_REPORTER }} />
           <LocaleProvider locale={locale}>{children}</LocaleProvider>
+          {/* The link tag a visitor arrived with (?src=tiktok), kept in this browser until sign-up. */}
+          <SourceCapture />
           {/* Cookieless, anonymous page views (Vercel Web Analytics). */}
           <Analytics />
         </body>

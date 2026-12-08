@@ -190,6 +190,8 @@ export const userPrefs = pgTable("user_prefs", {
   scene: text("scene", { enum: ["meadow", "city", "exotic"] }).notNull().default("meadow"),
   /** The member chose a backdrop, or closed the one-time "Berri can move" popup. */
   scenePicked: boolean("scene_picked").notNull().default(false),
+  /** "Amit Berri rólad tud": AI reflections may use the member's approved list (on unless they switch it off). */
+  berriMemory: boolean("berri_memory").notNull().default(true),
 });
 
 /* ---------- Subscriptions & usage ---------- */

@@ -30,7 +30,7 @@ type LegalSet = {
 
 const hu: LegalSet = {
   back: "Vissza a Berripophoz",
-  updated: "Utolsó módosítás: 2026. november 25.",
+  updated: "Utolsó módosítás: 2026. december 6.",
   version: "Dokumentumverzió: {v}",
   nav: { privacy: "Adatkezelési tájékoztató", terms: "Felhasználási feltételek", cookies: "Cookie-tájékoztató", contact: "Kapcsolat" },
   docs: {
@@ -68,6 +68,7 @@ const hu: LegalSet = {
         ] },
         { heading: "AI-feldolgozás", body: [
           "Ha AI-funkciót kérsz (napló-reflexió, heti naplóösszefoglaló, továbbgondoló kérdés, heti összefoglaló a válaszaidról, a kezdeti felmérés, a céljaidhoz tartozó 21 napos út összeállítása, a napi check-in átgondolása), az ehhez szükséges szöveget – és ha megadtad, az életkorod sávját és a nemedet – a Vercel továbbítja az OpenAI nyelvi modelljéhez. Kérés nélkül semmilyen tartalmad nem kerül AI-hoz.",
+          "Amit Berri rólad tud: a napló-reflexióhoz és a heti naplóösszefoglalóhoz alapértelmezetten mellékeljük azt, amit te adtál meg vagy hagytál jóvá: a kezdeti felmérésben választott területeidet, a Kapcsolat fülön kitöltött szeretetnyelv- és kötődésteszt eredményét (ha kitöltötted), valamint a gondolatokat, amelyeket elmentettél, vagy amelyeknél Berri javaslatát jóváhagytad. Az aktív céljaid címét a reflexió eddig is megkapta. Ezt a listát a Profil fülön, az „Amit Berri rólad tud” résznél láthatod, szerkesztheted és törölheted, és egyetlen kapcsolóval kikapcsolhatod; ilyenkor a reflexió csak az adott bejegyzésből és a céljaidból dolgozik. Más naplóbejegyzéseidet egyik esetben sem küldjük el.",
           "Az AI-funkciókat csak akkor használhatod, ha külön hozzájárulsz az AI-feldolgozáshoz: ezt az első AI-kérésednél kérdezzük meg, mielőtt bármit elküldenénk, és a Beállításokban is megadhatod. A hozzájárulás önkéntes, nélküle a többi funkció elérhető. Visszavonás után nem küldünk több tartalmat AI-hoz; a visszavonás nem érinti a korábbi feldolgozás jogszerűségét, és a már elkészült reflexiók addig maradnak meg, amíg nem törlöd őket.",
           "A „Gondoljuk át együtt” kérésnél csak a mai check-ined és a céljaid címe kerül az AI-hoz, a naplóbejegyzéseid és a Belső világ pillanatai nem. Az AI által készített reflexiókat, terveket és utakat a fiókodban tároljuk. A napló-reflexiók a hozzájuk tartozó bejegyzéssel együtt, a többi a fiókod törlésével törlődik.",
           "A Berripop az elmélyülést segíti, nem állít fel diagnózist, és nem helyettesíti a szakmai segítséget.",
@@ -211,7 +212,7 @@ const hu: LegalSet = {
 
 const en: LegalSet = {
   back: "Back to Berripop",
-  updated: "Last updated: 25 November 2026",
+  updated: "Last updated: 6 December 2026",
   version: "Document version: {v}",
   nav: { privacy: "Privacy policy", terms: "Terms of service", cookies: "Cookie policy", contact: "Contact" },
   docs: {
@@ -249,6 +250,7 @@ const en: LegalSet = {
         ] },
         { heading: "AI processing", body: [
           "When you ask for an AI feature (journal reflection, weekly journal summary, follow-up question, weekly summary of your answers, the initial assessment, building a 21-day journey for your goals, thinking through today's check-in), Vercel forwards the text it needs – and, if you shared them, your age range and gender – to an OpenAI language model. None of your content goes to an AI unless you ask.",
+          "What Berri knows about you: by default, journal reflections and the weekly journal summary include what you gave or approved yourself: the areas you picked in the initial assessment, your love language and attachment test results from the Relationship tab (if you took them), and the thoughts you saved or approved from Berri's suggestions. Your active goal titles were already included. You can see, edit and delete this list on the Profile tab under “What Berri knows about you”, and turn it off with one switch; then a reflection works only from that entry and your goals. Your other journal entries are never sent.",
           "You can use AI features only after giving separate consent to AI processing: we ask the first time you use an AI feature, before anything is sent, and you can also give it in Settings. Consent is optional; everything else works without it. After you withdraw it, we send no more content to AI; withdrawal doesn't affect the lawfulness of earlier processing, and reflections already written stay until you delete them.",
           "For “Think it through together” only today's check-in and your goal titles go to the AI, never your journal entries or Inner World moments. The reflections, plans and journeys the AI creates are stored in your account. Journal reflections are deleted with their entry, the rest when you delete your account.",
           "Berripop supports reflection; it doesn't diagnose and doesn't replace professional help.",

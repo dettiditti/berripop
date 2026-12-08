@@ -938,3 +938,10 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-legend .ton
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-then li { border-radius: 14px; background: var(--cream) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-then .is-kept small, html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-then .is-grew small { color: var(--mint-text, #72d3b0) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .rel-snap-then .is-faded small { color: var(--coral-text) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .berri-knows-switch { border-radius: 16px; background: var(--mint-soft, #18241f) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .berri-knows-group { border-top: 1px solid rgba(174, 174, 174, 0.06) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .mini-test { background: var(--cream) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .mini-test-locked { border-radius: 16px; background: var(--lavender) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .mini-test-locked li svg { color: var(--purple-text) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .heard-from-chip { border-radius: 999px; border: 2px solid var(--line); background: #26212e }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .heard-from-chip:hover { border-color: var(--purple) }

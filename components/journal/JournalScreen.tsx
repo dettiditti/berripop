@@ -18,7 +18,6 @@ import BerripopReaction from "../berripop/BerripopReaction";
 import UpgradePrompt from "../billing/UpgradePrompt";
 import { Confirm } from "../Modals";
 import type { AccountDTO } from "@/lib/domain/types";
-import InsightsSection from "./InsightsSection";
 import JournalEditor from "./JournalEditor";
 import { SafetyCard, SafetyLink } from "../safety/SafetyCard";
 import { crisisSignal } from "@/lib/safety/crisis";
@@ -41,20 +40,6 @@ export function SupportModePicker({ value, onChange }: { value: SupportMode; onC
         ))}
       </div>
     </fieldset>
-  );
-}
-
-/** Opt-in checkbox shown next to AI requests when the plan allows insight context and there are insights. */
-export function UseInsightsToggle({ id, checked, onChange }: { id: string; checked: boolean; onChange: (v: boolean) => void }) {
-  const { d } = useI18n();
-  return (
-    <label className="insight-optin" htmlFor={id}>
-      <input id={id} type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} aria-describedby={`${id}-hint`} />
-      <span>
-        <strong>{d.journal.useInsights}</strong>
-        <small id={`${id}-hint`} className="muted">{d.journal.useInsightsHint}</small>
-      </span>
-    </label>
   );
 }
 
@@ -125,7 +110,7 @@ function ReflectionCard({ r, goals, onResult, notify }: { r: JournalReflectionDT
 }
 
 /** The journal needs only the account (goals, plan) and today's date, so it works with or without a circle. */
-export default function JournalScreen({ account, today, notify, starter, onJournalState, reflectRequest }: {
+export default function JournalScreen({ account, today, notify, starter, onJournalState, reflectRequest, onOpenBerriKnows }: {
   account: AccountDTO;
   today: string;
   notify: (m: string) => void;
@@ -135,6 +120,8 @@ export default function JournalScreen({ account, today, notify, starter, onJourn
   onJournalState?: (s: JournalState) => void;
   /** Asks for a reflection on this entry, as if its "ask Berripop" button was pressed (changing `id` asks again). */
   reflectRequest?: { entryId: string; id: number } | null;
+  /** Opens "Amit Berri rólad tud" on the Profile tab, where saved notes now live. */
+  onOpenBerriKnows?: () => void;
 }) {
   const { d, t, plural, relativeDay, date, locale } = useI18n();
   const withAiConsent = useAiConsent();
@@ -148,8 +135,6 @@ export default function JournalScreen({ account, today, notify, starter, onJourn
   const [weekly, setWeekly] = useState<WeeklyJournalDTO | null>(null);
   const [weeklyBusy, setWeeklyBusy] = useState(false);
   const [hiddenProposals, setHiddenProposals] = useState<string[]>([]);
-  // Per-request opt-in for sending saved insights to the AI; always starts off.
-  const [useInsights, setUseInsights] = useState(false);
   const [mode, setMode] = useState<SupportMode>("reflect");
   // Entries the AI flagged as a possible crisis in this session (never stored).
   const [aiSafety, setAiSafety] = useState<string[]>([]);
@@ -191,8 +176,6 @@ export default function JournalScreen({ account, today, notify, starter, onJourn
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reflectRequest, !!state]);
 
-  const canUseInsights = !!state?.insightContext && state.insights.length > 0;
-
   const errorText = (e: JournalError) =>
     e === "limit_ai" ? t(j.limitReached, { date: state ? date(state.usage.resets) : "" }) : e === "ai_unavailable" ? j.aiUnavailable : e === "ai_consent_required" ? d.aiAssist.consentRequired : e === "invalid" ? j.tooShort : d.auth.error;
 
@@ -202,14 +185,13 @@ export default function JournalScreen({ account, today, notify, starter, onJourn
     return res.ok;
   };
 
-  async function reflect(entryId: string, withInsights = useInsights) {
+  async function reflect(entryId: string) {
     setEditing(null);
     setStarterBody(undefined);
     setOpenEntry(entryId);
     setReflecting(entryId);
     void trackAction("journal_ai_reflection_requested");
-    const res = await withAiConsent(() => reflectOnEntryAction(entryId, withInsights && canUseInsights, mode)).catch(() => undefined);
-    setUseInsights(false);
+    const res = await withAiConsent(() => reflectOnEntryAction(entryId, mode)).catch(() => undefined);
     setReflecting(null);
     if (res === undefined) notify(d.auth.error);
     else if (res) {
@@ -220,8 +202,7 @@ export default function JournalScreen({ account, today, notify, starter, onJourn
 
   async function runWeekly() {
     setWeeklyBusy(true);
-    const res = await withAiConsent(() => weeklyJournalAction(useInsights && canUseInsights)).catch(() => undefined);
-    setUseInsights(false);
+    const res = await withAiConsent(() => weeklyJournalAction()).catch(() => undefined);
     setWeeklyBusy(false);
     if (res === undefined) notify(d.auth.error);
     else if (!res) return;
@@ -318,9 +299,6 @@ export default function JournalScreen({ account, today, notify, starter, onJourn
             <Confirm label={j.delete} icon={<Trash2 size={13} />} question={j.deleteConfirm} yes={j.deleteYes} onConfirm={async () => { if (apply(await deleteJournalEntryAction(open.id))) { setOpenEntry(null); notify(j.deleted); } }} />
           </div>
           {open.status === "saved" && state.aiConfigured && !state.usage.reached && <SupportModePicker value={mode} onChange={setMode} />}
-          {open.status === "saved" && state.aiConfigured && !state.usage.reached && canUseInsights && (
-            <UseInsightsToggle id={`use-insights-${open.id}`} checked={useInsights} onChange={setUseInsights} />
-          )}
           {open.status === "saved" && state.aiConfigured && !state.usage.reached && <small className="muted">{plural(j.reflectRemaining, state.usage.remaining)} · {j.reflectDisclosure}</small>}
           {state.usage.reached && <small className="muted">{t(j.limitReached, { date: date(state.usage.resets) })}</small>}
           {reflecting === open.id && <p className="muted" aria-live="polite">{j.reflecting}</p>}
@@ -385,7 +363,6 @@ export default function JournalScreen({ account, today, notify, starter, onJourn
         <section className="card summary-card" id="journal-weekly">
           <h2><Sparkles size={18} /> {j.weekly.title}</h2>
           <p className="muted">{j.weekly.body}</p>
-          {!weekly && canUseInsights && <UseInsightsToggle id="use-insights-weekly" checked={useInsights} onChange={setUseInsights} />}
           {!weekly && <button className="btn btn--primary btn--sm" disabled={weeklyBusy || !state.aiConfigured || state.usage.reached} onClick={runWeekly}>{weeklyBusy ? j.weekly.working : j.weekly.cta}</button>}
           {weekly && (
             <div className="weekly-result">
@@ -414,7 +391,11 @@ export default function JournalScreen({ account, today, notify, starter, onJourn
         <UpgradePrompt kind="journal" vars={{ n: PLAN_LIMITS.premium.journalAiPerPeriod }} />
       )}
 
-      <InsightsSection insights={state.insights} onState={setState} notify={notify} />
+      {onOpenBerriKnows && (
+        <button type="button" className="card world-link lift berri-knows-link" onClick={onOpenBerriKnows}>
+          <BerripopMascot size={40} motion="none" /> <span><strong>{d.berriKnows.title}</strong><small>{d.berriKnows.journalLink}</small></span> <ArrowRight size={18} />
+        </button>
+      )}
 
       <section className="card journal-data">
         <h2>{j.data.title}</h2>
@@ -438,7 +419,7 @@ export default function JournalScreen({ account, today, notify, starter, onJourn
           onState={setState}
           onClose={keptDraft => { setEditing(null); setStarterBody(undefined); if (keptDraft) notify(j.draftKept); }}
           onReflect={entryId => reflect(entryId)}
-          insightToggle={<><SupportModePicker value={mode} onChange={setMode} />{canUseInsights && <UseInsightsToggle id="use-insights-editor" checked={useInsights} onChange={setUseInsights} />}</>}
+          insightToggle={<SupportModePicker value={mode} onChange={setMode} />}
         />
       )}
     </div>

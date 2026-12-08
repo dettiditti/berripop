@@ -124,7 +124,6 @@ export default function PricingPage({ from, testMode, sales, thoughtEnabled = fa
       { label: c.journal, value: num(l.journalAiPerPeriod) },
       { label: c.circleSummary, value: l.weeklySummary },
       { label: c.weeklyJournal, value: l.weeklyJournal },
-      { label: c.insights, value: l.insightContext },
       { label: c.circles, hint: c.circlesHint, value: num(l.ownedCircles) },
       { label: c.assessment, value: num(l.assessmentAiPerPeriod) },
       ...(thoughtEnabled ? [

@@ -77,7 +77,6 @@ async function main() {
     const edited = await journal.updateInsight(B, bNote.id, "  Walk after lunch  ");
     check("owner can edit a note (trimmed)", edited.ok && edited.state.insights.some(i => i.id === bNote.id && i.text === "Walk after lunch"));
     check("owner can delete a note", (await journal.deleteInsight(B, bNote.id)).ok && !(await journal.loadJournal(B)).insights.some(i => i.id === bNote.id));
-    check("Free plan doesn't offer saved notes as AI context", bState.insightContext === false);
 
     // Limits: separate journal allowance, enforced atomically
     const results = await Promise.all(Array.from({ length: PLAN_LIMITS.free.journalAiPerPeriod * 2 }, () => consumeAiAllowance(B, new Date(), "journal")));

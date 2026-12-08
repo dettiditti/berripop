@@ -6,6 +6,7 @@ import { hapticSuccess } from "@/lib/nativeBridge";
 import { ATTACHMENT_ITEMS, GIVE_PAIRS, RECEIVE_PAIRS } from "@/lib/relationship/scoring";
 import type { Likert, PairChoice, RelationshipError, RelationshipResult } from "@/lib/relationship/types";
 import { relationshipEventAction, saveAttachmentAction, saveLoveLanguageAction } from "@/lib/server/actions";
+import { allAnswered, clearMini, firstOpen } from "@/lib/relationship/miniTest";
 import { RelError, useRel, useRelCopy } from "./shared";
 
 /** Moves on a moment after a tap, so the member sees their choice land. */
@@ -89,23 +90,28 @@ export function LoveLanguageQuiz({ onDone, onBack }: { onDone: () => void; onBac
   );
 }
 
-/** Attachment: 18 statements on a five-step scale. */
-export function AttachmentQuiz({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
+/**
+ * Attachment: 18 statements on a five-step scale. `prefill` (the website mini
+ * test's six answers, already in their places) opens at the first open statement.
+ */
+export function AttachmentQuiz({ onDone, onBack, prefill }: { onDone: () => void; onBack: () => void; prefill?: Likert[] }) {
   const c = useRelCopy();
   const a = c.attach;
   const total = ATTACHMENT_ITEMS.length;
-  const [answers, setAnswers] = useState<Likert[]>([]);
-  const [i, setI] = useState(0);
+  const [answers, setAnswers] = useState<Likert[]>(() => prefill ?? []);
+  const [i, setI] = useState(() => (prefill ? firstOpen(prefill, total) : 0));
   const timer = useRef<number | null>(null);
   useEffect(() => { void relationshipEventAction("attachment_test_started"); return () => { if (timer.current) window.clearTimeout(timer.current); }; }, []);
-  const complete = answers.length === total && answers.every(Boolean);
-  const { busy, error, run } = useSave(() => saveAttachmentAction({ answers }), onDone);
+  const complete = allAnswered(answers, total);
+  const { busy, error, run } = useSave(() => saveAttachmentAction({ answers }), () => { clearMini(); onDone(); });
 
   function pick(v: Likert) {
     const next = [...answers];
     next[i] = v;
     setAnswers(next);
-    if (i < total - 1) timer.current = window.setTimeout(() => setI(x => Math.min(total - 1, x + 1)), ADVANCE_MS);
+    // On to the next statement still open (the mini test's answers are skipped, and stay editable with "back").
+    const later = Array.from({ length: total }, (_, k) => k).find(k => k > i && !next[k]);
+    if (i < total - 1) timer.current = window.setTimeout(() => setI(later ?? Math.min(total - 1, i + 1)), ADVANCE_MS);
   }
 
   return (

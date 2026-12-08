@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CalendarCheck, Check, Footprints, Heart, Lock, MessageCircle, PenLine, Trash2, type LucideIcon } from "lucide-react";
 import { INSIGHT_KINDS, type InsightKind } from "@/lib/journal/reflection";
-import type { InsightDTO, JournalResult, JournalState } from "@/lib/journal/types";
+import type { InsightDTO, JournalResult } from "@/lib/journal/types";
 import { useI18n } from "@/lib/i18n/client";
 import { deleteInsightAction, saveInsightAction, updateInsightAction } from "@/lib/server/actions";
 import { Confirm } from "../Modals";
@@ -14,11 +14,11 @@ const MAX = 300;
 type Status = { kind: "saved" | "error"; at: number } | null;
 
 /**
- * "What I want to remember": private notes the owner saves by category.
- * Never shown to circle members and never sent to AI unless the owner opts in
- * on a specific reflection request.
+ * The notes part of "Amit Berri rólad tud": private notes the owner saves by
+ * category. Never shown to circle members; AI reflections use them only while
+ * the list's switch is on. `onChanged` reloads the list after a change.
  */
-export default function InsightsSection({ insights, onState, notify }: { insights: InsightDTO[]; onState: (s: JournalState) => void; notify: (m: string) => void }) {
+export default function InsightsSection({ insights, onChanged, notify }: { insights: InsightDTO[]; onChanged: () => void; notify: (m: string) => void }) {
   const { d } = useI18n();
   const j = d.journal;
   const [kind, setKind] = useState<InsightKind | null>(null);
@@ -47,7 +47,7 @@ export default function InsightsSection({ insights, onState, notify }: { insight
     }
     setBusy(false);
     if (res?.ok) {
-      onState(res.state);
+      onChanged();
       setText("");
       setKind(null);
       setStatus({ kind: "saved", at: Date.now() });
@@ -57,9 +57,9 @@ export default function InsightsSection({ insights, onState, notify }: { insight
   }
 
   return (
-    <section className="card insights-card" aria-labelledby="insights-title">
+    <section className="insights-card" aria-labelledby="insights-title">
       <div className="insights-head">
-        <h2 id="insights-title">{j.insightsTitle}</h2>
+        <h3 id="insights-title">{j.insightsTitle}</h3>
         <span className="tag"><Lock size={12} /> {j.privateBadge}</span>
       </div>
       <p className="muted">{j.insightsIntro}</p>
@@ -120,12 +120,12 @@ export default function InsightsSection({ insights, onState, notify }: { insight
       </form>
 
       <div className="insight-saved">
-        <h3>{j.savedListTitle}</h3>
+        <h4>{j.savedListTitle}</h4>
         {insights.length === 0 ? (
           <p className="muted insight-empty">{j.insightsEmpty}</p>
         ) : (
           <ul className="insight-list">
-            {insights.map(i => <InsightItem key={i.id} insight={i} onState={onState} notify={notify} />)}
+            {insights.map(i => <InsightItem key={i.id} insight={i} onChanged={onChanged} notify={notify} />)}
           </ul>
         )}
         {!kind && insights.length > 0 && <small className="muted">{j.insightHelper}</small>}
@@ -134,7 +134,7 @@ export default function InsightsSection({ insights, onState, notify }: { insight
   );
 }
 
-function InsightItem({ insight, onState, notify }: { insight: InsightDTO; onState: (s: JournalState) => void; notify: (m: string) => void }) {
+function InsightItem({ insight, onChanged, notify }: { insight: InsightDTO; onChanged: () => void; notify: (m: string) => void }) {
   const { d } = useI18n();
   const j = d.journal;
   const [editing, setEditing] = useState(false);
@@ -155,7 +155,7 @@ function InsightItem({ insight, onState, notify }: { insight: InsightDTO; onStat
     }
     setBusy(false);
     if (res?.ok) {
-      onState(res.state);
+      onChanged();
       setEditing(false);
       setError(false);
       notify(j.insightUpdated);
@@ -168,7 +168,7 @@ function InsightItem({ insight, onState, notify }: { insight: InsightDTO; onStat
     try {
       const res = await deleteInsightAction(insight.id);
       if (res.ok) {
-        onState(res.state);
+        onChanged();
         notify(j.insightDeleted);
         return;
       }

@@ -23,6 +23,6 @@ export const APP_STORE_URL = `https://apps.apple.com/app/berripop/id${APP_STORE_
  * under its campaign name. Without the token the plain link is used.
  */
 export const APP_STORE_PROVIDER_TOKEN = "129769574";
-export type AppStorePlacement = "landing_strip" | "landing_phone";
+export type AppStorePlacement = "landing_strip" | "landing_phone" | "mini_test";
 export const appStoreLink = (placement: AppStorePlacement) =>
   APP_STORE_PROVIDER_TOKEN ? `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=${placement}&mt=8` : APP_STORE_URL;

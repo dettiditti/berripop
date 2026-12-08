@@ -34,6 +34,9 @@ export type ScreenProps = {
   milestoneCounts?: MilestoneCounts | null;
   /** The Kapcsolati világ is switched on (server flag). */
   relationshipEnabled?: boolean;
+  /** The "Amit Berri rólad tud" sheet is open (Profile tab), and opening or closing it. */
+  berriKnowsOpen?: boolean;
+  setBerriKnowsOpen?: (open: boolean) => void;
   /** A full-screen layer (a question being answered, the celebration…) covers the screen right now. */
   covered?: boolean;
 };

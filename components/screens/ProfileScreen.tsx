@@ -16,9 +16,10 @@ import LevelBadge from "../LevelBadge";
 import StreakIndicator from "../StreakIndicator";
 import XPProgress from "../XPProgress";
 import MilestonesSection from "../profile/MilestonesSection";
+import BerriKnows from "../profile/BerriKnows";
 import type { ScreenProps } from "./types";
 
-export default function ProfileScreen({ view, run, notify, go, milestoneCounts }: ScreenProps) {
+export default function ProfileScreen({ view, run, notify, go, milestoneCounts, relationshipEnabled, berriKnowsOpen = false, setBerriKnowsOpen }: ScreenProps) {
   const { d, t, num } = useI18n();
   const { signOut } = useClerk();
   const pr = d.profile;
@@ -41,6 +42,8 @@ export default function ProfileScreen({ view, run, notify, go, milestoneCounts }
           <span className="muted">{t(pr.summary, { level: view.level.level, name: lvlName, xp: num(view.xp) })}</span>
         </div>
       </header>
+
+      <BerriKnows open={berriKnowsOpen} onOpenChange={open => setBerriKnowsOpen?.(open)} go={go} notify={notify} relationshipEnabled={relationshipEnabled} />
 
       <LanguageSelector onChanged={notify} persist />
 

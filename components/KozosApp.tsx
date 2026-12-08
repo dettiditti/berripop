@@ -189,6 +189,8 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   const [journeyBuilding, setJourneyBuilding] = useState(false);
   const [journeyTranslating, setJourneyTranslating] = useState(false);
   const [askReminder, setAskReminder] = useState(false);
+  // "Amit Berri rólad tud" sheet on the Profile tab (also opened from the journal).
+  const [berriKnowsOpen, setBerriKnowsOpen] = useState(false);
 
   const view = useMemo(() => buildView(snapshot, d.common.you), [snapshot, d.common.you]);
   // December: a wintry light and slow snow behind everything (the advent calendar's month).
@@ -495,7 +497,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     view, run, notify, go, startQuest, openQuestion: setDetail, onInvite: () => setInviteOpen(true),
     journeyMode, openJourney, buildJourney: () => buildJourney(), journeyBuilding, journeyTranslating,
     assessmentStatus: assessment ? assessment.assessment?.status ?? null : undefined, openAssessment,
-    writeInJournal, milestoneCounts, relationshipEnabled,
+    writeInJournal, milestoneCounts, relationshipEnabled, berriKnowsOpen, setBerriKnowsOpen,
     covered: !!quest || !!reward || !!detail || !!streakWelcome || widgetTip,
   };
   const questQuestion = quest ? view.question(quest.ref) : null;
@@ -537,7 +539,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
             journal={journal} run={run} notify={notify} onWrite={writeInJournal} onFeedback={askFeedback} onTogether={() => go("circle")}
           />
         )}
-        {tab === "journal" && <JournalScreen account={snapshot.account} today={view.today} notify={notify} starter={starter} reflectRequest={reflectRequest} onJournalState={setJournal} />}
+        {tab === "journal" && <JournalScreen account={snapshot.account} today={view.today} notify={notify} starter={starter} reflectRequest={reflectRequest} onJournalState={setJournal} onOpenBerriKnows={() => { setBerriKnowsOpen(true); setTab("profile"); window.scrollTo({ top: 0 }); }} />}
         {tab === "journey" && <JourneyScreen {...screenProps} />}
         {tab === "world" && <InnerWorldScreen {...screenProps} />}
         {tab === "relationship" && (relationshipEnabled ? <RelationshipScreen {...screenProps} /> : <HomeScreen {...screenProps} />)}

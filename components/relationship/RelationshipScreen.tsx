@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Camera, Check, Crown, HeartHandshake, Languages, Lock, MessageCircleQuestion, Route, ShieldCheck, Sparkles, Waypoints } from "lucide-react";
 import type { PremiumFeature } from "@/lib/relationship/copy";
-import { dailyQuestionIndex } from "@/lib/relationship/scoring";
-import type { RelationshipState } from "@/lib/relationship/types";
+import { clearMini, prefillFromMini, readMini } from "@/lib/relationship/miniTest";
+import { ATTACHMENT_ITEMS, dailyQuestionIndex } from "@/lib/relationship/scoring";
+import type { Likert, RelationshipState } from "@/lib/relationship/types";
 import { deleteAllRelationshipAction, getRelationshipStateAction } from "@/lib/server/actions";
 import { BerriStill } from "../berripop/BerriVideo";
 import type { ScreenProps } from "../screens/types";
@@ -84,12 +85,22 @@ export function RelationshipWorld({ initial, goToday, notify, writeInJournal, to
   // Just finished: the safety card opens in full once; on later visits it stays folded.
   const [snapFresh, setSnapFresh] = useState(false);
   const snapDone = () => { setSnapFresh(true); show("snap"); };
+  // Came from the website mini test and has not taken the full test yet: carry on with it, six answers already in.
+  const [prefill, setPrefill] = useState<Likert[] | undefined>(undefined);
+  useEffect(() => {
+    const mini = readMini();
+    if (!mini) return;
+    if (initial.attachment) return clearMini();
+    setPrefill(prefillFromMini(mini, ATTACHMENT_ITEMS.length));
+    setView("attachQuiz");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on opening
+  }, []);
   return (
     <RelContext.Provider value={ctx}>
       <div className="rel-world">
         {view === "home" && <Home onOpen={show} goToday={goToday} writeInJournal={writeInJournal} today={today} />}
         {view === "loveQuiz" && <LoveLanguageQuiz onBack={home} onDone={() => show("love")} />}
-        {view === "attachQuiz" && <AttachmentQuiz onBack={home} onDone={() => show("attach")} />}
+        {view === "attachQuiz" && <AttachmentQuiz key={prefill ? "mini" : "full"} prefill={prefill} onBack={home} onDone={() => { setPrefill(undefined); show("attach"); }} />}
         {view === "love" && (state.loveLanguage ? <LoveLanguageResultView record={state.loveLanguage} onBack={home} onRetake={() => show("loveQuiz")} /> : <LoveLanguageQuiz onBack={home} onDone={() => show("love")} />)}
         {view === "attach" && (state.attachment ? <AttachmentResultView record={state.attachment} onBack={home} onRetake={() => show("attachQuiz")} /> : <AttachmentQuiz onBack={home} onDone={() => show("attach")} />)}
         {view === "trigger" && <TriggerMap onBack={home} />}

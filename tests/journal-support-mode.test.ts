@@ -62,7 +62,7 @@ beforeEach(() => {
 
 describe("support mode", () => {
   it("adds the chosen mode's instructions and stores the mode and alternatives", async () => {
-    const r = await reflectOnEntry("u", "e1", "en", false, "practical");
+    const r = await reflectOnEntry("u", "e1", "en", "practical");
     expect(r.ok).toBe(true);
     expect(seen!.instructions).toContain(dictionaries.en.journal.ai.modes.practical);
     expect(seen!.instructions).not.toContain(dictionaries.en.journal.ai.modes.listen);
@@ -71,28 +71,28 @@ describe("support mode", () => {
   });
 
   it("falls back to thinking it through together for an unknown mode", async () => {
-    await reflectOnEntry("u", "e1", "hu", false, "diagnose me");
+    await reflectOnEntry("u", "e1", "hu", "diagnose me");
     expect(seen!.instructions).toContain(dictionaries.hu.journal.ai.modes.reflect);
     expect(inserted[0].mode).toBe("reflect");
   });
 
   it("sends only this entry and goal titles, never other entries", async () => {
-    await reflectOnEntry("u", "e1", "en", false, "listen");
+    await reflectOnEntry("u", "e1", "en", "listen");
     expect(seen!.prompt).toContain(entry.body);
     expect(seen!.prompt).toContain("Goals: none");
     expect(seen!.prompt).not.toMatch(/Insights they approved/);
   });
 
   it("raises the safety card from the AI flag or the keyword check, without storing it", async () => {
-    let r = await reflectOnEntry("u", "e1", "en", false, "listen");
+    let r = await reflectOnEntry("u", "e1", "en", "listen");
     expect(r.ok && r.data?.safety).toBe(false);
     setAiGeneratorForTesting(async () => ({ text: JSON.stringify({ ...reply, safety: true }) }));
-    r = await reflectOnEntry("u", "e1", "en", false, "listen");
+    r = await reflectOnEntry("u", "e1", "en", "listen");
     expect(r.ok && r.data?.safety).toBe(true);
     setAiGeneratorForTesting(async () => ({ text: JSON.stringify(reply) }));
     const body = entry.body;
     entry.body = "I don't want to live like this anymore, I want to die.";
-    r = await reflectOnEntry("u", "e1", "en", false, "listen");
+    r = await reflectOnEntry("u", "e1", "en", "listen");
     entry.body = body;
     expect(r.ok && r.data?.safety).toBe(true);
     expect(inserted.every(v => !("safety" in v))).toBe(true);

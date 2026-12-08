@@ -45,8 +45,6 @@ export type JournalState = {
   insights: InsightDTO[];
   usage: { used: number; limit: number; remaining: number; reached: boolean; resets: string };
   weeklyJournal: boolean;
-  /** The plan allows saved insights in reflections; each request still needs the owner's opt-in. */
-  insightContext: boolean;
   aiConfigured: boolean;
   /** The Gondolatboncoló is switched on (THOUGHT_DISSECTOR_ENABLED). */
   thoughtEnabled?: boolean;

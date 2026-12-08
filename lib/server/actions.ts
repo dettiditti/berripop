@@ -17,6 +17,10 @@ import * as checkin from "./checkin";
 import type { CheckinInput } from "../checkin/checkin";
 import * as growth from "./growth";
 import * as journal from "./journal";
+import * as berriKnows from "./berriKnows";
+import * as attribution from "./attribution";
+import type { Source } from "../attribution";
+import type { BerriKnowsDTO } from "../berriKnows";
 import * as thought from "./thought";
 import type { ThoughtResult, ThoughtSessionDTO, ThoughtState } from "../thought/types";
 import * as relationship from "./relationship";
@@ -161,6 +165,8 @@ const CLIENT_EVENTS = new Set<string>([
   "signup_page_viewed", "signup_form_started", "signup_submitted", "signup_social_clicked", "signup_verify_viewed", "signup_error_shown", "signup_error_field",
   // Landing page App Store links, also before sign-in.
   "app_store_clicked",
+  // Website mini test, before sign-in.
+  "mini_test_started", "mini_test_completed", "mini_test_signup_clicked",
   // iPhone reminder sheet and permission; theme choice.
   "reminder_prompt_checked", "reminder_prompt_answered", "push_permission_result", "theme_chosen",
 ]);
@@ -528,11 +534,11 @@ export async function deleteJournalEntryAction(entryId: string): Promise<Journal
   return journal.deleteEntry(userId, entryId);
 }
 
-/** `useInsights` is the owner's per-request opt-in; saved insights are never sent otherwise. */
-export async function reflectOnEntryAction(entryId: string, useInsights = false, mode: string = "reflect"): Promise<JournalResult<{ reflectionId: string; safety: boolean }>> {
+/** The member's approved "Amit Berri rólad tud" list goes along unless they switched it off there. */
+export async function reflectOnEntryAction(entryId: string, mode: string = "reflect"): Promise<JournalResult<{ reflectionId: string; safety: boolean }>> {
   const userId = await requireUserId();
   if (!userId) return noUser;
-  return journal.reflectOnEntry(userId, entryId, await locale(), useInsights === true, mode);
+  return journal.reflectOnEntry(userId, entryId, await locale(), mode);
 }
 
 export async function reflectionFeedbackAction(reflectionId: string, feedback: "helpful" | "not_helpful", correction?: string): Promise<JournalResult> {
@@ -559,10 +565,26 @@ export async function deleteInsightAction(insightId: string): Promise<JournalRes
   return journal.deleteInsight(userId, insightId);
 }
 
-export async function weeklyJournalAction(useInsights = false) {
+export async function weeklyJournalAction() {
   const userId = await requireUserId();
   if (!userId) return noUser;
-  return journal.weeklyJournal(userId, await locale(), useInsights === true);
+  return journal.weeklyJournal(userId, await locale());
+}
+
+/* ---------- "Amit Berri rólad tud" ---------- */
+
+export async function berriKnowsAction(): Promise<{ ok: true; knows: BerriKnowsDTO } | { ok: false }> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false };
+  return { ok: true, knows: await berriKnows.loadBerriKnows(userId) };
+}
+
+/** The one switch on the list: may AI reflections use it? */
+export async function setBerriMemoryAction(on: boolean): Promise<{ ok: true; knows: BerriKnowsDTO } | { ok: false }> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false };
+  if (!(await berriKnows.setBerriMemory(userId, on === true))) return { ok: false };
+  return { ok: true, knows: await berriKnows.loadBerriKnows(userId) };
 }
 
 export async function exportJournalAction() {
@@ -857,4 +879,26 @@ export async function relationshipEventAction(event: string, context: string = "
   if (!RELATIONSHIP_CLIENT_EVENTS.has(event) || !RELATIONSHIP_CONTEXTS.has(context)) return;
   const userId = await requireUserId();
   if (userId) await track(userId, event as FunnelEvent, { context });
+}
+
+/* ---------- Where members come from (lib/attribution.ts) ---------- */
+
+/** The link tag kept in this browser before sign-up (?src=tiktok), credited once to the new account. */
+export async function signupRefAction(src: string): Promise<void> {
+  const userId = await requireUserId();
+  if (!userId) return;
+  await attribution.recordSignupRef(userId, src);
+}
+
+/** Whether Today should ask "Honnan hallottál rólunk?" (new account, not answered yet). */
+export async function heardFromAskAction(): Promise<boolean> {
+  const userId = await requireUserId();
+  if (!userId) return false;
+  return attribution.shouldAskHeardFrom(userId);
+}
+
+export async function heardFromAction(answer: Source | "skipped"): Promise<{ ok: boolean }> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false };
+  return { ok: await attribution.recordHeardFrom(userId, answer) };
 }

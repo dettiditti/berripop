@@ -23,6 +23,14 @@ export const FUNNEL_EVENTS = [
   "signup_error_field",
   // Landing page: a tap on an App Store link, anonymous like the sign-up steps (context: which link).
   "app_store_clicked",
+  // Website mini test (/teszt), before an account exists: anonymous (context: the link tag, e.g. tiktok).
+  "mini_test_started",
+  "mini_test_completed",
+  "mini_test_signup_clicked",
+  // Where a new member came from: the link tag kept until sign-up (signup_ref), and their own
+  // answer to "Honnan hallottál rólunk?" (heard_from, or "skipped"). Context: a source name only (lib/attribution.ts).
+  "signup_ref",
+  "heard_from",
   // Advent calendar: a window opened (no day, no content).
   "advent_window_opened",
   // iPhone app reminders: the "Shall I remind you?" sheet after the path is ready (context: this phone's
@@ -116,7 +124,7 @@ const CONTEXTS = new Set([
   "sandbox", "production", "app", "settings", "converted", "not_converted",
   "google", "apple", "social",
   // Which App Store link on the landing page (app_store_clicked).
-  "landing_strip", "landing_phone",
+  "landing_strip", "landing_phone", "mini_test",
   // Sign-up form error fields (signup_error_field); "app_" prefix in the iPhone app.
   "password", "email", "code", "form", "other", "app_password", "app_email", "app_code", "app_form", "app_other",
   // Kapcsolati világ features (PREMIUM_FEATURES in lib/relationship/types.ts).
@@ -126,6 +134,8 @@ const CONTEXTS = new Set([
   // Push permission and reminder answers (reminder_prompt_*, push_permission_result, push_state).
   "prompt", "granted", "denied", "unavailable", "asked_before", "yes", "no", "saved", "no_token", "save_failed", "error",
   "settings_saved", "settings_denied", "settings_no_token", "settings_save_failed", "settings_error",
+  // Sources (signup_ref, heard_from, mini_test_*): lib/attribution.ts. "other" is listed above.
+  "tiktok", "instagram", "facebook", "friend", "appstore", "google", "skipped", "direct",
   // Theme (theme_chosen, theme_in_use).
   "light", "dark", "system", "system_light", "system_dark",
 ]);

@@ -1,0 +1,1 @@
+ALTER TABLE "user_prefs" ADD COLUMN "berri_memory" boolean DEFAULT true NOT NULL;
