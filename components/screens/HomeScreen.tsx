@@ -9,7 +9,7 @@ import type { View } from "@/lib/domain/view";
 import { useI18n } from "@/lib/i18n/client";
 import type { AccountDTO } from "@/lib/domain/types";
 import { questionText } from "@/lib/i18n/content";
-import { trackAction } from "@/lib/server/actions";
+import { getRelationshipStateAction, trackAction } from "@/lib/server/actions";
 import { goalNodes, goalRef } from "@/lib/journey/goal";
 import type { Meal } from "@/lib/berriHunger";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -337,5 +337,14 @@ function TrialEnding({ account }: { account: AccountDTO }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => setNow(Date.now()), []);
   const when = now === null ? null : trialEndingWhen(ent.tier === "trial" ? ent.trial.endsAt : null, now, locale);
-  return when ? <UpgradePrompt kind="trial_ending" timely vars={{ when }} /> : null;
+  // A member with a saved love-language or attachment result is told those analyses are what they keep.
+  const [hasAnalysis, setHasAnalysis] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!when || hasAnalysis !== null) return;
+    getRelationshipStateAction()
+      .then(r => setHasAnalysis(r.ok && !!(r.state.loveLanguage || r.state.attachment)))
+      .catch(() => setHasAnalysis(false));
+  }, [when, hasAnalysis]);
+  if (!when || hasAnalysis === null) return null;
+  return <UpgradePrompt kind={hasAnalysis ? "trial_keep" : "trial_ending"} timely vars={{ when }} />;
 }

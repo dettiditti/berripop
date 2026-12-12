@@ -3,7 +3,8 @@ import type { CheckinState } from "../checkin/checkin";
 import { isLocale, type Locale } from "../i18n/config";
 import { isDeadToken, isRetryable, NOT_SENT, type SendOptions, type SendResult } from "./apns";
 import { reminderText } from "./reminder";
-import { activeKey, cleanPrefs, dueNow, endOfLocalDay, localClock, MIN_GAP_HOURS, sentKey, type PushKind, type PushPrefs } from "./schedule";
+import { activeKey, cleanPrefs, dueNow, endOfLocalDay, inWindow, localClock, MIN_GAP_HOURS, sentKey, type PushKind, type PushPrefs } from "./schedule";
+import { trialEndingText } from "./trial";
 import { pickThought, thoughtNotification } from "./thoughts";
 
 /**
@@ -28,6 +29,8 @@ export interface PushStore {
   /** Send-log rows of these members. */
   sends(userIds: string[]): Promise<{ userId: string; kind: PushKind; date: string; sentAt: Date }[]>;
   thoughtInputs(userIds: string[], now: Date): Promise<ThoughtInputs>;
+  /** Of these members: those on the trial's last day (it ends within lib/push/trial's window) who have a saved love-language or attachment result. */
+  trialEnding?(userIds: string[], now: Date): Promise<Set<string>>;
   /** Records (member, kind, date) unless it already exists; true only for the caller that created it. */
   claim(userId: string, kind: PushKind, date: string): Promise<boolean>;
   release(userId: string, kind: PushKind, date: string): Promise<void>;
@@ -37,7 +40,7 @@ export interface PushStore {
 
 export type Sender = (tokens: string[], alert: Alert, opts: SendOptions) => Promise<SendResult[]>;
 export type Logger = (message: string, counts: Record<string, number>) => void;
-export type PushRunResult = { configured: boolean; thoughts: number; reminders: number; skippedActive: number; removed: number; failed: number };
+export type PushRunResult = { configured: boolean; thoughts: number; reminders: number; trials: number; skippedActive: number; removed: number; failed: number };
 
 /** How long the send log is kept: long enough to cover any time zone's "today". */
 export const SEND_LOG_DAYS = 3;
@@ -76,13 +79,19 @@ export function failureSummary(results: SendResult[]): Record<string, number> {
  * Devices Apple says are gone are deleted.
  */
 export async function runPushJob(store: PushStore, send: Sender, now: Date, log: Logger = () => {}): Promise<PushRunResult> {
-  const result: PushRunResult = { configured: true, thoughts: 0, reminders: 0, skippedActive: 0, removed: 0, failed: 0 };
+  const result: PushRunResult = { configured: true, thoughts: 0, reminders: 0, trials: 0, skippedActive: 0, removed: 0, failed: 0 };
   await store.pruneSends(new Date(now.getTime() - SEND_LOG_DAYS * 86_400_000));
   const devices = (await store.devices()).filter(d => d.remind || d.thought);
   if (!devices.length) return result;
 
   const userIds = [...new Set(devices.map(d => d.userId))];
-  const [last, sendRows] = await Promise.all([store.lastActivity(userIds, new Date(now.getTime() - LOOKBACK_MS)), store.sends(userIds)]);
+  const [last, sendRows, trialEnding] = await Promise.all([
+    store.lastActivity(userIds, new Date(now.getTime() - LOOKBACK_MS)),
+    store.sends(userIds),
+    store.trialEnding ? store.trialEnding(userIds, now) : Promise.resolve(new Set<string>()),
+  ]);
+  // The trial notification goes out once per trial: any earlier one in the send log counts.
+  const trialSent = new Set(sendRows.filter(r => r.kind === "trial").map(r => r.userId));
   const sent = new Set(sendRows.map(r => sentKey(r.kind, r.userId, r.date)));
   const gapStart = now.getTime() - MIN_GAP_HOURS * 3600_000;
   const recent = new Set(sendRows.filter(r => new Date(r.sentAt).getTime() > gapStart).map(r => `${r.kind}|${r.userId}`));
@@ -106,7 +115,17 @@ export async function runPushJob(store: PushStore, send: Sender, now: Date, log:
       g.tokens.push(device.token);
       groups.set(key, g);
     }
+    // The trial's last day, at the reminder hour (reminders on), whether or not the member was active today.
+    const clock = localClock(now, device.timeZone);
+    if (trialEnding.has(device.userId) && !trialSent.has(device.userId) && device.remind && inWindow(clock.hour, device.remindHour)) {
+      const key = `trial|${device.userId}`;
+      const g = groups.get(key) ?? { userId: device.userId, kind: "trial" as const, date: clock.date, timeZone: device.timeZone, locale: isLocale(row.locale) ? row.locale : "hu", personalize: device.personalize, tokens: [] };
+      g.tokens.push(device.token);
+      groups.set(key, g);
+    }
   }
+  // That day it replaces the afternoon reminder, so the member gets one notification, not two.
+  for (const g of [...groups.values()]) if (g.kind === "trial") groups.delete(`remind|${g.userId}`);
   result.skippedActive = skipped.size;
   if (!groups.size) return result;
 
@@ -116,7 +135,7 @@ export async function runPushJob(store: PushStore, send: Sender, now: Date, log:
   const claims: (Group & { alert: Alert })[] = [];
   for (const g of groups.values()) {
     if (!(await store.claim(g.userId, g.kind, g.date))) continue;
-    const alert = g.kind === "remind"
+    const alert = g.kind === "trial" ? trialEndingText(g.locale) : g.kind === "remind"
       ? reminderText(g.locale)
       : thoughtNotification(pickThought(g.date, {
         personalize: g.personalize,
@@ -159,6 +178,7 @@ export async function runPushJob(store: PushStore, send: Sender, now: Date, log:
     failures.push(...own.filter(r => !r.ok));
     if (ok.length) {
       if (c.kind === "thought") result.thoughts++;
+      else if (c.kind === "trial") result.trials++;
       else { result.reminders++; await store.markReminded(ok.map(r => r.token), c.date); }
     } else if (own.every(isRetryable)) {
       await store.release(c.userId, c.kind, c.date);

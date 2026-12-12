@@ -26,7 +26,7 @@ export const DEFAULT_TIME_ZONE = "Europe/Budapest";
  */
 export const CATCH_UP_HOURS = 3;
 
-export type PushKind = "thought" | "remind";
+export type PushKind = "thought" | "remind" | "trial";
 export type PushPrefs = { remind: boolean; remindHour: number; thought: boolean; thoughtHour: number; personalize: boolean };
 export const DEFAULT_PREFS: PushPrefs = { remind: true, remindHour: 17, thought: true, thoughtHour: 8, personalize: true };
 
@@ -97,7 +97,7 @@ export type DueContext = {
 export const activeKey = (userId: string, date: string) => `${userId}|${date}`;
 export const sentKey = (kind: PushKind, userId: string, date: string) => `${kind}|${userId}|${date}`;
 
-const inWindow = (hour: number, chosen: number) => hour >= chosen && hour < chosen + CATCH_UP_HOURS;
+export const inWindow = (hour: number, chosen: number) => hour >= chosen && hour < chosen + CATCH_UP_HOURS;
 
 /**
  * What a phone is due right now. The afternoon reminder is skipped for

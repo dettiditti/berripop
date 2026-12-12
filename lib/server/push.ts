@@ -4,8 +4,12 @@ import { AREAS, type Area } from "../assessment/model";
 import { isCheckinState, type CheckinState } from "../checkin/checkin";
 import { getDb } from "../db";
 import {
-  answers, dailyCheckins, growthSteps, journalEntries, pathAssessments, pushDevices, pushSends, userActivity, userPrefs, worldMoments,
+  answers, dailyCheckins, entitlementGrants, growthSteps, journalEntries, pathAssessments, pushDevices, pushSends, relationshipRecords, userActivity, userPrefs, worldMoments,
 } from "../db/schema";
+import { PREMIUM_TRIAL } from "../billing/entitlements";
+import { isPaidPlan } from "../billing/plans";
+import { TRIAL_PUSH_WINDOW_MS } from "../push/trial";
+import { getUserEntitlements } from "./entitlements";
 import { apnsConfig, sendAlerts } from "../push/apns";
 import { runPushJob, type PushRunResult, type PushStore } from "../push/job";
 import { isDeviceToken } from "../push/reminder";
@@ -166,9 +170,20 @@ const dbStore: PushStore = {
   async sends(userIds) {
     // The email reminder shares the send log (lib/server/emailReminders) but is not a phone notification.
     return getDb().select({ userId: pushSends.userId, kind: pushSends.kind, date: pushSends.date, sentAt: pushSends.sentAt }).from(pushSends)
-      .where(and(inArray(pushSends.userId, userIds), inArray(pushSends.kind, ["thought", "remind"]))) as Promise<{ userId: string; kind: "thought" | "remind"; date: string; sentAt: Date }[]>;
+      .where(and(inArray(pushSends.userId, userIds), inArray(pushSends.kind, ["thought", "remind", "trial"]))) as Promise<{ userId: string; kind: "thought" | "remind" | "trial"; date: string; sentAt: Date }[]>;
   },
   thoughtInputs,
+  async trialEnding(userIds, now) {
+    // Only that a trial ends soon and that a test result exists (ids only), never the result itself.
+    const rows = await getDb().selectDistinct({ userId: entitlementGrants.userId }).from(entitlementGrants)
+      .innerJoin(relationshipRecords, and(eq(relationshipRecords.userId, entitlementGrants.userId), inArray(relationshipRecords.kind, ["love_language", "attachment"])))
+      .where(and(inArray(entitlementGrants.userId, userIds), eq(entitlementGrants.kind, PREMIUM_TRIAL),
+        sql`${entitlementGrants.endsAt} > ${now}`, sql`${entitlementGrants.endsAt} <= ${new Date(now.getTime() + TRIAL_PUSH_WINDOW_MS)}`));
+    const out = new Set<string>();
+    // A member who subscribed during the trial gets no offer.
+    for (const { userId } of rows) if (!isPaidPlan((await getUserEntitlements(userId)).plan)) out.add(userId);
+    return out;
+  },
   async claim(userId, kind, date) {
     const rows = await getDb().insert(pushSends).values({ userId, kind, date }).onConflictDoNothing().returning({ userId: pushSends.userId });
     return rows.length > 0;
@@ -190,6 +205,6 @@ const dbStore: PushStore = {
  */
 export async function sendDuePushes(now = new Date()): Promise<PushRunResult> {
   const config = apnsConfig();
-  if (!config) return { configured: false, thoughts: 0, reminders: 0, skippedActive: 0, removed: 0, failed: 0 };
+  if (!config) return { configured: false, thoughts: 0, reminders: 0, trials: 0, skippedActive: 0, removed: 0, failed: 0 };
   return runPushJob(dbStore, (tokens, alert, opts) => sendAlerts(config, tokens, alert, opts), now, (message, counts) => console.warn(message, counts));
 }

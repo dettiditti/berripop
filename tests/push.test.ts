@@ -414,12 +414,33 @@ describe("notification job", () => {
     await run(store, recordingSender().send, MORNING);
     expect([...store.log.keys()]).toEqual([sentKey("thought", "u1", "2026-11-11")]);
   });
+
+  it("on the trial's last day sends the keep-your-analyses notification once, in place of the afternoon reminder", async () => {
+    const store = Object.assign(memoryStore([phone()]), { async trialEnding() { return new Set(["u1"]); } });
+    const { send, sent } = recordingSender();
+    expect(await run(store, send, AFTERNOON)).toMatchObject({ trials: 1, reminders: 0 });
+    expect(sent).toHaveLength(1);
+    expect(sent[0].title).toBe("Elkészültek az elemzéseid 💜");
+    // Once per trial: the next hour and the next day nothing more.
+    expect(await run(store, send, new Date(AFTERNOON.getTime() + 3600_000))).toMatchObject({ trials: 0 });
+    expect(await run(store, send, new Date(AFTERNOON.getTime() + 86_400_000))).toMatchObject({ trials: 0 });
+  });
+
+  it("sends no trial notification with reminders off, outside the reminder hour, or to members not on their last day", async () => {
+    const ending = { async trialEnding() { return new Set(["u1"]); } };
+    const off = Object.assign(memoryStore([phone({ remind: false })]), ending);
+    expect(await run(off, recordingSender().send, AFTERNOON)).toMatchObject({ trials: 0 });
+    const morning = Object.assign(memoryStore([phone()]), ending);
+    expect(await run(morning, recordingSender().send, MORNING)).toMatchObject({ trials: 0 });
+    const other = Object.assign(memoryStore([phone()]), { async trialEnding() { return new Set<string>(); } });
+    expect(await run(other, recordingSender().send, AFTERNOON)).toMatchObject({ trials: 0, reminders: 1 });
+  });
 });
 
 describe("privacy: the notification system never touches written content", () => {
   const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
   const server = read("lib/server/push.ts");
-  const pure = ["lib/push/job.ts", "lib/push/schedule.ts", "lib/push/thoughts.ts", "lib/push/reminder.ts"].map(read);
+  const pure = ["lib/push/job.ts", "lib/push/schedule.ts", "lib/push/thoughts.ts", "lib/push/reminder.ts", "lib/push/trial.ts"].map(read);
 
   it("selects no journal text, AI reflection, answer, note or other written field", () => {
     const forbidden = [

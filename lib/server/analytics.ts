@@ -135,6 +135,8 @@ const CONTEXTS = new Set([
   // Kapcsolati világ features (PREMIUM_FEATURES in lib/relationship/types.ts).
   // The trial's last-day offer on Today (upgrade_prompt_shown / _dismissed).
   "trial_ending",
+  // The same last-day offer for a member with a saved love-language or attachment result.
+  "trial_keep",
   "relationship", "love_detail", "attachment_detail", "reflection", "trigger", "translator", "growth",
   // Push permission and reminder answers (reminder_prompt_*, push_permission_result, push_state).
   "prompt", "granted", "denied", "unavailable", "asked_before", "yes", "no", "saved", "no_token", "save_failed", "error",
