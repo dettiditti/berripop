@@ -12,6 +12,7 @@ import { wornHeadItem } from "@/lib/wardrobe";
 import type { BerripopMood } from "../berripop/BerripopMascot";
 import { BerriStill, type BerriPose } from "../berripop/BerriVideo";
 import BerripopSpeechBubble from "../berripop/BerripopSpeechBubble";
+import BerriTreat from "./BerriTreat";
 import WorldScene from "./WorldScene";
 
 const MOOD: Record<Hunger, BerripopMood> = { full: "proud", peckish: "curious", hungry: "encouraging", missing: "happy" };
@@ -79,12 +80,15 @@ export default function BerriHome({ view, onWorld, onChest, onFeed, fullMessage,
   // (the "eat" pose: Berri munches a star; "Yum!", and the new dot lights up).
   const [feeding, setFeeding] = useState(false);
   const [replay, setReplay] = useState(0);
+  // The popup where Berri catches a star treat, once per new bite.
+  const [treat, setTreat] = useState(false);
   useEffect(() => {
     if (covered) return;
     const seen = seenBites(view.today);
     markSeen(view.today, bites);
     if (bites <= seen) return;
     setFeeding(true);
+    setTreat(true);
     setReplay(r => r + 1);
     hapticSuccess();
   }, [covered, bites, view.today]);
@@ -156,6 +160,7 @@ export default function BerriHome({ view, onWorld, onChest, onFeed, fullMessage,
         <summary><Info size={15} aria-hidden /> {b.howTitle}</summary>
         <ul>{b.how.map(line => <li key={line}>{line}</li>)}</ul>
       </details>
+      {treat && <BerriTreat onDone={() => setTreat(false)} />}
     </section>
   );
 }

@@ -934,6 +934,12 @@ export const en = {
     meals: { question: "Question", checkin: "How are you?", moment: "Moment" },
     eaten: "{meal}: done",
     yum: "Yum! Thank you for the bite!",
+    treat: {
+      title: "Yum, a star treat!",
+      body: "Caught it! Thank you for thinking of me today.",
+      close: "You're welcome, Berri!",
+      dismiss: "Close",
+    },
     open: "Step into my world",
     chest: "Treasures for your stars",
     intro: "Berri is your little companion, and is counting on you. Every time you take a moment for yourself, you feed Berri too.",

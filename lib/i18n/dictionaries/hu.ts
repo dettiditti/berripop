@@ -928,6 +928,12 @@ export const hu: Dictionary = {
     meals: { question: "Kérdés", checkin: "Hogy vagy?", moment: "Pillanat" },
     eaten: "{meal}: megvolt",
     yum: "Nyamm! Köszönöm a falatot!",
+    treat: {
+      title: "Nyamm, egy csillagfalat!",
+      body: "Elkaptam! Köszönöm, hogy ma is gondoltál rám.",
+      close: "Szívesen, Berri!",
+      dismiss: "Bezárás",
+    },
     open: "Belépek a világomba",
     chest: "Kincsek a csillagaidért",
     intro: "Berri a te kis társad, és rád bízza magát. Minden alkalommal, amikor egy kicsit magadra figyelsz, Berrit is megeteted.",
