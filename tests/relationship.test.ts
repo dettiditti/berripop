@@ -339,7 +339,7 @@ describe("configuration", () => {
 
   it("the conversion events exist, carrying only a name and a context", () => {
     for (const e of ["relationship_module_opened", "love_language_test_started", "love_language_test_completed", "attachment_test_started", "attachment_test_completed",
-      "premium_feature_previewed", "premium_paywall_viewed", "premium_checkout_started", "premium_subscription_completed"]) {
+      "premium_feature_previewed", "trial_offer_seen", "premium_paywall_viewed", "premium_checkout_started", "premium_subscription_completed"]) {
       // lib/server/analytics.ts is server-only, so its allowlist is read as text here.
       expect(readFileSync("lib/server/analytics.ts", "utf8")).toContain(`"${e}",`);
     }

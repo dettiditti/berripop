@@ -19,7 +19,7 @@ export type StartTrialResult =
   | { ok: true; endsAt: string }
   | { ok: false; error: "already_used" | "already_premium" };
 
-export async function startPremiumTrial(userId: string, now = new Date()): Promise<StartTrialResult> {
+export async function startPremiumTrial(userId: string, now = new Date(), source?: string): Promise<StartTrialResult> {
   const ent = await getUserEntitlements(userId);
   if (isPaidPlan(ent.plan)) return { ok: false, error: "already_premium" };
   if (ent.trial.status !== "available") return { ok: false, error: "already_used" };
@@ -29,7 +29,7 @@ export async function startPremiumTrial(userId: string, now = new Date()): Promi
     .onConflictDoNothing()
     .returning({ endsAt: entitlementGrants.endsAt });
   if (!row) return { ok: false, error: "already_used" };
-  await track(userId, "trial_started");
+  await track(userId, "trial_started", source ? { context: source } : {});
   return { ok: true, endsAt: row.endsAt.toISOString() };
 }
 

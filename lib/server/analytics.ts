@@ -119,6 +119,7 @@ export const FUNNEL_EVENTS = [
   "premium_paywall_viewed",
   "premium_checkout_started",
   "premium_subscription_completed",
+  "trial_offer_seen",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 

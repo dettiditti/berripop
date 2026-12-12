@@ -48,7 +48,8 @@ sets `user_id` to null, so counts stay but the person is gone.
 | `signup_error_field` | Sign-up page, with each error shown: which part of the form it belongs to, from Clerk's class names only (never the message or what was typed); once per field per browser tab | `password`, `email`, `code` (email code), `form` (an alert above the form), `other`; with an `app_` prefix in the iPhone app |
 | `signup_social_clicked` | A Google or Apple button was tapped on the sign-up page (anonymous, once per tab) | `google`, `apple` or `social` |
 | `pricing_viewed`, `upgrade_prompt_*`, `checkout_*`, `subscription_canceled`, `plan_changed`, `ai_allowance_reached`, `premium_feature_requested` | Subscription funnel | where it came from |
-| `trial_started` | Server: the member started the one-time 7-day trial (once per account) | – |
+| `trial_started` | Server: the member started the one-time 4-day trial (once per account) | where from: `love_detail` / `attachment_detail` (the one-tap card on a test result), otherwise empty |
+| `trial_offer_seen` | App: the one-tap trial card on a love-language or attachment result was shown (once per feature and visit) | `love_detail` / `attachment_detail` |
 | `trial_completed` | Daily job: a trial ended (once per account); plan is the plan at that moment | `converted` or `not_converted` |
 | `feature_paywall_viewed` | An upgrade prompt was shown at a limit or a locked feature (once per kind and visit) | the feature (`journal`, `ai`, `goals`, …) |
 | `plan_selected` | A plan was picked (pricing page or App Store list), before any payment; with plan and interval | `pricing` or `app` |

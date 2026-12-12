@@ -538,6 +538,13 @@ const hu = {
   peek: "Belenézek",
   premiumCta: "Felfedezem a Premiumot",
   unlock: "Feloldom",
+  trialCard: {
+    title: "Nyisd ki a teljes elemzést 4 napig ingyen",
+    body: "Bankkártya nélkül, és semmi nem indul el magától. A 4 nap után az eredményed el lesz mentve, előfizetéssel újra megnyílik.",
+    cta: "Megnyitom ingyen",
+    starting: "Nyitom…",
+    started: "Elindult a 4 napos próbád, itt a teljes elemzés.",
+  },
   errors: {
     unauthorized: "Lépj be újra.",
     disabled: "Ez a funkció most nem érhető el.",
@@ -1097,6 +1104,13 @@ const en: Copy = {
   peek: "Take a look",
   premiumCta: "Explore Premium",
   unlock: "Unlock",
+  trialCard: {
+    title: "Open the full analysis free for 4 days",
+    body: "No card needed, and nothing starts on its own. After the 4 days your result stays saved; a subscription opens it again.",
+    cta: "Open it for free",
+    starting: "Opening…",
+    started: "Your 4-day trial has started. Here is the full analysis.",
+  },
   errors: {
     unauthorized: "Please sign in again.",
     disabled: "This feature isn't available right now.",

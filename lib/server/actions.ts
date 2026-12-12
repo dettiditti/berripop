@@ -109,11 +109,12 @@ export async function startCheckoutAction(interval: BillingInterval, plan: PaidP
 }
 
 /** Starts the one-time 4-day trial (no card, no renewal). */
-export async function startTrialAction() {
+/** `source`: where the trial was started from (a test result's one-tap card), for attribution only. */
+export async function startTrialAction(source?: string) {
   const userId = await requireUserId();
   if (!userId) return { ok: false as const, error: "unauthorized" as const };
   if ((await legal.getLegalStatus(userId)).terms !== "granted") return { ok: false as const, error: "terms_required" as const };
-  return startPremiumTrial(userId);
+  return startPremiumTrial(userId, new Date(), typeof source === "string" && RELATIONSHIP_CONTEXTS.has(source) ? source : undefined);
 }
 
 /** Premium ⇄ Premium Plus for a member who already pays (Stripe Customer Portal confirmation). */
@@ -873,7 +874,7 @@ export async function deleteAllRelationshipAction(): Promise<RelationshipResult>
   return relationship.deleteAllRelationship(userId);
 }
 
-const RELATIONSHIP_CLIENT_EVENTS = new Set<string>(["love_language_test_started", "attachment_test_started", "snapshot_test_started", "premium_feature_previewed", "premium_paywall_viewed", "premium_checkout_started"]);
+const RELATIONSHIP_CLIENT_EVENTS = new Set<string>(["love_language_test_started", "attachment_test_started", "snapshot_test_started", "premium_feature_previewed", "premium_paywall_viewed", "premium_checkout_started", "trial_offer_seen"]);
 const RELATIONSHIP_CONTEXTS = new Set<string>(PREMIUM_FEATURES);
 
 /** Module events from the app: an allowlisted name and a feature context, never content. */
