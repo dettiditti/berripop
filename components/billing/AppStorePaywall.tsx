@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { APPLE_PRODUCTS, isAppleProduct } from "@/lib/billing/apple";
 import { isPaidPlan } from "@/lib/billing/plans";
+import { appleOutcome, type StoreUnavailable } from "@/lib/billing/purchaseOutcome";
 import type { AccountDTO } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
 import { appStore, hapticSuccess, type StoreProduct } from "@/lib/nativeBridge";
@@ -40,21 +41,26 @@ export default function AppStorePaywall({ account, notify }: { account: AccountD
   const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
+    const unavailable = (why: StoreUnavailable) => { setFailed(true); void trackAction("apple_store_unavailable", why); };
     const store = appStore();
-    if (!store) { setFailed(true); return; }
+    if (!store) { unavailable("no_bridge"); return; }
     let live = true;
     (async () => {
+      let why: StoreUnavailable = "load_failed";
       try {
         const setup = await appleStoreSetupAction();
-        if (!setup) throw new Error("signed_out");
+        if (!setup) { why = "signed_out"; throw new Error(why); }
         const { products } = await store.products({ ids: setup.products });
         if (!live) return;
-        setToken(setup.token);
         // Premium first, monthly before annual.
         const order = Object.keys(APPLE_PRODUCTS);
-        setProducts(products.filter(p => isAppleProduct(p.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)));
+        const ours = products.filter(p => isAppleProduct(p.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+        // Apple returned none of our plans: say so instead of an empty list.
+        if (!ours.length) { why = "no_products"; throw new Error(why); }
+        setToken(setup.token);
+        setProducts(ours);
       } catch {
-        if (live) setFailed(true);
+        if (live) unavailable(why);
       }
     })();
     return () => { live = false; };
@@ -77,14 +83,16 @@ export default function AppStorePaywall({ account, notify }: { account: AccountD
       const out = await store.purchase({ id: p.id, token });
       if (out.status === "purchased") {
         const r = await reportTransactions([out.jws]);
+        void trackAction("apple_purchase_result", appleOutcome("purchased", r));
         if (r.wrongAccount) notify(c.wrongAccount);
         else if (r.stored || r.testOnly) done(r.stored > 0);
         else notify(c.failed);
-      } else if (out.status === "pending") {
-        notify(c.pending);
+      } else {
+        void trackAction("apple_purchase_result", appleOutcome(out.status));
+        if (out.status === "pending") notify(c.pending);
       }
     } catch {
-      void trackAction("apple_purchase_failed", "app");
+      void trackAction("apple_purchase_result", "error");
       notify(c.failed);
     }
     setBusy(null);

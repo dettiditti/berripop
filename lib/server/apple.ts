@@ -103,16 +103,21 @@ async function applyState({ userId, tx, renewal, env }: Apply): Promise<"stored"
  * member's account token.
  */
 export async function recordApplePurchase(userId: string, signedTransaction: unknown): Promise<AppleResult> {
+  // Why a reported transaction was refused (the reason only, never the transaction).
+  const refuse = async (error: "invalid" | "unknown_product" | "wrong_account"): Promise<AppleResult> => {
+    await track(userId, "apple_purchase_failed", { context: error });
+    return { ok: false, error };
+  };
   const v = await verifyTransaction(signedTransaction as string);
-  if (!v) return { ok: false, error: "invalid" };
+  if (!v) return refuse("invalid");
   const { tx, env } = v;
-  if (!isAppleProduct(tx.productId) || !tx.originalTransactionId) return { ok: false, error: "unknown_product" };
-  if (tx.appAccountToken?.toLowerCase() !== appAccountToken(userId)) return { ok: false, error: "wrong_account" };
+  if (!isAppleProduct(tx.productId) || !tx.originalTransactionId) return refuse("unknown_product");
+  if (tx.appAccountToken?.toLowerCase() !== appAccountToken(userId)) return refuse("wrong_account");
   const plan = APPLE_PRODUCTS[tx.productId].plan;
   // Xcode test purchases are unsigned: checked above, but never stored.
   if (env === Environment.XCODE) return { ok: true, stored: false, plan };
   const r = await applyState({ userId, tx, renewal: null, env });
-  if (r === "other_account") return { ok: false, error: "wrong_account" };
+  if (r === "other_account") return refuse("wrong_account");
   if (r === "stored") {
     await track(userId, "apple_purchase_recorded", { plan, context: env === Environment.SANDBOX ? "sandbox" : "production" });
     if (env !== Environment.SANDBOX) await trackRelationshipConversion(userId, { plan });

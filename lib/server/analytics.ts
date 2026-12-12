@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { getDb } from "../db";
 import { funnelEvents } from "../db/schema";
 import { CIRCLE_TIME_ZONE } from "../domain/rules";
+import { APPLE_OUTCOMES, STORE_UNAVAILABLE } from "../billing/purchaseOutcome";
 
 /**
  * Privacy-safe product and subscription funnel tracking. Only an allowlisted
@@ -96,6 +97,9 @@ export const FUNNEL_EVENTS = [
   "apple_purchase_started",
   "apple_purchase_recorded",
   "apple_purchase_failed",
+  // How a purchase in the iPhone app ended, and why the plan list could not be shown (lib/billing/purchaseOutcome.ts).
+  "apple_purchase_result",
+  "apple_store_unavailable",
   // Pricing and allowances (plan, interval and a context only; never content).
   "trial_started",
   "trial_completed",
@@ -138,6 +142,8 @@ const CONTEXTS = new Set([
   "tiktok", "instagram", "facebook", "friend", "appstore", "google", "skipped", "direct",
   // Theme (theme_chosen, theme_in_use).
   "light", "dark", "system", "system_light", "system_dark",
+  // App Store purchase outcomes and server rejections (apple_purchase_result, apple_store_unavailable, apple_purchase_failed).
+  ...APPLE_OUTCOMES, ...STORE_UNAVAILABLE, "invalid", "unknown_product",
 ]);
 export const isTrackContext = (c: string | undefined) => !!c && CONTEXTS.has(c);
 

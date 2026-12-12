@@ -161,7 +161,7 @@ const CLIENT_EVENTS = new Set<string>([
   // Journal save flow; draft_started and final_save_succeeded are recorded by the server only.
   "journal_draft_autosaved", "journal_final_save_clicked", "journal_final_save_failed", "journal_editor_closed_with_draft", "journal_ai_reflection_requested",
   "journal_question_selected",
-  "apple_purchase_started", "apple_purchase_failed",
+  "apple_purchase_started", "apple_purchase_failed", "apple_purchase_result", "apple_store_unavailable",
   "feature_paywall_viewed",
   // Sign-up page steps, sent before sign-in (so without a user id).
   "signup_page_viewed", "signup_form_started", "signup_submitted", "signup_social_clicked", "signup_verify_viewed", "signup_error_shown", "signup_error_field",

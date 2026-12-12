@@ -52,6 +52,11 @@ sets `user_id` to null, so counts stay but the person is gone.
 | `trial_completed` | Daily job: a trial ended (once per account); plan is the plan at that moment | `converted` or `not_converted` |
 | `feature_paywall_viewed` | An upgrade prompt was shown at a limit or a locked feature (once per kind and visit) | the feature (`journal`, `ai`, `goals`, …) |
 | `plan_selected` | A plan was picked (pricing page or App Store list), before any payment; with plan and interval | `pricing` or `app` |
+| `apple_purchase_started` | iPhone app: a Buy button in the App Store list was tapped, before Apple's sheet | `app` |
+| `apple_purchase_result` | iPhone app: how that purchase ended (`components/billing/AppStorePaywall.tsx`, `lib/billing/purchaseOutcome.ts`) | `stored` (bought and saved), `test_only`, `wrong_account`, `not_recorded` (Apple sold it but the server did not take it), `cancelled` (Apple's sheet closed), `pending` (Ask to Buy, bank check), `unknown`, `error` |
+| `apple_purchase_recorded` | Server: a verified App Store subscription was saved; with plan | `production` or `sandbox` |
+| `apple_purchase_failed` | Server: a transaction reported by the app (purchase or restore) was refused | `invalid`, `unknown_product`, `wrong_account` |
+| `apple_store_unavailable` | iPhone app: the App Store plan list could not be shown | `no_bridge`, `signed_out`, `load_failed`, `no_products` (Apple returned none of our plans) |
 | `free_quota_exhausted` | Server: a Free member's AI request was refused because the allowance was used up | `ai`, `journal`, `assessment` |
 | `ai_cost_cap_reached` | Server: the monthly AI cost safety net stopped a request (should not happen in normal use) | – |
 
