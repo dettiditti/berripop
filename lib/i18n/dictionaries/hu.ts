@@ -283,7 +283,7 @@ export const hu: Dictionary = {
     trial: {
       title: "4 napos próba",
       body: "Próbáld ki a Premiumot 4 napig ingyen: naplóreflexiók, heti összefoglalók, több cél. Nem kell bankkártya, és nem indul el magától előfizetés. A 4 nap végén az ingyenes csomagban folytatod.",
-      limits: "A próba alatt is vannak keretek: {journal} naplóreflexió, {ai} AI-segítség és {goals} aktív cél. A részletes kapcsolati elemzésekből és Berri teszt-reflexióiból ízelítőt kapsz, a teljeset előfizetéssel nyitod meg.",
+      limits: "A próba alatt is vannak keretek: {journal} naplóreflexió, {ai} AI-segítség és {goals} aktív cél. A részletes kapcsolati elemzések és Berri teszt-reflexiói a próba alatt teljesen nyitva vannak; utána el lesznek mentve, és előfizetéssel újra megnyílnak.",
       limitsThought: "Egy további Gondolatboncoló is jár hozzá.",
       cta: "4 napos próba indítása",
       starting: "Indítás…",

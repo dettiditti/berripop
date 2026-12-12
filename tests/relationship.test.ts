@@ -205,39 +205,49 @@ describe("Kapcsolati világ rules (server side)", () => {
     expect(pd && "tender" in pd ? pd.tender : null).toHaveLength(2);
   });
 
-  it("the trial gets teasers of the detailed analyses: one part in full, the rest only named", async () => {
-    const trial = setup({ trial: true });
-    const a = await core.saveAttachment(trial.deps, "u1", { answers: likert(2) });
+  it("the trial opens the detailed analyses in full; when it ends they lock again, a paid plan opens them", async () => {
+    const opts: { trial?: boolean; premium?: boolean } = { trial: true };
+    const t = setup(opts);
+    const a = await core.saveAttachment(t.deps, "u1", { answers: likert(2) });
     expect(a.ok && a.state.teaser).toBe(true);
     const d = a.ok ? a.state.attachment?.detail : null;
-    expect(d && "teaser" in d).toBe(true);
-    if (!d || !("teaser" in d)) return;
-    expect(d.locked).toHaveLength(5);
-    expect(d.locked.map(x => x.area)).not.toContain(d.shown);
-    // Nothing beyond the shown area's value reaches the client.
-    expect(Object.keys(d).sort()).toEqual(["locked", "shown", "teaser", "value"]);
+    expect(d).toBeTruthy();
+    expect(d && "teaser" in d).toBe(false);
 
-    const l = await core.saveLoveLanguage(trial.deps, "u1", love);
+    const l = await core.saveLoveLanguage(t.deps, "u1", love);
     const ld = l.ok ? l.state.loveLanguage?.detail : null;
-    expect(ld && "teaser" in ld && Object.keys(ld).sort()).toEqual(["firstGap", "mismatch", "moreGaps", "teaser"]);
+    expect(ld).toBeTruthy();
+    expect(ld && "teaser" in ld).toBe(false);
 
-    const paid = setup({ premium: true });
-    const pa = await core.saveAttachment(paid.deps, "u1", { answers: likert(2) });
-    expect(pa.ok && pa.state.teaser).toBe(false);
+    // Trial over, back on Free: the results stay saved, the details are locked again.
+    opts.trial = false;
+    const free = await core.loadState(t.deps, "u1");
+    expect(free.teaser).toBe(false);
+    expect(free.attachment?.detail).toBeNull();
+    expect(free.loveLanguage?.detail).toBeNull();
+    expect(free.attachment?.result).toBeTruthy();
+
+    // Subscribed: the same saved answers open in full.
+    opts.premium = true;
+    const paid = await core.loadState(t.deps, "u1");
+    expect(paid.teaser).toBe(false);
+    expect(paid.attachment?.detail && "teaser" in paid.attachment.detail).toBe(false);
+    expect(paid.loveLanguage?.detail).toEqual(ld);
   });
 
-  it("a reflection made in the trial comes as a teaser, also in the reply; a paid plan opens it in full without a new AI call", async () => {
+  it("a reflection made in the trial comes in full; after the trial it is a teaser, and a paid plan opens it again without a new AI call", async () => {
     const opts = { trial: true, aiText: REFLECTION } as { trial?: boolean; premium?: boolean; aiText: string };
     const t = setup(opts);
     const s = await core.saveLoveLanguage(t.deps, "u1", love);
     const id = s.ok ? s.data.id : "";
     const r = await core.reflect(t.deps, "u1", id, "hu");
-    expect(r.ok && r.data).toEqual({ v: 1, teaser: true, summary: "Úgy tűnik…", locked: 3 });
-    expect(r.ok && r.state.loveLanguage?.reflection).toEqual({ v: 1, teaser: true, summary: "Úgy tűnik…", locked: 3 });
+    expect(r.ok && r.data).toMatchObject({ strengths: ["a"], tender: ["b"], tryThis: ["c"] });
+    expect(r.ok && r.state.loveLanguage?.reflection).toMatchObject({ strengths: ["a"], tender: ["b"], tryThis: ["c"] });
 
-    // Trial over, back on Free: still a teaser, never the full text.
+    // Trial over, back on Free: a teaser, never the full text.
     opts.trial = false;
-    expect((await core.loadState(t.deps, "u1")).loveLanguage?.reflection).toMatchObject({ teaser: true });
+    const locked = (await core.loadState(t.deps, "u1")).loveLanguage?.reflection;
+    expect(locked).toEqual({ v: 1, teaser: true, summary: "Úgy tűnik…", locked: 3 });
 
     // Subscribed: the saved reflection opens in full, no second AI call.
     opts.premium = true;

@@ -236,7 +236,7 @@ export type RelationshipState = {
   aiConfigured: boolean;
   /** Premium-like access: a paid plan or the running trial. */
   premium: boolean;
-  /** The running trial: the detailed analyses and reflections come as teasers, a paid plan unlocks them. */
+  /** The running trial: the detailed analyses and reflections are open in full, the snapshot comes as a teaser. */
   teaser: boolean;
   plan: string;
   tier: string;
