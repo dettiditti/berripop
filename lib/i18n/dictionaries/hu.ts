@@ -1202,7 +1202,7 @@ export const hu: Dictionary = {
       eyebrow: "Privát tér",
       title: "A fejlődés a tiéd. A megosztás a te döntésed.",
       items: [
-        { title: "Alapból privát", body: "A válaszaid és a naplód csak a tieid. A köröd csak azt látja, amit megosztasz." },
+        { title: "Alapból privát", body: "A válaszaid és a naplód alapból privátak. Csak azt osztod meg másokkal, amit te külön engedélyezel." },
         { title: "Te döntöd el, mit osztasz meg", body: "Minden válasznál külön választhatod, megmutatod-e a körödnek." },
         { title: "AI csak kérésre", body: "AI-reflexiót csak akkor kapsz, ha kéred. Hirdetésre nem használjuk az adataidat." },
         { title: "Letöltés és törlés", body: "Az adataidat bármikor letöltheted, a fiókodat pedig véglegesen törölheted." },

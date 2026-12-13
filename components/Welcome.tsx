@@ -1,20 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookHeart, Check, Footprints, Gift, Heart, Lock, Map, Menu, MessageCircle, Smartphone, Snowflake, Sparkles, Star, Target, X } from "lucide-react";
+import { ArrowRight, BookHeart, Check, Compass, Gift, Heart, HeartHandshake, ListChecks, Lock, Map, Menu, MessageCircle, Shield, Smartphone, Smile, Sparkles, Sprout, Star, Users, Wind, X } from "lucide-react";
 import { PLAN_LIMITS, PRICES } from "@/lib/billing/plans";
 import { localeLabels, locales } from "@/lib/i18n/config";
 import { setLocale, useI18n } from "@/lib/i18n/client";
-import BerripopMascot from "./berripop/BerripopMascot";
-import { appStoreLink } from "@/lib/native";
-import AppDownload, { PhoneMock, trackAppStoreClick } from "./landing/AppDownload";
-import { MOOD_COLORS, moodImage, type Mood } from "@/lib/journal/moods";
+import { landing2 } from "@/lib/landing2";
 import { winterLookActive } from "@/lib/advent";
 import { circleToday } from "@/lib/domain/rules";
+import BerripopMascot from "./berripop/BerripopMascot";
+import AppDownload from "./landing/AppDownload";
 
 /** The daily question shown on the landing page: a real one from the question bank. */
 const SAMPLE_QUESTION = "C5.1";
+
+/** The landing copy in the visitor's language (lib/landing2.ts). */
+function useLanding() {
+  return landing2[useI18n().locale];
+}
+
 
 /*
  * Signed-out landing page. Rendered on the server for signed-out visitors (see
@@ -23,6 +28,7 @@ const SAMPLE_QUESTION = "C5.1";
  * app's real content (built-in questions, journey titles) with sample answers,
  * and only show features that exist; "coming soon" items carry a visible badge.
  */
+
 
 function LanguageToggle() {
   const { locale, d } = useI18n();
@@ -38,7 +44,7 @@ function LanguageToggle() {
   );
 }
 
-function Header() {
+function Header({ links }: { links: { href: string; label: string }[] }) {
   const { d } = useI18n();
   const l = d.landing;
   const [open, setOpen] = useState(false);
@@ -50,12 +56,6 @@ function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const links = [
-    { href: "#product", label: l.nav.product },
-    { href: "#how", label: l.nav.how },
-    { href: "#paths", label: l.nav.paths },
-    { href: "#pricing", label: l.nav.pricing },
-  ];
 
   return (
     <header className="lp-header">
@@ -89,75 +89,6 @@ function Header() {
   );
 }
 
-/** Decorative Berri feeling stickers floating around the phone in the hero. */
-const HERO_STICKERS: { mood: Mood; size: number; tilt: number }[] = [
-  { mood: "boldog", size: 64, tilt: -8 },
-  { mood: "nyugodt", size: 54, tilt: 6 },
-  { mood: "meglepett", size: 48, tilt: -4 },
-];
-
-function Hero({ winter }: { winter: boolean }) {
-  const { d } = useI18n();
-  const l = d.landing;
-  const h = l.hero;
-  const question = d.content.questions[SAMPLE_QUESTION].text;
-  return (
-    <section className="lp-hero" aria-labelledby="lp-hero-title">
-      <div className="lp-container lp-hero-inner">
-        <div className="lp-hero-copy">
-          <span className="lp-eyebrow">{h.eyebrow}</span>
-          <h1 id="lp-hero-title"><span>{h.titleA}</span> <span className="lp-hero-accent">{h.titleB}</span></h1>
-          <p className="lp-lead">{h.body}</p>
-          <div className="lp-cta-row">
-            <Link className="btn btn--lg lp-btn-main" href="/sign-up">{l.start} <ArrowRight size={18} aria-hidden /></Link>
-            <a className="btn btn--ghost btn--lg" href="#product">{h.secondary}</a>
-          </div>
-          <ul className="lp-trust">{h.trust.map(x => <li key={x}><Check size={16} strokeWidth={3} aria-hidden /> {x}</li>)}</ul>
-          {winter && (
-            <div className="lp-winter-note">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/berri/berri-xmas.png" alt="" width={611} height={720} />
-              <div>
-                <span className="lp-winter-tag"><Snowflake size={14} aria-hidden /> {l.winter.tag}</span>
-                <strong>{l.winter.title}</strong>
-                <p>{l.winter.body}</p>
-              </div>
-            </div>
-          )}
-          <AppDownload />
-        </div>
-
-        <div className="lp-hero-stage lp-hero-stage--phone">
-          <div className="lp-stage-disc" aria-hidden />
-          <div className="lp-stickers" aria-hidden>
-            {HERO_STICKERS.map(x => (
-              <span key={x.mood} className={`mood-sticker lp-sticker lp-sticker--${x.mood}`} style={{ "--s": `${x.size}px`, "--t": `${x.tilt}deg`, "--c": MOOD_COLORS[x.mood] } as React.CSSProperties}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <span className="mood-sticker-disc"><img src={moodImage(x.mood)} alt="" width={x.size} height={x.size} decoding="async" /></span>
-              </span>
-            ))}
-          </div>
-          <a className="lp-phone-tag" href={appStoreLink("landing_phone")} target="_blank" rel="noopener" onClick={() => trackAppStoreClick("landing_phone")}><Smartphone size={15} aria-hidden /> {l.appDownload.phoneTag}</a>
-          <PhoneMock winter={winter} />
-          <div className="lp-stage-card" aria-hidden>
-            <span className="lp-chip lp-chip--sun"><MessageCircle size={14} /> {h.cardTag}</span>
-            <p className="lp-stage-question">{question}</p>
-            <div className="lp-stage-meta">
-              <span>{h.cardMeta}</span>
-              <span><Lock size={12} /> {h.cardPrivate}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- product previews (real content, sample answers) ---------- */
-
-type TabId = "daily" | "journey" | "berri" | "goals" | "journal";
-const TAB_ICONS = { daily: MessageCircle, journey: Map, berri: Heart, goals: Target, journal: BookHeart } satisfies Record<TabId, unknown>;
-
 function DailyPreview() {
   const { d } = useI18n();
   const p = d.landing.product;
@@ -180,42 +111,6 @@ function DailyPreview() {
   );
 }
 
-function JourneyPreview() {
-  const { d, t } = useI18n();
-  const p = d.landing.product.journey;
-  const done = 4;
-  const today = done + 1;
-  return (
-    <div className="lp-screen">
-      <div className="lp-screen-top">
-        <strong className="lp-screen-title">{p.chapter}</strong>
-        <span className="lp-screen-meta">{t(p.progress, { done })}</span>
-      </div>
-      {[0, 1, 2].map(w => (
-        <div key={w} className="lp-week">
-          <span className="lp-week-name">{d.journey.weeks[`w${w + 1}` as "w1"].theme}</span>
-          <ol className="lp-nodes">
-            {Array.from({ length: 7 }, (_, i) => {
-              const day = w * 7 + i + 1;
-              const state = day <= done ? "is-done" : day === today ? "is-today" : "";
-              return (
-                <li key={day} className={`${state} ${day % 7 === 0 ? "is-challenge" : ""}`}>
-                  {day % 7 === 0 ? <Sparkles size={13} /> : day <= done ? <Check size={13} strokeWidth={3} /> : day}
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      ))}
-      <div className="lp-screen-today">
-        <span className="lp-chip">{p.today}</span>
-        <span>{d.journey.titles[today - 1]}</span>
-      </div>
-    </div>
-  );
-}
-
-/** Berri's card and treasure chest, with the app's own words and items. */
 function BerriPreview() {
   const { d, plural } = useI18n();
   const b = d.berriHome;
@@ -242,30 +137,6 @@ function BerriPreview() {
   );
 }
 
-function GoalsPreview() {
-  const p = useI18n().d.landing.product.goals;
-  return (
-    <div className="lp-screen">
-      <small className="lp-screen-label">{p.goalLabel}</small>
-      <p className="lp-screen-goal">{p.goal}</p>
-      <div className="lp-progress" aria-hidden><span style={{ width: "34%" }} /></div>
-      <small className="lp-screen-label">{p.stepsLabel}</small>
-      <ul className="lp-steps">
-        {p.steps.map((s, i) => (
-          <li key={s} className={i === 0 ? "is-done" : ""}>
-            <span className="lp-step-box">{i === 0 && <Check size={12} strokeWidth={3} />}</span>
-            {s}
-          </li>
-        ))}
-      </ul>
-      <div className="lp-screen-today lp-screen-today--lilac">
-        <Footprints size={16} aria-hidden />
-        <span><strong>{p.journeyLabel}</strong> · {p.journeyText}</span>
-      </div>
-    </div>
-  );
-}
-
 function JournalPreview() {
   const p = useI18n().d.landing.product.journal;
   return (
@@ -281,146 +152,6 @@ function JournalPreview() {
         <div><small>{p.reflectionLabel}</small><p>{p.reflection}</p></div>
       </div>
     </div>
-  );
-}
-
-const PREVIEWS: Record<TabId, () => React.JSX.Element> = { daily: DailyPreview, journey: JourneyPreview, berri: BerriPreview, goals: GoalsPreview, journal: JournalPreview };
-
-function ProductShowcase() {
-  const { d } = useI18n();
-  const p = d.landing.product;
-  const ids: TabId[] = ["daily", "journey", "berri", "goals", "journal"];
-  const [active, setActive] = useState<TabId>("daily");
-  const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({ daily: null, journey: null, berri: null, goals: null, journal: null });
-  const tab = p.tabs[active];
-  const Preview = PREVIEWS[active];
-
-  // Arrow keys move between tabs (WAI-ARIA tabs pattern, automatic activation).
-  const onKeyDown = (e: ReactKeyboardEvent) => {
-    const i = ids.indexOf(active);
-    const next = e.key === "ArrowRight" ? ids[(i + 1) % ids.length]
-      : e.key === "ArrowLeft" ? ids[(i - 1 + ids.length) % ids.length]
-        : e.key === "Home" ? ids[0] : e.key === "End" ? ids[ids.length - 1] : null;
-    if (!next) return;
-    e.preventDefault();
-    setActive(next);
-    tabRefs.current[next]?.focus();
-  };
-
-  return (
-    <section id="product" className="lp-section lp-product" aria-labelledby="lp-product-title">
-      <div className="lp-container">
-        <div className="lp-section-head">
-          <span className="lp-eyebrow">{p.eyebrow}</span>
-          <h2 id="lp-product-title">{p.title}</h2>
-          <p>{p.body}</p>
-        </div>
-        <div className="lp-tabs" role="tablist" aria-label={p.tabsLabel} onKeyDown={onKeyDown}>
-          {ids.map(id => {
-            const Icon = TAB_ICONS[id];
-            return (
-              <button
-                key={id}
-                ref={el => { tabRefs.current[id] = el; }}
-                type="button"
-                role="tab"
-                id={`lp-tab-${id}`}
-                aria-selected={active === id}
-                aria-controls="lp-tabpanel"
-                tabIndex={active === id ? 0 : -1}
-                className={active === id ? "is-active" : ""}
-                onClick={() => setActive(id)}
-              >
-                <Icon size={18} aria-hidden /> {p.tabs[id].label}
-              </button>
-            );
-          })}
-        </div>
-        <div className="lp-tabpanel" id="lp-tabpanel" role="tabpanel" aria-labelledby={`lp-tab-${active}`}>
-          <div className="lp-tabpanel-copy">
-            <span className="lp-live"><i aria-hidden /> {p.live}</span>
-            <h3>{tab.title}</h3>
-            <p>{tab.body}</p>
-            <ul className="lp-checks">{tab.points.map(x => <li key={x}><Check size={18} strokeWidth={3} aria-hidden /> {x}</li>)}</ul>
-          </div>
-          <div className="lp-device" aria-hidden key={active}>
-            <span className="lp-device-tag">{p.example}</span>
-            <Preview />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function HowItWorks() {
-  const l = useI18n().d.landing;
-  const moods = ["curious", "encouraging", "proud"] as const;
-  return (
-    <section id="how" className="lp-section" aria-labelledby="lp-how-title">
-      <div className="lp-container">
-        <div className="lp-section-head">
-          <span className="lp-eyebrow">{l.how.eyebrow}</span>
-          <h2 id="lp-how-title">{l.how.title}</h2>
-        </div>
-        <ol className="lp-path">
-          {l.how.steps.map((s, i) => (
-            <li key={s.title} className={`lp-path-stop lp-path-stop--${i + 1}`}>
-              <div className="lp-path-marker" aria-hidden>
-                <BerripopMascot size={72} mood={moods[i]} motion="none" />
-                <span className="lp-path-num">{i + 1}</span>
-              </div>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
-function Paths() {
-  const p = useI18n().d.landing.paths;
-  return (
-    <section id="paths" className="lp-section" aria-labelledby="lp-paths-title">
-      <div className="lp-container">
-        <div className="lp-section-head">
-          <span className="lp-eyebrow">{p.eyebrow}</span>
-          <h2 id="lp-paths-title">{p.title}</h2>
-        </div>
-        <div className="lp-paths">
-          <article className="lp-pathcard lp-pathcard--my" aria-labelledby="lp-my-title">
-            <div className="lp-pathcard-head">
-              <BerripopMascot size={78} mood="thinking" motion="none" />
-              <div>
-                <span className="lp-pathcard-name">{p.my.name}</span>
-                <h3 id="lp-my-title">{p.my.title}</h3>
-              </div>
-            </div>
-            <p className="lp-pathcard-body">{p.my.body}</p>
-            <ul className="lp-checks">{p.my.points.map(x => <li key={x}><Check size={18} strokeWidth={3} aria-hidden /> {x}</li>)}</ul>
-            <p className="lp-pathcard-note"><Sparkles size={15} aria-hidden /> {p.my.aiNote}</p>
-          </article>
-
-          <article className="lp-pathcard lp-pathcard--our" aria-labelledby="lp-our-title">
-            <div className="lp-pathcard-head">
-              <BerripopMascot size={64} pair mood="excited" motion="none" />
-              <div>
-                <span className="lp-pathcard-name">{p.our.name}</span>
-                <h3 id="lp-our-title">{p.our.title}</h3>
-              </div>
-            </div>
-            <p className="lp-pathcard-body">{p.our.body}</p>
-            <ul className="lp-checks">{p.our.points.map(x => <li key={x}><Check size={18} strokeWidth={3} aria-hidden /> {x}</li>)}</ul>
-            <div className="lp-soon">
-              <span className="lp-badge lp-badge--soon">{p.our.soon}</span>
-              <div><strong>{p.our.soonTitle}</strong><p>{p.our.soonBody}</p></div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -449,35 +180,297 @@ function Privacy() {
   );
 }
 
-function Pricing({ thoughtEnabled }: { thoughtEnabled: boolean }) {
-  const { d, t, money } = useI18n();
+/** The footer: product links, account, legal pages and the language. */
+function Footer({ links }: { links: { href: string; label: string }[] }) {
+  const { d } = useI18n();
   const l = d.landing;
-  const p = l.pricing;
-  const free = PLAN_LIMITS.free;
-  const freePoints = p.freePoints.map(x => t(x, { goals: free.activeGoals, circles: free.ownedCircles, ai: free.aiPerPeriod, journal: free.journalAiPerPeriod }));
   return (
-    <section id="pricing" className="lp-section" aria-labelledby="lp-pricing-title">
+    <footer className="lp-footer">
+      <div className="lp-container lp-footer-inner">
+        <div className="lp-footer-brand">
+          <span className="lp-logo"><BerripopMascot size={32} motion="none" /><span>berripop</span></span>
+          <p>{l.footer.tagline}</p>
+        </div>
+        <nav aria-label={l.footer.product}>
+          <h3>{l.footer.product}</h3>
+          <ul>
+            {links.slice(0, 3).map(x => <li key={x.href}><a href={x.href}>{x.label}</a></li>)}
+            <li><Link href="/pricing">{l.footer.pricing}</Link></li>
+          </ul>
+        </nav>
+        <nav aria-label={l.footer.account}>
+          <h3>{l.footer.account}</h3>
+          <ul>
+            <li><Link href="/sign-in">{l.signIn}</Link></li>
+            <li><Link href="/sign-up">{l.footer.signUp}</Link></li>
+          </ul>
+        </nav>
+        <nav aria-label={l.footer.legal}>
+          <h3>{l.footer.legal}</h3>
+          <ul>
+            <li><Link href="/privacy">{d.account.legal.privacy}</Link></li>
+            <li><Link href="/terms">{d.account.legal.terms}</Link></li>
+            <li><Link href="/cookies">{d.account.legal.cookies}</Link></li>
+            <li><Link href="/contact">{d.account.legal.contact}</Link></li>
+          </ul>
+        </nav>
+        <div className="lp-footer-lang">
+          <h3>{l.languageLabel}</h3>
+          <LanguageToggle />
+        </div>
+      </div>
+      <div className="lp-container lp-footer-bottom"><small>{l.footer.copyright}</small></div>
+    </footer>
+  );
+}
+
+const FEATURE_ICONS = {
+  daily: MessageCircle, journey: Map, habits: ListChecks, calm: Wind, checkin: Smile, journal: BookHeart,
+  goals: Sprout, relationship: HeartHandshake, berri: Heart, circle: Users, reminders: Smartphone, privacy: Shield,
+} as const;
+
+
+/**
+ * The hero phone: today's Today screen in the app's night look, with three
+ * scenes taking turns: Today (Berri and the day's to-dos ticking off), calm
+ * breathing, and a relationship result. Picture only.
+ */
+function PhoneV2() {
+  const p = useLanding().phone;
+  return (
+    <div className="lp-phone lp2-phone" role="img" aria-label={p.label}>
+      <div className="lp-phone-screen lp2-phone-screen" aria-hidden>
+        <div className="lp-phone-status"><span>9:41</span><i className="lp-phone-island" /><span className="lp-phone-bars"><i /><i /><i /></span></div>
+        <div className="lp2-scenes">
+          <div className="lp2-scene lp2-scene--today">
+            <small className="lp2-ph-eyebrow">{p.today.eyebrow}</small>
+            <strong className="lp2-ph-title">{p.today.hello}</strong>
+            <div className="lp2-ph-berri">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/berri/pose/joy.png" alt="" />
+              <span className="lp2-ph-bowl"><i className="is-on" /><i className="is-on" /><i /> {p.today.bowl}</span>
+            </div>
+            <div className="lp2-ph-group">
+              <div className="lp2-ph-head"><b>{p.today.group}</b><span>{p.today.count}</span></div>
+              {p.today.items.map((x, i) => (
+                <div key={x} className={`lp2-ph-row lp2-ph-row--${i}`}><span>{x}</span><i><Check size={10} strokeWidth={4} /></i></div>
+              ))}
+            </div>
+          </div>
+          <div className="lp2-scene lp2-scene--calm">
+            <small className="lp2-ph-eyebrow">{p.calm.eyebrow}</small>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="lp2-ph-calm" src="/berri/pose/calm.png" alt="" />
+            <strong className="lp2-ph-title">{p.calm.phase}</strong>
+            <small className="lp2-ph-muted">{p.calm.left}</small>
+            <div className="lp2-ph-chips">{p.calm.sounds.map((s, i) => <span key={s} className={i === 1 ? "is-on" : ""}>{s}</span>)}</div>
+          </div>
+          <div className="lp2-scene lp2-scene--rel">
+            <small className="lp2-ph-eyebrow">{p.rel.eyebrow}</small>
+            <strong className="lp2-ph-title">{p.rel.title}</strong>
+            <div className="lp2-ph-bars">
+              {p.rel.bars.map(b => <div key={b.name}><span>{b.name}</span><i style={{ width: `${b.v}%` }} /></div>)}
+            </div>
+            <p className="lp2-ph-note">{p.rel.note}</p>
+          </div>
+        </div>
+        <div className="lp2-ph-tabs"><i className="is-on" /><i /><i /><i /><i /></div>
+      </div>
+    </div>
+  );
+}
+
+function Hero() {
+  const h = useLanding().hero;
+  return (
+    <section className="lp-hero" aria-labelledby="lp2-hero-title">
+      <div className="lp-container lp-hero-inner">
+        <div className="lp-hero-copy">
+          <span className="lp-eyebrow">{h.eyebrow}</span>
+          <h1 id="lp2-hero-title"><span>{h.titleA}</span> <span className="lp-hero-accent">{h.titleB}</span></h1>
+          <p className="lp-lead">{h.body}</p>
+          <div className="lp-cta-row">
+            <Link className="btn btn--lg lp-btn-main" href="/sign-up">{h.cta} <ArrowRight size={18} aria-hidden /></Link>
+            <Link className="btn btn--ghost btn--lg" href="/teszt"><HeartHandshake size={18} aria-hidden /> {h.secondary}</Link>
+          </div>
+          <ul className="lp-trust">{h.trust.map(x => <li key={x}><Check size={16} strokeWidth={3} aria-hidden /> {x}</li>)}</ul>
+          <AppDownload />
+        </div>
+        <div className="lp-hero-stage lp-hero-stage--phone">
+          <div className="lp-stage-disc" aria-hidden />
+          <PhoneV2 />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CalmMock() {
+  const c = useLanding().calm;
+  return (
+    <div className="lp-screen lp2-calm-mock">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="lp2-calm-berri" src="/berri/pose/calm.png" alt="" />
+      <strong className="lp2-calm-phase">{c.phase}</strong>
+      <small className="lp-screen-meta">{c.left}</small>
+      <div className="lp2-calm-sounds">{c.sounds.map((s, i) => <span key={s} className={i === 0 ? "is-on" : ""}>{s}</span>)}</div>
+    </div>
+  );
+}
+
+function HabitsMock() {
+  const c = useLanding().habits;
+  return (
+    <div className="lp-screen">
+      <div className="lp-screen-top"><strong className="lp-screen-title">{c.cardTitle}</strong><span className="lp-chip">{c.progress}</span></div>
+      <ul className="lp2-habits">
+        {c.list.map(h => (
+          <li key={h.title} className={h.done ? "is-done" : ""}><span aria-hidden>{h.icon}</span> <span>{h.title}</span> <i>{h.done && <Check size={14} strokeWidth={3} />}</i></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Day() {
+  const c = useLanding().day;
+  const mocks = [<HabitsMock key="a" />, <DailyPreview key="b" />, <CalmMock key="c" />, <JournalPreview key="d" />];
+  return (
+    <section id="day" className="lp-section" aria-labelledby="lp2-day-title">
       <div className="lp-container">
         <div className="lp-section-head">
-          <span className="lp-eyebrow">{p.eyebrow}</span>
-          <h2 id="lp-pricing-title">{p.title}</h2>
+          <span className="lp-eyebrow">{c.eyebrow}</span>
+          <h2 id="lp2-day-title">{c.title}</h2>
+          <p>{c.body}</p>
         </div>
+        <ol className="lp2-day">
+          {c.moments.map((m, i) => (
+            <li key={m.time} className="lp2-day-item">
+              <div className="lp2-day-copy">
+                <span className="lp2-day-time">{m.time}</span>
+                <h3>{m.title}</h3>
+                <p>{m.body}</p>
+              </div>
+              <div className="lp-device" aria-hidden>{mocks[i]}</div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function Features() {
+  const c = useLanding().features;
+  return (
+    <section id="features" className="lp-section" aria-labelledby="lp2-features-title">
+      <div className="lp-container">
+        <div className="lp-section-head">
+          <span className="lp-eyebrow">{c.eyebrow}</span>
+          <h2 id="lp2-features-title">{c.title}</h2>
+        </div>
+        <ul className="lp2-features">
+          {c.items.map(f => {
+            const Icon = FEATURE_ICONS[f.id as keyof typeof FEATURE_ICONS];
+            return (
+              <li key={f.id} className="lp2-feature">
+                <span className="lp2-feature-icon" aria-hidden><Icon size={22} /></span>
+                <h3>{f.title} {"isNew" in f && f.isNew && <span className="lp-badge lp2-badge-new">{c.isNew}</span>}</h3>
+                <p>{f.body}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Spotlight({ id, eyebrow, title, body, note, points, mock, flip }: { id: string; eyebrow: string; title: string; body: string; note?: string; points: string[]; mock: React.ReactNode; flip?: boolean }) {
+  return (
+    <section id={id} className="lp-section" aria-labelledby={`lp2-${id}-title`}>
+      <div className={`lp-container lp2-spot ${flip ? "is-flip" : ""}`}>
+        <div className="lp2-spot-copy">
+          <span className="lp-eyebrow">{eyebrow}</span>
+          <h2 id={`lp2-${id}-title`}>{title}</h2>
+          <p>{body}</p>
+          {note && <p className="lp2-spot-note">{note}</p>}
+          {points.length > 0 && <ul className="lp-checks">{points.map(x => <li key={x}><Check size={18} strokeWidth={3} aria-hidden /> {x}</li>)}</ul>}
+        </div>
+        <div className="lp-device" aria-hidden>{mock}</div>
+      </div>
+    </section>
+  );
+}
+
+function Relationship() {
+  const c = useLanding().relationship;
+  return (
+    <section id="relationship" className="lp-section" aria-labelledby="lp2-rel-title">
+      <div className="lp-container">
+        <div className="lp-section-head">
+          <span className="lp-eyebrow">{c.eyebrow}</span>
+          <h2 id="lp2-rel-title">{c.title}</h2>
+          <p>{c.body}</p>
+        </div>
+        <ul className="lp2-rel">
+          {c.items.map((x, i) => (
+            <li key={x.title}><span className="lp2-rel-num">{i + 1}</span><h3>{x.title}</h3><p>{x.body}</p></li>
+          ))}
+        </ul>
+        <div className="lp2-test">
+          <BerripopMascot size={72} mood="curious" motion="none" />
+          <div><strong>{c.testTitle}</strong><p>{c.testBody}</p></div>
+          <Link className="btn btn--lg lp-btn-main" href="/teszt">{c.testCta} <ArrowRight size={18} aria-hidden /></Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Paths() {
+  const c = useLanding().paths;
+  return (
+    <section className="lp-section" aria-labelledby="lp2-paths-title">
+      <div className="lp-container">
+        <div className="lp-section-head"><span className="lp-eyebrow">{c.eyebrow}</span><h2 id="lp2-paths-title">{c.title}</h2></div>
+        <div className="lp-paths">
+          {[{ k: "my", icon: <Compass size={20} />, x: c.my }, { k: "our", icon: <Users size={20} />, x: c.our }].map(p => (
+            <article key={p.k} className={`lp-pathcard lp-pathcard--${p.k}`}>
+              <div className="lp-pathcard-head">
+                <BerripopMascot size={64} pair={p.k === "our"} mood={p.k === "our" ? "excited" : "thinking"} motion="none" />
+                <div><span className="lp-pathcard-name">{p.x.name}</span><h3>{p.x.title}</h3></div>
+              </div>
+              <p className="lp-pathcard-body">{p.x.body}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Pricing({ thoughtEnabled }: { thoughtEnabled: boolean }) {
+  const { money, t, d } = useI18n();
+  const c = useLanding().pricing;
+  return (
+    <section id="pricing" className="lp-section" aria-labelledby="lp2-pricing-title">
+      <div className="lp-container">
+        <div className="lp-section-head"><span className="lp-eyebrow">{c.eyebrow}</span><h2 id="lp2-pricing-title">{c.title}</h2></div>
         <div className="lp-plans">
           <article className="lp-plan lp-plan--free">
-            <h3>{p.freeName}</h3>
-            <p className="lp-plan-price">{money(0, PRICES.monthly.currency)}</p>
-            <p className="lp-plan-note">{p.freeNote}</p>
-            <ul className="lp-checks">{freePoints.map(x => <li key={x}><Check size={18} strokeWidth={3} aria-hidden /> {x}</li>)}</ul>
-            <Link className="btn btn--lg btn--block lp-btn-main" href="/sign-up">{l.start} <ArrowRight size={18} aria-hidden /></Link>
+            <h3>{c.freeName}</h3>
+            <p className="lp-plan-price">{money(0, "HUF")}</p>
+            <p className="lp-plan-note">{c.freeNote}</p>
+            <ul className="lp-checks">{c.freePoints.map(x => <li key={x}><Check size={18} strokeWidth={3} aria-hidden /> {x}</li>)}</ul>
+            <Link className="btn btn--lg btn--block lp-btn-main" href="/sign-up">{d.landing.start} <ArrowRight size={18} aria-hidden /></Link>
           </article>
           <article className="lp-plan lp-plan--premium">
-            <h3>{p.premiumName}</h3>
-            <p className="lp-plan-price">{t(p.premiumFrom, { price: money(PRICES.monthly.amount, PRICES.monthly.currency) })}</p>
-            <p className="lp-plan-note">{p.premiumNote}</p>
-            <ul className="lp-checks">
-              {[...p.premiumPoints, ...(thoughtEnabled ? [t(p.premiumThoughtPoint, { n: PLAN_LIMITS.premium.thoughtSessions })] : [])].map(x => <li key={x}><Check size={18} strokeWidth={3} aria-hidden /> {x}</li>)}
-            </ul>
-            <Link className="btn btn--ghost btn--lg btn--block" href="/pricing">{p.compare}</Link>
+            <h3>{c.premiumName}</h3>
+            <p className="lp-plan-price">{money(PRICES.monthly.amount, "HUF")}/hó-tól</p>
+            <p className="lp-plan-note">{c.premiumNote}</p>
+            <ul className="lp-checks">{[...c.premiumPoints, ...(thoughtEnabled ? [t(d.landing.pricing.premiumThoughtPoint, { n: PLAN_LIMITS.premium.thoughtSessions })] : [])].map(x => <li key={x}><Check size={18} strokeWidth={3} aria-hidden /> {x}</li>)}</ul>
+            <Link className="btn btn--ghost btn--lg btn--block" href="/pricing">{d.landing.pricing.compare}</Link>
           </article>
         </div>
       </div>
@@ -488,9 +481,16 @@ function Pricing({ thoughtEnabled }: { thoughtEnabled: boolean }) {
 /** Signed-out landing page. */
 export default function Welcome({ thoughtEnabled = false }: { thoughtEnabled?: boolean }) {
   const { d, locale } = useI18n();
+  const c = useLanding();
   const l = d.landing;
   // From late November to the end of December the page wears its winter look, like the app.
   const winter = winterLookActive(circleToday());
+  const links = [
+    { href: "#features", label: c.nav.features },
+    { href: "#day", label: c.nav.day },
+    { href: "#relationship", label: c.nav.relationship },
+    { href: "#pricing", label: c.nav.pricing },
+  ];
 
   // Keep <html lang> and the tab title in the chosen language.
   useEffect(() => {
@@ -499,70 +499,30 @@ export default function Welcome({ thoughtEnabled = false }: { thoughtEnabled?: b
   }, [locale, d]);
 
   return (
-    <div className={`lp${winter ? " lp--winter" : ""}`} id="top">
+    <div className={`lp lp--dark${winter ? " lp--winter" : ""}`} id="top">
       <a className="lp-skip" href="#main">{l.skip}</a>
-      <Header />
+      <Header links={links} />
       <main id="main">
-        <Hero winter={winter} />
-        <ProductShowcase />
-        <HowItWorks />
+        <Hero />
+        <Day />
+        <Features />
+        <Spotlight id="berri" eyebrow={c.berri.eyebrow} title={c.berri.title} body={c.berri.body} note={c.berri.note} points={c.berri.points} mock={<BerriPreview />} />
+        <Relationship />
         <Paths />
         <Privacy />
         <Pricing thoughtEnabled={thoughtEnabled} />
-
-        <section className="lp-section" aria-labelledby="lp-final-title">
+        <section className="lp-section" aria-labelledby="lp2-final-title">
           <div className="lp-container">
             <div className="lp-final">
-              {winter
-                // eslint-disable-next-line @next/next/no-img-element
-                ? <img className="lp-final-xmas" src="/berri/berri-xmas.png" alt="" width={611} height={720} />
-                : <BerripopMascot pair size={92} mood="excited" motion="subtle" />}
-              <h2 id="lp-final-title">{l.final.title}</h2>
-              <p>{l.final.body}</p>
+              <BerripopMascot pair size={92} mood="excited" motion="subtle" />
+              <h2 id="lp2-final-title">{c.final.title}</h2>
+              <p>{c.final.body}</p>
               <Link className="btn btn--white btn--lg" href="/sign-up">{l.start} <ArrowRight size={18} aria-hidden /></Link>
             </div>
           </div>
         </section>
       </main>
-
-      <footer className="lp-footer">
-        <div className="lp-container lp-footer-inner">
-          <div className="lp-footer-brand">
-            <span className="lp-logo"><BerripopMascot size={32} motion="none" /><span>berripop</span></span>
-            <p>{l.footer.tagline}</p>
-          </div>
-          <nav aria-label={l.footer.product}>
-            <h3>{l.footer.product}</h3>
-            <ul>
-              <li><a href="#product">{l.nav.product}</a></li>
-              <li><a href="#how">{l.nav.how}</a></li>
-              <li><a href="#paths">{l.nav.paths}</a></li>
-              <li><Link href="/pricing">{l.footer.pricing}</Link></li>
-            </ul>
-          </nav>
-          <nav aria-label={l.footer.account}>
-            <h3>{l.footer.account}</h3>
-            <ul>
-              <li><Link href="/sign-in">{l.signIn}</Link></li>
-              <li><Link href="/sign-up">{l.footer.signUp}</Link></li>
-            </ul>
-          </nav>
-          <nav aria-label={l.footer.legal}>
-            <h3>{l.footer.legal}</h3>
-            <ul>
-              <li><Link href="/privacy">{d.account.legal.privacy}</Link></li>
-              <li><Link href="/terms">{d.account.legal.terms}</Link></li>
-              <li><Link href="/cookies">{d.account.legal.cookies}</Link></li>
-              <li><Link href="/contact">{d.account.legal.contact}</Link></li>
-            </ul>
-          </nav>
-          <div className="lp-footer-lang">
-            <h3>{l.languageLabel}</h3>
-            <LanguageToggle />
-          </div>
-        </div>
-        <div className="lp-container lp-footer-bottom"><small>{l.footer.copyright}</small></div>
-      </footer>
+      <Footer links={links} />
     </div>
   );
 }

@@ -13,7 +13,7 @@
     "verify:shared": "dotenv -e .env.local -- tsx --conditions=react-server scripts/verify-shared.ts",
     "stripe:setup": "dotenv -e .env.local -- tsx scripts/stripe-setup.ts",
     "test": "vitest run",
-    "theme:dark": "node scripts/build-dark-theme.mjs",
+    "theme:dark": "node scripts/build-dark-theme.mjs && node scripts/build-landing-dark.mjs",
     "verify:billing": "dotenv -e .env.local -- tsx --conditions=react-server scripts/verify-billing.ts",
     "verify:journal": "dotenv -e .env.local -- tsx --conditions=react-server scripts/verify-journal.ts",
     "verify:ai": "dotenv -e .env.local -- tsx --conditions=react-server scripts/verify-ai.ts",

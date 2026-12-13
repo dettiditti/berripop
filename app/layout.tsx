@@ -12,6 +12,7 @@ import SourceCapture from "@/components/SourceCapture";
 import "./globals.css";
 import "./theme-dark.css";
 import "./theme-dark-overrides.css";
+import "./landing-dark.css";
 
 const d = getDictionary(defaultLocale);
 
