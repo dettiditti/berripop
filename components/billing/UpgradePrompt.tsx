@@ -13,7 +13,7 @@ import { useNativeApp } from "../useNativeApp";
 import { Sheet } from "../Modals";
 import AppStorePaywall from "./AppStorePaywall";
 
-export type UpgradeKind = "goals" | "ai" | "summary" | "circles" | "journal" | "start" | "path" | "relationship" | "trial_ending" | "trial_keep";
+export type UpgradeKind = "goals" | "ai" | "summary" | "circles" | "journal" | "start" | "path" | "relationship" | "trial_ending" | "trial_keep" | "calm";
 
 const key = (kind: UpgradeKind) => `kozos-upgrade-dismissed:${kind}`;
 

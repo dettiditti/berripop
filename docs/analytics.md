@@ -50,6 +50,7 @@ sets `user_id` to null, so counts stay but the person is gone.
 | `pricing_viewed`, `upgrade_prompt_*`, `checkout_*`, `subscription_canceled`, `plan_changed`, `ai_allowance_reached`, `premium_feature_requested` | Subscription funnel | where it came from |
 | `trial_started` | Server: the member started the one-time 4-day trial (once per account) | where from: `love_detail` / `attachment_detail` (the one-tap card on a test result), otherwise empty |
 | `trial_offer_seen` | App: the one-tap trial card on a love-language or attachment result was shown (once per feature and visit) | `love_detail` / `attachment_detail` |
+| `calm_opened`, `calm_breath_completed`, `calm_sound_started` | "Nyugodj meg Berrivel" (`components/calm`, `lib/calm.ts`): the sheet opened, a breathing session finished, a sound started | `home` / `checkin` (where opened); the pattern (`calm`, `box`, `sleep`, `quick`); the sound (`rain`, `sea`, `fire`, `night`) |
 | `trial_completed` | Daily job: a trial ended (once per account); plan is the plan at that moment | `converted` or `not_converted` |
 | `feature_paywall_viewed` | An upgrade prompt was shown at a limit or a locked feature (once per kind and visit) | the feature (`journal`, `ai`, `goals`, …) |
 | `plan_selected` | A plan was picked (pricing page or App Store list), before any payment; with plan and interval | `pricing` or `app` |

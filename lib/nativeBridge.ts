@@ -64,6 +64,17 @@ export function hapticTap(): void {
   plugins()?.Haptics?.impact({ style: "LIGHT" }).catch(() => {});
 }
 
+/** Two firm taps that can be felt with closed eyes (the breathing exercise's "breathe in"). Android browsers vibrate instead. */
+export function hapticBreathIn(): void {
+  const h = plugins()?.Haptics;
+  if (h) {
+    h.impact({ style: "MEDIUM" }).catch(() => {});
+    window.setTimeout(() => h.impact({ style: "MEDIUM" }).catch(() => {}), 140);
+    return;
+  }
+  if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate([60, 90, 60]);
+}
+
 export type PushState = "unavailable" | "granted" | "denied" | "prompt";
 
 export async function pushPermission(): Promise<PushState> {

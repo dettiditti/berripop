@@ -9,7 +9,11 @@ import { deleteCheckinAction, saveCheckinAction, thinkTogetherAction } from "@/l
 import { useAiConsent } from "../AiConsent";
 import { crisisSignal } from "@/lib/safety/crisis";
 import { SafetyCard, SafetyLink } from "../safety/SafetyCard";
+import CalmButton from "../calm/CalmButton";
 import type { Run } from "../screens/types";
+
+/** After these, "Nyugodj meg Berrivel" is offered. */
+const HARD_STATES = new Set<CheckinState>(["tense", "sad", "tired"]);
 
 type Draft = { state: CheckinState | null; topics: CheckinTopic[]; note: string; need: CheckinNeed | null };
 type Phase = "intro" | 1 | 2 | 3 | "done";
@@ -119,6 +123,7 @@ export default function CheckinCard({ checkin, run, notify, onJournal }: {
             <small className="muted">{c.togetherDisclosure}</small>
           </div>
         )}
+        {shown.state && HARD_STATES.has(shown.state) && <CalmButton from="checkin" offer />}
         <button type="button" className="btn btn--primary btn--block" onClick={() => onJournal(starter)}><NotebookPen size={16} /> {c.toJournal}</button>
         <div className="checkin-actions">
           <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => { setDraft(draftOf(checkin)); setPhase(1); }}><Pencil size={14} /> {c.edit}</button>

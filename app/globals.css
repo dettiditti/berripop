@@ -3372,3 +3372,37 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .tomorrow-teaser-copy h2 { font-size: 18px; line-height: 1.25; }
 .tomorrow-teaser-q { margin: 0; font-weight: 800; font-size: 16px; color: var(--ink); }
 .tomorrow-teaser-blur { filter: blur(5px); user-select: none; }
+
+/* "Nyugodj meg Berrivel" (components/calm): the card on Today, the breathing sheet and the sounds. */
+.calm-entry { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; }
+.calm-entry-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 14px; background: var(--purple-soft); color: var(--purple-dark); }
+.calm-entry-text { display: flex; flex-direction: column; gap: 2px; }
+.calm-entry-text strong { font-size: 16px; }
+.calm-offer { margin: 2px 0; }
+.calm { display: flex; flex-direction: column; gap: 14px; }
+.calm-tabs { display: flex; gap: 8px; }
+.calm-tabs .chip { display: inline-flex; align-items: center; gap: 6px; }
+.calm-breath, .calm-sounds { display: flex; flex-direction: column; align-items: stretch; gap: 12px; text-align: center; }
+.calm-berri-wrap { position: relative; display: grid; place-items: center; height: 220px; }
+.calm-berri { position: relative; width: 132px; height: auto; transition-property: transform; transition-timing-function: ease-in-out; }
+.calm-ring { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(167, 139, 250, 0.35), rgba(167, 139, 250, 0) 70%); transition-property: transform; transition-timing-function: ease-in-out; }
+.calm-phase { margin: 0; font-size: 20px; font-weight: 900; color: var(--ink); }
+.calm-sub { margin: 0; font-size: 14px; }
+.calm-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.calm-option { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 16px; border: 2px solid var(--line); background: #fff; text-align: left; color: var(--ink); cursor: pointer; }
+.calm-option small { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
+.calm-option.is-active { border-color: var(--purple); background: var(--purple-soft); }
+.calm-option.is-locked { opacity: 0.75; }
+.calm-sound { flex-direction: row; align-items: center; gap: 8px; }
+.calm-sound-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--purple-soft); color: var(--purple-dark); flex: none; }
+.calm-minutes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+.calm-minutes .chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 13px; }
+.calm-timer-label { font-size: 13px; }
+.calm-breath { min-height: 470px; }
+.calm-volume { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.calm-volume input { flex: 1; accent-color: var(--purple); }
+@media (prefers-reduced-motion: reduce) { .calm-berri, .calm-ring { transition-duration: 0.01s !important; } }
+.calm-tone { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; border: 0; border-radius: 14px; background: transparent; color: var(--ink-2); text-align: left; font: inherit; font-size: 14px; cursor: pointer; }
+.calm-tone svg { flex: none; margin-top: 2px; }
+.calm-tone.is-on { background: var(--purple-soft); color: var(--purple-dark); }
+.calm-tone small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; }

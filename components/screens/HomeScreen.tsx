@@ -22,6 +22,7 @@ import HeardFrom from "../HeardFrom";
 import TomorrowTeaser from "../TomorrowTeaser";
 import { doneToday, inFirstDays } from "@/lib/domain/dayOne";
 import RelationshipHomeCard from "../relationship/RelationshipHomeCard";
+import CalmButton from "../calm/CalmButton";
 import CheckinCard from "../checkin/CheckinCard";
 import Feed from "../Feed";
 import StarChip from "../StarChip";
@@ -129,6 +130,8 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} />
 
       <BerriHome view={view} covered={!!covered} onWorld={() => go("world")} onChest={openChest} onFeed={feed} fullMessage={berripopSays(d, key, view.today, { n: view.streak.current })} />
+
+      <CalmButton from="home" />
 
       {relationshipEnabled && <MiniTestContinue onOpen={() => go("relationship")} />}
 

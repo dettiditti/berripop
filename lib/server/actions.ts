@@ -159,6 +159,7 @@ export async function recordApplePurchaseAction(signedTransaction: string): Prom
 const CLIENT_EVENTS = new Set<string>([
   "pricing_viewed", "upgrade_prompt_shown", "upgrade_prompt_dismissed", "checkout_canceled", "premium_feature_requested",
   "today_step_started", "weekly_recap_viewed",
+  "calm_opened", "calm_breath_completed", "calm_sound_started",
   // Journal save flow; draft_started and final_save_succeeded are recorded by the server only.
   "journal_draft_autosaved", "journal_final_save_clicked", "journal_final_save_failed", "journal_editor_closed_with_draft", "journal_ai_reflection_requested",
   "journal_question_selected",

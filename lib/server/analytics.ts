@@ -120,6 +120,10 @@ export const FUNNEL_EVENTS = [
   "premium_checkout_started",
   "premium_subscription_completed",
   "trial_offer_seen",
+  // "Nyugodj meg Berrivel" (lib/calm): opened (context: home or checkin), a breathing session finished (context: pattern), a sound started (context: sound).
+  "calm_opened",
+  "calm_breath_completed",
+  "calm_sound_started",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
@@ -137,6 +141,8 @@ const CONTEXTS = new Set([
   "trial_ending",
   // The same last-day offer for a member with a saved love-language or attachment result.
   "trial_keep",
+  // "Nyugodj meg Berrivel": where it was opened, the breathing patterns and sounds (lib/calm), and its Premium offer ("calm").
+  "home", "checkin", "calm", "box", "sleep", "quick", "rain", "sea", "fire", "night",
   "relationship", "love_detail", "attachment_detail", "reflection", "trigger", "translator", "growth",
   // Push permission and reminder answers (reminder_prompt_*, push_permission_result, push_state).
   "prompt", "granted", "denied", "unavailable", "asked_before", "yes", "no", "saved", "no_token", "save_failed", "error",
