@@ -162,6 +162,13 @@
       "when": 1796573151522,
       "tag": "0022_berri_memory",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797183296446,
+      "tag": "0023_habits",
+      "breakpoints": true
     }
   ]
 }

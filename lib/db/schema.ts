@@ -606,6 +606,30 @@ export const dailyCheckins = pgTable("daily_checkins", {
 }, t => [uniqueIndex("daily_checkins_user_date_idx").on(t.userId, t.date)]);
 
 /**
+ * Daily habits the member picked (lib/habits): a key from the ready list, or
+ * their own words (encrypted). Removing a habit keeps it, inactive, so its
+ * past ticks stay. Never earns XP or stars.
+ */
+export const habits = pgTable("habits", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  key: text("key"),
+  title: encryptedText("title").notNull().default(""),
+  position: integer("position").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [index("habits_user_idx").on(t.userId, t.active)]);
+
+/** A habit ticked off on a day (Europe/Budapest), at most once per habit and day. */
+export const habitChecks = pgTable("habit_checks", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  habitId: uuid("habit_id").notNull().references(() => habits.id, { onDelete: "cascade" }),
+  date: text("date").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [uniqueIndex("habit_checks_habit_date_idx").on(t.habitId, t.date), index("habit_checks_user_date_idx").on(t.userId, t.date)]);
+
+/**
  * The member's own 21-day journey, written by the AI from their goals when
  * they ask (or accept a plan). One active journey per member; rebuilding it
  * archives the old one. Progress is in user_activity (kind "goal").

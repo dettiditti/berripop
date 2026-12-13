@@ -124,6 +124,16 @@ export const FUNNEL_EVENTS = [
   "calm_opened",
   "calm_breath_completed",
   "calm_sound_started",
+  // Daily habits (lib/habits): the picked set saved (context: how many), one ticked (context: popup or card),
+  // all of the day's done (context: how many), and the first-visit-of-the-day popup seen or put off.
+  "habits_set",
+  "habit_checked",
+  "habits_all_done",
+  "habits_popup_seen",
+  "habits_popup_later",
+  // The one-time "what's new" popup for existing members (lib/whatsNew): shown, and what was picked (habits, calm or later).
+  "whats_new_seen",
+  "whats_new_action",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
@@ -143,6 +153,8 @@ const CONTEXTS = new Set([
   "trial_keep",
   // "Nyugodj meg Berrivel": where it was opened, the breathing patterns and sounds (lib/calm), and its Premium offer ("calm").
   "home", "checkin", "calm", "box", "sleep", "quick", "rain", "sea", "fire", "night",
+  // Daily habits: where one was ticked, and how many habits (habits_set, habits_all_done).
+  "popup", "card", "habits", "whats_new", "later", "0", "1", "2", "3", "4", "5", "6", "7", "8",
   "relationship", "love_detail", "attachment_detail", "reflection", "trigger", "translator", "growth",
   // Push permission and reminder answers (reminder_prompt_*, push_permission_result, push_state).
   "prompt", "granted", "denied", "unavailable", "asked_before", "yes", "no", "saved", "no_token", "save_failed", "error",

@@ -8,15 +8,17 @@ import CalmSheet, { type CalmFrom } from "./CalmSheet";
 
 /**
  * The way into "Nyugodj meg Berrivel": a card on Today next to Berri, or a
- * gentle offer after a hard check-in ("offer").
+ * gentle offer after a hard check-in ("offer"), or a tile among the tools on Today.
  */
-export default function CalmButton({ from, offer = false }: { from: CalmFrom; offer?: boolean }) {
+export default function CalmButton({ from, offer = false, tile = false }: { from: CalmFrom; offer?: boolean; tile?: boolean }) {
   const { locale } = useI18n();
   const c = CALM_COPY[locale];
   const [open, setOpen] = useState(false);
   return (
     <>
-      {offer ? (
+      {tile ? (
+        <button type="button" className="card home-tool lift" onClick={() => setOpen(true)}><Wind size={20} aria-hidden /> {c.tile}</button>
+      ) : offer ? (
         <button type="button" className="btn btn--ghost btn--block calm-offer" onClick={() => setOpen(true)}><Wind size={16} aria-hidden /> {c.offer}</button>
       ) : (
         <button type="button" className="card calm-entry lift" onClick={() => setOpen(true)}>

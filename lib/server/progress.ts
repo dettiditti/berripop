@@ -11,6 +11,7 @@ import { toCheckinDTO } from "../checkin/dto";
 import { addDays } from "../dates";
 import { ensurePersonalDaily } from "./dailyQuestion";
 import { goalsKey, type GoalJourneyDay, type GoalJourneyWeek } from "../journey/goal";
+import { loadHabits } from "./habits";
 
 /*
  * Personal progress: the member's own journey, XP and badges, the same with or
@@ -124,6 +125,7 @@ export async function loadProgress(userId: string, inCircle: boolean, today = ci
       .where(and(eq(dailyCheckins.userId, userId), gte(dailyCheckins.date, addDays(today, -MOOD_DAYS))))
       .orderBy(asc(dailyCheckins.date)),
   ]);
+  const habits = await loadHabits(userId, today);
   const journey: Record<number, string> = {};
   const journeyRefs: Record<number, string> = {};
   const daily: string[] = [];
@@ -162,6 +164,7 @@ export async function loadProgress(userId: string, inCircle: boolean, today = ci
     goalJourney,
     canBuildJourney: goals.length > 0,
     checkin: checkinRows[0] ? toCheckinDTO(checkinRows[0]) : null,
+    habits,
     moods: moodRows.flatMap(r => (isCheckinState(r.state) ? [{ date: r.date, state: r.state }] : [])),
     moments: momentRows.map(m => ({
       id: m.id, date: m.date, createdAt: m.createdAt.toISOString(), words: m.words, ownWords: m.ownWords, promptId: m.promptId, note: m.note,

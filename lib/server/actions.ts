@@ -14,6 +14,7 @@ import * as account from "./account";
 import * as assessment from "./assessment";
 import * as billing from "./billing";
 import * as checkin from "./checkin";
+import * as habitsService from "./habits";
 import type { CheckinInput } from "../checkin/checkin";
 import * as growth from "./growth";
 import * as journal from "./journal";
@@ -160,6 +161,7 @@ const CLIENT_EVENTS = new Set<string>([
   "pricing_viewed", "upgrade_prompt_shown", "upgrade_prompt_dismissed", "checkout_canceled", "premium_feature_requested",
   "today_step_started", "weekly_recap_viewed",
   "calm_opened", "calm_breath_completed", "calm_sound_started",
+  "habits_popup_seen", "habits_popup_later", "whats_new_seen", "whats_new_action",
   // Journal save flow; draft_started and final_save_succeeded are recorded by the server only.
   "journal_draft_autosaved", "journal_final_save_clicked", "journal_final_save_failed", "journal_editor_closed_with_draft", "journal_ai_reflection_requested",
   "journal_question_selected",
@@ -408,6 +410,21 @@ export async function deleteCheckinAction(): Promise<ActionResult> {
   const userId = await requireUserId();
   if (!userId) return { ok: false, error: "unauthorized" } as const;
   return checkin.deleteCheckin(userId);
+}
+
+/** Replaces the member's daily habits (ready-list keys and, with Premium, own words). */
+export async function saveHabitsAction(picks: unknown): Promise<ActionResult> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false, error: "unauthorized" } as const;
+  return habitsService.saveHabits(userId, picks);
+}
+
+/** Ticks or unticks one of today's habits; `from` is where (popup or card), for analytics only. */
+export async function checkHabitAction(habitId: string, done: boolean, from?: string): Promise<ActionResult> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false, error: "unauthorized" } as const;
+  if (typeof habitId !== "string" || typeof done !== "boolean") return { ok: false, error: "invalid" } as const;
+  return habitsService.checkHabit(userId, habitId, done, from);
 }
 
 /** Moves moments saved on this device to the member's account (once). */

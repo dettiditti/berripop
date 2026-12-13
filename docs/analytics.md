@@ -51,6 +51,8 @@ sets `user_id` to null, so counts stay but the person is gone.
 | `trial_started` | Server: the member started the one-time 4-day trial (once per account) | where from: `love_detail` / `attachment_detail` (the one-tap card on a test result), otherwise empty |
 | `trial_offer_seen` | App: the one-tap trial card on a love-language or attachment result was shown (once per feature and visit) | `love_detail` / `attachment_detail` |
 | `calm_opened`, `calm_breath_completed`, `calm_sound_started` | "Nyugodj meg Berrivel" (`components/calm`, `lib/calm.ts`): the sheet opened, a breathing session finished, a sound started | `home` / `checkin` (where opened); the pattern (`calm`, `box`, `sleep`, `quick`); the sound (`rain`, `sea`, `fire`, `night`) |
+| `habits_set`, `habit_checked`, `habits_all_done`, `habits_popup_seen`, `habits_popup_later` | Daily habits (`lib/habits.ts`, `components/habits`): the picked set saved, one ticked, all of the day's done, the first-visit popup shown or put off | `habits_set` / `habits_all_done`: how many (`0`–`8`); `habit_checked`: `popup` or `card` |
+| `whats_new_seen`, `whats_new_action` | The one-time "what's new" popup for members active before that day (`lib/whatsNew.ts`): shown, and the choice | `whats_new_action`: `habits`, `calm` or `later`; `calm_opened` from it has `whats_new` |
 | `trial_completed` | Daily job: a trial ended (once per account); plan is the plan at that moment | `converted` or `not_converted` |
 | `feature_paywall_viewed` | An upgrade prompt was shown at a limit or a locked feature (once per kind and visit) | the feature (`journal`, `ai`, `goals`, …) |
 | `plan_selected` | A plan was picked (pricing page or App Store list), before any payment; with plan and interval | `pricing` or `app` |

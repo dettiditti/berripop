@@ -116,6 +116,9 @@ export type AccountDTO = {
   aiConfigured: boolean;
 };
 
+/** A daily habit: a key from the ready list (shown in the member's language) or their own words. */
+export type HabitDTO = { id: string; key: string | null; title: string; doneToday: boolean };
+
 /**
  * The member's own progress, the same with or without a circle: one journey,
  * one XP total, one set of badges. Built only from the member's own records.
@@ -146,6 +149,8 @@ export type ProgressDTO = {
   canBuildJourney: boolean;
   /** Today's check-in, if the member did one (never earns XP or counts for streaks). */
   checkin: CheckinDTO | null;
+  /** The member's active daily habits, in their order, with today's ticks (lib/habits). Missing before the habits migration. */
+  habits?: HabitDTO[];
   /** How the member felt on each check-in day of the last few months (date and state only, never notes): the mood calendar. */
   moods: { date: string; state: CheckinState }[];
 };

@@ -60,6 +60,7 @@ export const soundOpen = (id: SoundId, premium: boolean) => premium || id === FR
 const hu = {
   open: "Nyugodj meg Berrivel",
   openHint: "Légzés és nyugtató hangok",
+  tile: "Nyugodj meg",
   offer: "Nehéz most? Próbáld ki a vezetett légzést nyugtató hangokra Berrivel.",
   title: "Nyugodj meg Berrivel",
   kicker: "Nyugalom",
@@ -95,6 +96,7 @@ type Copy = typeof hu;
 const en: Copy = {
   open: "Calm down with Berri",
   openHint: "Breathing and calming sounds",
+  tile: "Calm down",
   offer: "Hard right now? Try guided breathing with Berri, with calming sounds.",
   title: "Calm down with Berri",
   kicker: "Calm",

@@ -3406,3 +3406,54 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .calm-tone svg { flex: none; margin-top: 2px; }
 .calm-tone.is-on { background: var(--purple-soft); color: var(--purple-dark); }
 .calm-tone small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; }
+
+/* Daily habits (components/habits): the card on Today, the picker and the first-visit popup. */
+.habits-card { display: flex; flex-direction: column; gap: 12px; }
+.habits-head { display: flex; align-items: center; gap: 8px; }
+.habits-head h2 { margin: 0; font-size: 18px; flex: 1; }
+.habits-count { font-size: 12px; }
+.habits-edit { display: inline-flex; align-items: center; gap: 4px; padding: 6px 4px; border: 0; background: none; color: var(--purple-dark); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.habit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.habit-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 16px; border: 2px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+.habit-icon { font-size: 20px; flex: none; }
+.habit-title { flex: 1; }
+.habit-box { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 9px; border: 2px solid var(--line); color: #fff; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+.habit-row.is-done { border-color: var(--mint); background: var(--mint-soft); }
+.habit-row.is-done .habit-title { color: var(--ink-2); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(0, 0, 0, 0.25); }
+.habit-row.is-done .habit-box { background: var(--mint); border-color: var(--mint); transform: scale(1.08); }
+.habits-all { margin: 0; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.habit-picker, .habit-popup { display: flex; flex-direction: column; gap: 12px; }
+.habit-picker p, .habit-popup p { margin: 0; }
+.habit-limit { font-size: 13px; color: var(--ink-2); }
+.habit-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.habit-choice { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; }
+.habit-choice.is-active { border-color: var(--purple); background: var(--purple-soft); color: var(--purple-dark); }
+.habit-choice.is-full { opacity: 0.55; }
+.habit-own { display: flex; flex-direction: column; gap: 6px; }
+.habit-own label { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.habit-own-row { display: flex; gap: 8px; }
+.habit-own-row .input { flex: 1; min-width: 0; }
+.habit-popup { text-align: center; }
+.habit-popup .habit-list { text-align: left; }
+.habit-popup-berri { width: 110px; height: auto; align-self: center; }
+@media (prefers-reduced-motion: reduce) { .habit-row, .habit-box { transition: none; } }
+/* Today in groups (components/screens/HomeScreen, lib/homeLayout). */
+.home-group { display: flex; flex-direction: column; gap: 12px; }
+.home-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 0; }
+.home-group-head h2 { margin: 0; font-size: 20px; font-weight: 900; color: var(--ink); }
+.home-group-head .pill { font-size: 12px; }
+/* "Neked most": one card at a time, the first one that has something to say. */
+.home-now > * + * { display: none; }
+.home-now:empty { display: none; }
+.home-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.home-tool { display: flex; align-items: center; gap: 10px; padding: 14px; font: inherit; font-size: 15px; font-weight: 800; color: var(--ink); text-align: left; cursor: pointer; }
+.home-tool svg { flex: none; color: var(--purple); }
+/* The one-time "what's new" popup (components/habits/WhatsNew). */
+.whats-new { display: flex; flex-direction: column; gap: 12px; }
+.whats-new p { margin: 0; }
+.whats-new-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: var(--purple-soft); }
+.whats-new-item strong { display: block; margin-bottom: 2px; color: var(--ink); }
+.whats-new-item p { font-size: 14px; }
+.whats-new-icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 16px; background: #fff; color: var(--purple); }
+.whats-new-berri { flex: none; width: 52px; height: 52px; object-fit: contain; }
+

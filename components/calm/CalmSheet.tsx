@@ -13,7 +13,7 @@ import { Sheet } from "../Modals";
 import UpgradePrompt, { OfferContext } from "../billing/UpgradePrompt";
 import { Soundscape } from "./soundscape";
 
-export type CalmFrom = "home" | "checkin";
+export type CalmFrom = "home" | "checkin" | "whats_new";
 
 /** Premium-like access on the client: a paid plan or the running trial. Only fixed content is gated here. */
 export function useCalmPremium(): boolean {

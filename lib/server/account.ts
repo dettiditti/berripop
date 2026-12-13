@@ -3,7 +3,7 @@ import { clerkClient } from "@clerk/nextjs/server";
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { getDb } from "../db";
 import {
-  adventWindows, aiCalls, answers, circleMembers, dailyCheckins, circles, customQuestions, funnelEvents, growthGoals, growthSteps, legalRecords,
+  adventWindows, aiCalls, answers, circleMembers, dailyCheckins, habitChecks, habits, circles, customQuestions, funnelEvents, growthGoals, growthSteps, legalRecords,
   pathAssessments, pushDevices, subscriptions, userAchievements, userActivity, userPrefs, users, userXpEvents, worldMoments,
 } from "../db/schema";
 import { deletionBlock, isDeleteConfirmation, type DeletionBlock } from "../account/policy";
@@ -26,6 +26,22 @@ import { invoicesForUser } from "./invoicing";
  */
 
 export type DeleteError = "unauthorized" | "confirmation" | "billing_unavailable" | DeletionBlock;
+
+/** The member's habits with their ticked days; none before the habits migration has run. */
+async function exportHabits(userId: string) {
+  try {
+    const db = getDb();
+    const [rows, checks] = await Promise.all([
+      db.select({ id: habits.id, key: habits.key, title: habits.title, active: habits.active, createdAt: habits.createdAt }).from(habits).where(eq(habits.userId, userId)).orderBy(asc(habits.position)),
+      db.select({ habitId: habitChecks.habitId, date: habitChecks.date }).from(habitChecks).where(eq(habitChecks.userId, userId)).orderBy(asc(habitChecks.date)),
+    ]);
+    return rows.map(({ id, ...h }) => ({ ...h, days: checks.filter(c => c.habitId === id).map(c => c.date) }));
+  } catch (err) {
+    const e = err as { code?: unknown; cause?: { code?: unknown } };
+    if (e?.code === "42P01" || e?.cause?.code === "42P01") return [];
+    throw err;
+  }
+}
 
 /** Everything we store about the member, for download (their own data only). */
 export async function exportAccount(userId: string) {
@@ -60,6 +76,7 @@ export async function exportAccount(userId: string) {
     exportRelationship(userId),
     db.select({ year: adventWindows.year, day: adventWindows.day, gift: adventWindows.gift, openedAt: adventWindows.openedAt }).from(adventWindows).where(eq(adventWindows.userId, userId)),
   ]);
+  const habitHistory = await exportHabits(userId);
   return {
     exportedAt: new Date().toISOString(),
     account: { id: userId, displayName: user?.displayName ?? "", ageRange: user?.ageRange ?? null, gender: user?.gender ?? null, createdAt: user?.createdAt ?? null, language: prefs?.locale ?? null },
@@ -79,6 +96,8 @@ export async function exportAccount(userId: string) {
     progress: { activity, xp, badges, adventWindows: adventRows },
     innerWorldMoments: moments,
     dailyCheckins: checkins,
+    /** Daily habits (also removed ones) and the days each was ticked. */
+    habits: habitHistory,
     /** Phones with the daily reminder on (the device token itself is left out). */
     reminderPhones: phones,
     legalRecords: legal,

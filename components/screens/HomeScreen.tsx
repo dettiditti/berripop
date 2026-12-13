@@ -23,6 +23,9 @@ import TomorrowTeaser from "../TomorrowTeaser";
 import { doneToday, inFirstDays } from "@/lib/domain/dayOne";
 import RelationshipHomeCard from "../relationship/RelationshipHomeCard";
 import CalmButton from "../calm/CalmButton";
+import { HabitsCard, HabitsPopup } from "../habits/Habits";
+import WhatsNew from "../habits/WhatsNew";
+import { HOME_GROUPS, todayCount } from "@/lib/homeLayout";
 import CheckinCard from "../checkin/CheckinCard";
 import Feed from "../Feed";
 import StarChip from "../StarChip";
@@ -60,7 +63,7 @@ const TONES = ["purple", "coral", "mint", "sky", "sun"];
 
 /** Today ("Ma"): one recommended step first, the other options in one row, then progress and the circle. */
 export default function HomeScreen({ view, run, notify, go, startQuest, openQuestion, onInvite, openJourney, assessmentStatus, openAssessment, journeyBuilding, writeInJournal, covered, relationshipEnabled }: ScreenProps) {
-  const { d, t, num, plural } = useI18n();
+  const { d, t, num, plural, locale } = useI18n();
   const h = d.dashboard;
   const td = d.today;
   const { circle } = view;
@@ -115,6 +118,10 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
     go("journal");
   };
 
+  const g = HOME_GROUPS[locale === "en" ? "en" : "hu"];
+  const habits = view.snapshot.progress.habits ?? [];
+  const todo = todayCount(doneToday(view), !!view.snapshot.progress.checkin, habits);
+
   return (
     <div className="stack">
       <header className="page-head home-head">
@@ -127,163 +134,152 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
 
       <TrialEnding account={view.snapshot.account} />
 
-      <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} />
-
       <BerriHome view={view} covered={!!covered} onWorld={() => go("world")} onChest={openChest} onFeed={feed} fullMessage={berripopSays(d, key, view.today, { n: view.streak.current })} />
 
-      <CalmButton from="home" />
+      <WhatsNew activeDates={view.facts.myActiveDates} today={view.today} habits={habits} account={view.snapshot.account} run={run} />
+      <HabitsPopup habits={habits} account={view.snapshot.account} today={view.today} run={run} name={view.snapshot.me.name} />
 
-      {relationshipEnabled && <MiniTestContinue onOpen={() => go("relationship")} />}
-
-      <HeardFrom notify={notify} />
-
-      <section className="quest-card" aria-labelledby="next-title">
-        {step.kind === "daily" && daily && view.dailyRef ? (
-          <>
-            <span className="eyebrow"><ThemeGlyph theme={daily.theme} size={14} /> {circle ? h.dailyEyebrow : td.ownDailyEyebrow} · {d.themes[daily.theme].name}</span>
-            <h2 id="next-title" className="quest-card-question-text">{questionText(daily, d)}</h2>
-            {circle && (
-              <div className="participation">
-                <div className="member-stack">
-                  {members.map(m => <Avatar key={m.id} name={m.name || d.common.you} tone={memberTone(m.id)} done={circle.daily.completedBy.includes(m.id)} />)}
+      <section className="home-group" aria-labelledby="home-today-title">
+        <div className="home-group-head"><h2 id="home-today-title">{g.today}</h2><span className="pill">{g.todayCount(todo.done, todo.total)}</span></div>
+        <section className="quest-card" aria-labelledby="next-title">
+          {step.kind === "daily" && daily && view.dailyRef ? (
+            <>
+              <span className="eyebrow"><ThemeGlyph theme={daily.theme} size={14} /> {circle ? h.dailyEyebrow : td.ownDailyEyebrow} · {d.themes[daily.theme].name}</span>
+              <h2 id="next-title" className="quest-card-question-text">{questionText(daily, d)}</h2>
+              {circle && (
+                <div className="participation">
+                  <div className="member-stack">
+                    {members.map(m => <Avatar key={m.id} name={m.name || d.common.you} tone={memberTone(m.id)} done={circle.daily.completedBy.includes(m.id)} />)}
+                  </div>
+                  <span>{t(h.participation, { done: circle.daily.completedBy.length, total: members.length })}</span>
                 </div>
-                <span>{t(h.participation, { done: circle.daily.completedBy.length, total: members.length })}</span>
+              )}
+              <div className="quest-card-meta">
+                <span className="pill"><Clock size={14} /> {plural(d.common.minutesShort, daily.minutes)}</span>
+                <span className="pill"><Lock size={14} /> {d.home.quest.privateByDefault}</span>
               </div>
-            )}
-            <div className="quest-card-meta">
-              <span className="pill"><Clock size={14} /> {plural(d.common.minutesShort, daily.minutes)}</span>
-              <span className="pill"><Lock size={14} /> {d.home.quest.privateByDefault}</span>
-            </div>
-            <button className="btn btn--white btn--lg btn--block" onClick={() => { started(); startQuest(view.dailyRef!, { kind: "daily" }); }}>{h.answer} <ArrowRight size={20} /></button>
-          </>
-        ) : step.kind === "assessment" ? (
-          <>
-            <span className="eyebrow"><Compass size={14} /> {td.nextEyebrow}</span>
-            <h2 id="next-title">{td.assessmentTitle}</h2>
-            <p>{td.assessmentBody}</p>
-            <button className="btn btn--white btn--lg btn--block" onClick={() => { started(); openAssessment(); }}>{step.resume ? td.assessmentResume : td.assessmentStart} <ArrowRight size={20} /></button>
-          </>
-        ) : step.kind === "building" ? (
-          <>
-            <span className="eyebrow"><Sparkles size={14} /> {d.journey.eyebrowGoals}</span>
-            <h2 id="next-title" aria-live="polite">{td.buildingTitle}</h2>
-            <p>{td.buildingBody}</p>
-            <span className="building-bar" aria-hidden="true"><span /></span>
-            {goalTitles.length > 0 && (
-              <div className="building-goals">
-                <span className="shared-progress-label">{td.buildingGoals}</span>
-                <ul>{goalTitles.map(g => <li key={g}><Sprout size={14} /> {g}</li>)}</ul>
+              <button className="btn btn--white btn--lg btn--block" onClick={() => { started(); startQuest(view.dailyRef!, { kind: "daily" }); }}>{h.answer} <ArrowRight size={20} /></button>
+            </>
+          ) : step.kind === "assessment" ? (
+            <>
+              <span className="eyebrow"><Compass size={14} /> {td.nextEyebrow}</span>
+              <h2 id="next-title">{td.assessmentTitle}</h2>
+              <p>{td.assessmentBody}</p>
+              <button className="btn btn--white btn--lg btn--block" onClick={() => { started(); openAssessment(); }}>{step.resume ? td.assessmentResume : td.assessmentStart} <ArrowRight size={20} /></button>
+            </>
+          ) : step.kind === "building" ? (
+            <>
+              <span className="eyebrow"><Sparkles size={14} /> {d.journey.eyebrowGoals}</span>
+              <h2 id="next-title" aria-live="polite">{td.buildingTitle}</h2>
+              <p>{td.buildingBody}</p>
+              <span className="building-bar" aria-hidden="true"><span /></span>
+              {goalTitles.length > 0 && (
+                <div className="building-goals">
+                  <span className="shared-progress-label">{td.buildingGoals}</span>
+                  <ul>{goalTitles.map(g => <li key={g}><Sprout size={14} /> {g}</li>)}</ul>
+                </div>
+              )}
+              <span className="shared-progress-label">{td.buildingMeanwhile}</span>
+              <div className="sheet-actions">
+                <button className="btn btn--white" onClick={toCheckin}><HeartHandshake size={16} /> {td.buildingCheckin}</button>
+                <button className="btn btn--white" onClick={() => go("world")}><Sparkles size={16} /> {td.restWorld}</button>
               </div>
-            )}
-            <span className="shared-progress-label">{td.buildingMeanwhile}</span>
-            <div className="sheet-actions">
-              <button className="btn btn--white" onClick={toCheckin}><HeartHandshake size={16} /> {td.buildingCheckin}</button>
-              <button className="btn btn--white" onClick={() => go("world")}><Sparkles size={16} /> {td.restWorld}</button>
-            </div>
-          </>
-        ) : step.kind === "goal" || step.kind === "journey" ? (
-          <>
-            <span className="eyebrow">
-              {step.kind === "goal" ? <Sprout size={14} /> : <Compass size={14} />} {step.kind === "goal" ? d.journey.eyebrowGoals : together ? h.journeyEyebrow : td.journeyEyebrow} · {t(d.journey.day, { n: step.day })}
-            </span>
-            <h2 id="next-title">{step.kind === "goal" ? goal?.days.find(x => x.day === step.day)?.title : d.journey.titles[step.day - 1]}</h2>
-            {step.kind === "goal" && step.day === 1 && firstPathDay && <p>{td.firstStopBody}</p>}
-            {step.kind === "journey" && together && circle && (
-              <p className="journey-members">{t(h.journeyMembers, { done: members.filter(m => circle.participation.journey[m.id]?.[step.day]).length, total: members.length })}</p>
-            )}
-            <button className="btn btn--white btn--lg btn--block" onClick={() => { started(); if (step.kind === "goal") startQuest(goalRef(goal!.id, step.day), { kind: "goal", day: step.day }); else startQuest(view.journeyRef(step.day), { kind: "journey", day: step.day }); }}>
-              {t(h.journeyStart, { n: step.day })} <ArrowRight size={20} />
-            </button>
-          </>
-        ) : (
-          <>
-            <span className="eyebrow"><Check size={14} strokeWidth={3} /> {td.eyebrow}</span>
-            <h2 id="next-title">{td.restTitle}</h2>
-            {tomorrow ? (
-              <div className="tomorrow-preview">
-                <span className="tomorrow-preview-icon"><CalendarHeart size={18} /></span>
-                <span>
-                  <span className="shared-progress-label">{t(td.tomorrowLabel, { n: tomorrow.day })}</span>
-                  <strong>{tomorrow.title}</strong>
-                </span>
+            </>
+          ) : step.kind === "goal" || step.kind === "journey" ? (
+            <>
+              <span className="eyebrow">
+                {step.kind === "goal" ? <Sprout size={14} /> : <Compass size={14} />} {step.kind === "goal" ? d.journey.eyebrowGoals : together ? h.journeyEyebrow : td.journeyEyebrow} · {t(d.journey.day, { n: step.day })}
+              </span>
+              <h2 id="next-title">{step.kind === "goal" ? goal?.days.find(x => x.day === step.day)?.title : d.journey.titles[step.day - 1]}</h2>
+              {step.kind === "goal" && step.day === 1 && firstPathDay && <p>{td.firstStopBody}</p>}
+              {step.kind === "journey" && together && circle && (
+                <p className="journey-members">{t(h.journeyMembers, { done: members.filter(m => circle.participation.journey[m.id]?.[step.day]).length, total: members.length })}</p>
+              )}
+              <button className="btn btn--white btn--lg btn--block" onClick={() => { started(); if (step.kind === "goal") startQuest(goalRef(goal!.id, step.day), { kind: "goal", day: step.day }); else startQuest(view.journeyRef(step.day), { kind: "journey", day: step.day }); }}>
+                {t(h.journeyStart, { n: step.day })} <ArrowRight size={20} />
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="eyebrow"><Check size={14} strokeWidth={3} /> {td.eyebrow}</span>
+              <h2 id="next-title">{td.restTitle}</h2>
+              {tomorrow ? (
+                <div className="tomorrow-preview">
+                  <span className="tomorrow-preview-icon"><CalendarHeart size={18} /></span>
+                  <span>
+                    <span className="shared-progress-label">{t(td.tomorrowLabel, { n: tomorrow.day })}</span>
+                    <strong>{tomorrow.title}</strong>
+                  </span>
+                </div>
+              ) : null}
+              <p>{tomorrow ? td.restBodyTomorrow : td.restBody}</p>
+              {deeperRef && deeperQ && (
+                <div className="deeper-offer">
+                  <span className="shared-progress-label">{td.deeperLabel}</span>
+                  <strong>{questionText(deeperQ, d)}</strong>
+                  <button className="btn btn--white btn--sm" onClick={() => startQuest(deeperRef, { kind: "bonus" })}>{td.deeperCta} <ArrowRight size={16} /></button>
+                </div>
+              )}
+              <div className="sheet-actions">
+                <button className="btn btn--white" onClick={() => go("journal")}><NotebookPen size={16} /> {td.restJournal}</button>
+                <button className="btn btn--white" onClick={() => go("world")}><Sparkles size={16} /> {td.restWorld}</button>
               </div>
-            ) : null}
-            <p>{tomorrow ? td.restBodyTomorrow : td.restBody}</p>
-            {deeperRef && deeperQ && (
-              <div className="deeper-offer">
-                <span className="shared-progress-label">{td.deeperLabel}</span>
-                <strong>{questionText(deeperQ, d)}</strong>
-                <button className="btn btn--white btn--sm" onClick={() => startQuest(deeperRef, { kind: "bonus" })}>{td.deeperCta} <ArrowRight size={16} /></button>
-              </div>
-            )}
-            <div className="sheet-actions">
-              <button className="btn btn--white" onClick={() => go("journal")}><NotebookPen size={16} /> {td.restJournal}</button>
-              <button className="btn btn--white" onClick={() => go("world")}><Sparkles size={16} /> {td.restWorld}</button>
-            </div>
-          </>
-        )}
+            </>
+          )}
+        </section>
+
+        <div id="home-checkin" className="home-checkin-anchor">
+          <CheckinCard checkin={view.snapshot.progress.checkin} run={run} notify={notify} onJournal={writeInJournal} />
+        </div>
+
+        <HabitsCard habits={habits} account={view.snapshot.account} today={view.today} run={run} />
       </section>
 
-      {!view.circle && doneToday(view) && inFirstDays(view) && <TomorrowTeaser />}
-
-      <nav className="home-shortcuts" aria-label={td.choicesTitle}>
-        <button
-          type="button"
-          className={`card home-shortcut tone-coral lift ${view.dailyDoneByMe ? "is-done" : ""}`}
-          disabled={!view.dailyRef}
-          onClick={() => view.dailyRef && (view.dailyDoneByMe ? openQuestion(view.dailyRef) : startQuest(view.dailyRef, { kind: "daily" }))}
-        >
-          {view.dailyDoneByMe ? <Check size={20} strokeWidth={3} /> : <Sparkles size={20} />} {td.choiceDaily}
-          <small>{view.dailyDoneByMe ? td.choiceDone : td.choiceOpen}</small>
-        </button>
-        <button
-          type="button"
-          className={`card home-shortcut tone-mint lift ${jState.doneToday ? "is-done" : ""}`}
-          onClick={() => (jNext && !jState.doneToday ? startJourneyDay(jNext.day) : openJourney(own ? "own" : circle ? "shared" : "own"))}
-        >
-          {jState.doneToday ? <Check size={20} strokeWidth={3} /> : <Compass size={20} />} {td.choiceJourney}
-          <small>{!jNext ? h.journeyDone : jState.doneToday ? td.choiceTomorrow : t(td.choiceJourneyDay, { n: jNext.day })}</small>
-        </button>
-        <button type="button" className="card home-shortcut tone-sky lift" onClick={() => go("journal")}>
-          <NotebookPen size={20} /> {td.choiceJournal}
-          <small>{td.choiceOpen}</small>
-        </button>
-      </nav>
-
-      <div id="home-checkin" className="home-checkin-anchor">
-        <CheckinCard checkin={view.snapshot.progress.checkin} run={run} notify={notify} onJournal={writeInJournal} />
+      {/* One card for right now: only the first of these that has something to say is shown (the rest render nothing or are hidden by CSS). */}
+      <div className="home-now">
+        <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} />
+        {relationshipEnabled && <MiniTestContinue onOpen={() => go("relationship")} />}
+        {!view.circle && doneToday(view) && inFirstDays(view) && <TomorrowTeaser />}
+        <HeardFrom notify={notify} />
       </div>
 
-      <button type="button" className="card home-journey lift" onClick={() => openJourney(own ? "own" : circle ? "shared" : "own")}>
-        <span className="eyebrow">{own ? <><Sprout size={13} /> {d.journey.eyebrowGoals}</> : <><Compass size={13} /> {t(d.journey.chapterLabel, { n: chapter })} · {d.journey.chapters[chapter - 1]}</>}</span>
-        <span className="home-journey-row">
-          <strong>{jNext ? (own ? own.title(jNext.day) : d.journey.titles[jNext.day - 1]) : h.journeyDone}</strong>
-          <small className="muted">{t(td.journeyProgress, { done: jDone, total: jNodes.length })}</small>
-        </span>
-        <span className="bar bar--thin tone-mint"><span style={{ width: `${(jDone / jNodes.length) * 100}%` }} /></span>
-      </button>
-
-      {relationshipEnabled && <RelationshipHomeCard onOpen={() => go("relationship")} />}
-
-      <section className="card progress-card">
-        <span className="eyebrow">{td.progressTitle}</span>
-        <XPProgress xp={view.xp} label={`${h.myXp} · ${num(view.xp)} XP`} />
-        {view.nextAchievement && (
-          <div className="home-next-badge">
-            <span className="shared-progress-label">{d.home.upNext}</span>
-            <AchievementBadge def={view.nextAchievement.def} unlocked={false} current={view.nextAchievement.current} />
-          </div>
-        )}
-      </section>
-
-      <WeeklyRecap view={view} />
-
-      <div className="home-more">
-        <nav className="home-links" aria-label={td.shortcuts}>
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => go("goals")}><Sprout size={16} /> {d.navigation.goals}</button>
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => go("explore")}><Compass size={16} /> {d.navigation.explore}</button>
+      <section className="home-group" aria-labelledby="home-tools-title">
+        <div className="home-group-head"><h2 id="home-tools-title">{g.tools}</h2></div>
+        <nav className="home-tools" aria-label={g.tools}>
+          <CalmButton from="home" tile />
+          <button type="button" className="card home-tool lift" onClick={() => go("journal")}><NotebookPen size={20} aria-hidden /> {td.choiceJournal}</button>
+          <button type="button" className="card home-tool lift" onClick={() => go("goals")}><Sprout size={20} aria-hidden /> {d.navigation.goals}</button>
+          <button type="button" className="card home-tool lift" onClick={() => go("explore")}><Compass size={20} aria-hidden /> {d.navigation.explore}</button>
         </nav>
-      </div>
+      </section>
+
+      <section className="home-group" aria-labelledby="home-growth-title">
+        <div className="home-group-head"><h2 id="home-growth-title">{g.growth}</h2></div>
+        <button type="button" className="card home-journey lift" onClick={() => openJourney(own ? "own" : circle ? "shared" : "own")}>
+          <span className="eyebrow">{own ? <><Sprout size={13} /> {d.journey.eyebrowGoals}</> : <><Compass size={13} /> {t(d.journey.chapterLabel, { n: chapter })} · {d.journey.chapters[chapter - 1]}</>}</span>
+          <span className="home-journey-row">
+            <strong>{jNext ? (own ? own.title(jNext.day) : d.journey.titles[jNext.day - 1]) : h.journeyDone}</strong>
+            <small className="muted">{t(td.journeyProgress, { done: jDone, total: jNodes.length })}</small>
+          </span>
+          <span className="bar bar--thin tone-mint"><span style={{ width: `${(jDone / jNodes.length) * 100}%` }} /></span>
+        </button>
+
+        {relationshipEnabled && <RelationshipHomeCard onOpen={() => go("relationship")} />}
+
+        <section className="card progress-card">
+          <span className="eyebrow">{td.progressTitle}</span>
+          <XPProgress xp={view.xp} label={`${h.myXp} · ${num(view.xp)} XP`} />
+          {view.nextAchievement && (
+            <div className="home-next-badge">
+              <span className="shared-progress-label">{d.home.upNext}</span>
+              <AchievementBadge def={view.nextAchievement.def} unlocked={false} current={view.nextAchievement.current} />
+            </div>
+          )}
+        </section>
+
+        <WeeklyRecap view={view} />
+
+      </section>
 
       {circle ? (
         <section className="card together-card stack-sm" aria-labelledby="together-title">
