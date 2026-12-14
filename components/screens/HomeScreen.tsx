@@ -132,6 +132,9 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
         <div className="home-chips"><ThemeToggle /><StreakIndicator streak={view.streak} /><StarChip wardrobe={view.snapshot.wardrobe} onOpen={openChest} /></div>
       </header>
 
+      {/* December's main event: always first on Today, and it pops up on the first visit of the day. */}
+      <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} popup />
+
       <TrialEnding account={view.snapshot.account} />
 
       <BerriHome view={view} covered={!!covered} onWorld={() => go("world")} onChest={openChest} onFeed={feed} fullMessage={berripopSays(d, key, view.today, { n: view.streak.current })} />
@@ -237,7 +240,6 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
 
       {/* One card for right now: only the first of these that has something to say is shown (the rest render nothing or are hidden by CSS). */}
       <div className="home-now">
-        <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} />
         {relationshipEnabled && <MiniTestContinue onOpen={() => go("relationship")} />}
         {!view.circle && doneToday(view) && inFirstDays(view) && <TomorrowTeaser />}
         <HeardFrom notify={notify} />

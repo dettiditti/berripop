@@ -16,9 +16,12 @@ type Opened = { day: number; gift: string | null; fresh: boolean };
  * The advent calendar on Today (1–31 December): a card offering today's window
  * (or a missed one), and the 24-window calendar in a sheet. What a window asks
  * is the same for everyone; anything the member writes about it goes to their
- * journal, only if they choose.
+ * journal, only if they choose. With `popup`, the calendar opens by itself on
+ * the first visit of the day while a window is waiting (once a day, per device).
  */
-export default function AdventCard({ today, run, notify, writeInJournal, onWorld, initial }: {
+const POPUP_KEY = "berripop.advent.popup";
+
+export default function AdventCard({ today, run, notify, writeInJournal, onWorld, initial, popup }: {
   today: string;
   run: Run;
   notify: (message: string) => void;
@@ -26,6 +29,8 @@ export default function AdventCard({ today, run, notify, writeInJournal, onWorld
   onWorld: () => void;
   /** For previews: start from this state instead of loading it. */
   initial?: AdventState | null;
+  /** Open the calendar by itself on the first visit of the day (Today screen). */
+  popup?: boolean;
 }) {
   const { d, t } = useI18n();
   const a = d.advent;
@@ -41,6 +46,17 @@ export default function AdventCard({ today, run, notify, writeInJournal, onWorld
     getAdventAction().then(s => { if (live) setState(s); }).catch(() => {});
     return () => { live = false; };
   }, [active, today, initial]);
+
+  // First visit of the day with a window waiting: the calendar pops up, unless another sheet is already open.
+  const waiting = active && state ? nextWindow(today, new Set(state.opened.map(w => w.day))) : null;
+  useEffect(() => {
+    if (!popup || !waiting) return;
+    let seen: string | null = null;
+    try { seen = window.localStorage.getItem(POPUP_KEY); } catch { /* private mode */ }
+    if (seen === today || document.querySelector(".sheet-backdrop")) return;
+    try { window.localStorage.setItem(POPUP_KEY, today); } catch { /* private mode */ }
+    setSheet(true);
+  }, [popup, waiting, today]);
 
   const open = useCallback(async (day: number) => {
     if (busy) return;
@@ -122,6 +138,7 @@ export default function AdventCard({ today, run, notify, writeInJournal, onWorld
             </div>
           ) : (
             <div className="advent-house">
+              {next && <button className="btn btn--primary btn--block advent-house-open" disabled={busy} onClick={() => open(next)}><Gift size={16} /> {a.open} · {t(a.windowLabel, { n: next })}</button>}
               <div className="advent-roof" aria-hidden>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img className="advent-berri" src="/berri/berri-xmas.png" alt="" width={611} height={720} />
