@@ -132,6 +132,10 @@ export const FUNNEL_EVENTS = [
   "habits_popup_seen",
   "habits_popup_later",
   // The one-time "what's new" popup for existing members (lib/whatsNew): shown, and what was picked (habits, calm or later).
+  // The App Store review card on Today (lib/reviewAsk): shown, the link tapped, put off.
+  "review_ask_shown",
+  "review_ask_clicked",
+  "review_ask_dismissed",
   "whats_new_seen",
   "whats_new_action",
 ] as const;

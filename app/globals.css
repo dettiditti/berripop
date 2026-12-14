@@ -3450,6 +3450,10 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .home-tool { display: flex; align-items: center; gap: 10px; padding: 14px; font: inherit; font-size: 15px; font-weight: 800; color: var(--ink); text-align: left; cursor: pointer; }
 .home-tool svg { flex: none; color: var(--purple); }
 /* The one-time "what's new" popup (components/habits/WhatsNew). */
+.review-ask { display: flex; flex-direction: column; gap: 8px; }
+.review-ask h2 { margin: 0; font-size: 1.05rem; }
+.review-ask p { margin: 0; color: var(--muted); }
+.review-ask-stars { display: flex; gap: 3px; color: var(--sun, #f5b82e); }
 .whats-new { display: flex; flex-direction: column; gap: 12px; }
 .whats-new p { margin: 0; }
 .whats-new-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: var(--purple-soft); }

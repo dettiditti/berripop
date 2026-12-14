@@ -25,6 +25,7 @@ import RelationshipHomeCard from "../relationship/RelationshipHomeCard";
 import CalmButton from "../calm/CalmButton";
 import { HabitsCard, HabitsPopup } from "../habits/Habits";
 import WhatsNew from "../habits/WhatsNew";
+import ReviewAsk from "../ReviewAsk";
 import { HOME_GROUPS, todayCount } from "@/lib/homeLayout";
 import CheckinCard from "../checkin/CheckinCard";
 import Feed from "../Feed";
@@ -243,6 +244,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
         {relationshipEnabled && <MiniTestContinue onOpen={() => go("relationship")} />}
         {!view.circle && doneToday(view) && inFirstDays(view) && <TomorrowTeaser />}
         <HeardFrom notify={notify} />
+        <ReviewAsk activeDates={view.facts.myActiveDates} doneToday={doneToday(view)} today={view.today} />
       </div>
 
       <section className="home-group" aria-labelledby="home-tools-title">
