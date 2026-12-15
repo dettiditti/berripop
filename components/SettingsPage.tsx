@@ -124,7 +124,7 @@ export default function SettingsPage() {
 
             <AboutYouCard notify={notify} />
 
-            <SceneCard initial={snapshot.me.scene} notify={notify} />
+            <SceneCard initial={snapshot.me.scene} seed={snapshot.berriGrowth?.stage === "seed"} notify={notify} />
 
             <LanguageSelector persist onChanged={notify} />
 

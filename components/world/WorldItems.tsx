@@ -43,23 +43,24 @@ function Snowfall() {
   );
 }
 
-export function WorldItemsBack({ items }: { items: Partial<Record<WorldItemId, boolean>> }) {
+/** `clip`: drawn over a growing-up clip, where Berri stands in the middle, so things there make room. */
+export function WorldItemsBack({ items, clip = false }: { items: Partial<Record<WorldItemId, boolean>>; clip?: boolean }) {
   if (!items.rainbow) return null;
   const bands = ["#FFB3B3", "#FFD39A", "#FFF0A0", "#B8F0C8", "#B4D8FF", "#D3C2FF"];
   return (
-    <g className="w-pop" opacity="0.75" fill="none" strokeLinecap="round">
+    <g transform={clip ? "translate(180 176) scale(1.35) translate(-180 -176)" : undefined}><g className="w-pop" opacity="0.75" fill="none" strokeLinecap="round">
       {bands.map((c, i) => <path key={c} d={`M${40 + i * 7} 176 A${140 - i * 7} ${118 - i * 7} 0 0 1 ${320 - i * 7} 176`} stroke={c} strokeWidth="7.5" />)}
       <ellipse cx="44" cy="174" rx="22" ry="9" fill="#fff" opacity="0.9" />
       <ellipse cx="318" cy="174" rx="22" ry="9" fill="#fff" opacity="0.9" />
-    </g>
+    </g></g>
   );
 }
 
-export function WorldItemsFront({ items }: { items: Partial<Record<WorldItemId, boolean>> }) {
+export function WorldItemsFront({ items, clip = false }: { items: Partial<Record<WorldItemId, boolean>>; clip?: boolean }) {
   return (
     <g>
       {items.firtree && (
-        <g className="w-pop">
+        <g transform={clip ? "translate(-26 0)" : undefined}><g className="w-pop">
           <rect x="128" y="204" width="8" height="11" rx="2" fill="#B07F58" />
           <path d="M132 160 L150 186 H114 Z" fill="#4FC487" strokeLinejoin="round" stroke="#4FC487" strokeWidth="3" />
           <path d="M132 172 L154 204 H110 Z" fill="#3FB27A" strokeLinejoin="round" stroke="#3FB27A" strokeWidth="3" />
@@ -69,10 +70,10 @@ export function WorldItemsFront({ items }: { items: Partial<Record<WorldItemId, 
             <circle key={`${x}-${y}`} cx={x} cy={y} r="2.4" fill={c as string} className="w-light" style={{ animationDelay: `${(Number(x) % 5) * -0.5}s` }} />
           ))}
           <path d="M132 150 l2.4 4.8 5.3 0.8 -3.8 3.7 0.9 5.2 -4.8 -2.5 -4.8 2.5 0.9 -5.2 -3.8 -3.7 5.3 -0.8 z" fill="#FFD54A" stroke="#F0B93A" strokeWidth="0.8" strokeLinejoin="round" />
-        </g>
+        </g></g>
       )}
       {items.snowman && (
-        <g className="w-pop">
+        <g transform={clip ? "translate(26 0)" : undefined}><g className="w-pop">
           <ellipse cx="226" cy="215" rx="15" ry="3" fill="#C9D6EE" opacity="0.6" />
           <circle cx="226" cy="203" r="12" fill="#fff" stroke="#DCE5F5" strokeWidth="1.2" />
           <circle cx="226" cy="185" r="9" fill="#fff" stroke="#DCE5F5" strokeWidth="1.2" />
@@ -87,7 +88,7 @@ export function WorldItemsFront({ items }: { items: Partial<Record<WorldItemId, 
           <path d="M218.5 165 q7.5 -10 15 0 z" fill="#9A72FF" />
           <rect x="218" y="163.5" width="16" height="3" rx="1.5" fill="#CDB8FF" />
           <circle cx="226" cy="155.6" r="2.2" fill="#fff" />
-        </g>
+        </g></g>
       )}
       {items.sled && (
         <g className="w-pop">

@@ -13,6 +13,7 @@ import ThemeGlyph from "../world/ThemeGlyph";
 import MoodCalendar from "../world/MoodCalendar";
 import { calendarMoods } from "@/lib/checkin/moodCalendar";
 import WorldScene from "../world/WorldScene";
+import { stageScene } from "@/lib/berriGrowth";
 import TreasureChest from "../world/TreasureChest";
 import RelationshipHomeCard from "../relationship/RelationshipHomeCard";
 import type { ScreenProps } from "./types";
@@ -28,6 +29,9 @@ export default function InnerWorldScreen({ view, run, notify, go, relationshipEn
   const { d, t, plural, relativeDay } = useI18n();
   const w = d.innerWorld;
   const world = useMemo(() => deriveWorld(view, moments), [view, moments]);
+  // Growing up: the same clip as on Today (Berri in the member's backdrop), with the world's things drawn over it.
+  const growth = view.snapshot.berriGrowth;
+  const stageClip = growth ? stageScene(growth.stage, "calm", world.scene) : null;
   // A day without a "How are you?" answer takes its colour from that day's moments.
   const calendar = useMemo(() => calendarMoods(view.snapshot.progress.moods, moments), [view.snapshot.progress.moods, moments]);
   const [saving, setSaving] = useState(false);
@@ -86,7 +90,7 @@ export default function InnerWorldScreen({ view, run, notify, go, relationshipEn
       </header>
 
       <section className="card world-card">
-        <WorldScene world={world} label={sceneLabel} mood={justSaved ? "comforting" : moodFor[greetKey]} />
+        <WorldScene world={world} label={sceneLabel} backdrop={stageClip} mood={justSaved ? "comforting" : moodFor[greetKey]} />
         <BerripopReaction mood={moodFor[greetKey]} message={berripopSays(d, greetKey, `${today}:${moments.length}`)} size={44} motion="none" className="world-reaction" />
         <p className="muted world-grows">{w.grows}</p>
         <details className="world-legend">

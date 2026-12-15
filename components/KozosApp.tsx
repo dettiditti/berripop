@@ -27,6 +27,7 @@ import AssessmentFlow from "./assessment/AssessmentFlow";
 import BottomNavigation, { TABS, type Tab } from "./BottomNavigation";
 import BerripopCelebration, { type NextStep } from "./berripop/BerripopCelebration";
 import BerripopMascot from "./berripop/BerripopMascot";
+import Splash from "./Splash";
 import { winterLookActive } from "@/lib/advent";
 import { InviteModal, QuestionComposer, Toast } from "./Modals";
 import Onboarding from "./Onboarding";
@@ -68,24 +69,10 @@ import { OfferContext } from "./billing/UpgradePrompt";
 import { reportTransactions } from "./billing/AppStorePaywall";
 import { appStore, removeListener } from "@/lib/nativeBridge";
 import { celebratedKey, freshlyReached, readCelebrated, writeCelebrated, type CelebrationKind } from "@/lib/celebrate";
-import { achievementDefs, circleToday } from "@/lib/domain/rules";
+import { achievementDefs } from "@/lib/domain/rules";
 import { milestonesFrom, type MilestoneCounts, type MilestoneId } from "@/lib/milestones";
 import type { BadgeId } from "@/lib/progress";
 
-/** From late November to the end of December Berri waits in a winter hat and scarf. */
-function Splash({ label }: { label: string }) {
-  const xmas = winterLookActive(circleToday());
-  return (
-    <div className="splash" aria-busy="true">
-      {xmas
-        // eslint-disable-next-line @next/next/no-img-element -- transparent still, like public/berri/pose
-        ? <img className="splash-berri-xmas" src="/berri/berri-xmas.png" alt="Berripop" width={611} height={720} />
-        : <BerripopMascot size={96} mood="happy" label="Berripop" />}
-      <span>berripop</span>
-      <span className="sr-only">{label}</span>
-    </div>
-  );
-}
 
 /** `relationshipEnabled`: the Kapcsolati világ is switched on (RELATIONSHIP_WORLD_ENABLED, decided on the server). */
 export default function KozosApp({ relationshipEnabled = false }: { relationshipEnabled?: boolean } = {}) {

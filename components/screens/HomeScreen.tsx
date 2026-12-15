@@ -15,6 +15,7 @@ import type { Meal } from "@/lib/berriHunger";
 import { prefersReducedMotion } from "@/lib/motion";
 import AchievementBadge from "../AchievementBadge";
 import AdventCard from "../AdventCard";
+import BerriGrowth from "../world/BerriGrowth";
 import UpgradePrompt from "../billing/UpgradePrompt";
 import { trialEndingWhen } from "@/lib/billing/trialEnding";
 import MiniTestContinue from "../relationship/MiniTestContinue";
@@ -135,6 +136,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
 
       {/* December's main event: always first on Today, and it pops up on the first visit of the day. */}
       <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} popup />
+      <BerriGrowth growth={view.snapshot.berriGrowth} run={run} notify={notify} />
 
       <TrialEnding account={view.snapshot.account} />
 

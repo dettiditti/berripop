@@ -1,12 +1,13 @@
 "use client";
 
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Bell, BellOff, Lock, Pause, Play, Wind, Waves } from "lucide-react";
 import {
   BREATH_MINUTES, BREATH_PATTERNS, breathAt, CALM_COPY, clock, FREE_MINUTES, patternById, patternOpen, sessionCycles, cycleSeconds,
   SOUND_TIMERS, SOUNDS, soundOpen, type BreathPatternId, type SoundId,
 } from "@/lib/calm";
 import { useI18n } from "@/lib/i18n/client";
+import { prefersReducedMotion } from "@/lib/motion";
 import { hapticBreathIn, hapticSuccess, hapticTap } from "@/lib/nativeBridge";
 import { trackAction } from "@/lib/server/actions";
 import { Sheet } from "../Modals";
@@ -22,6 +23,8 @@ export function useCalmPremium(): boolean {
 }
 
 /** The breathing exercise and the calming sounds, in one sheet. */
+const noSubscribe = () => () => {};
+
 export default function CalmSheet({ from, onClose }: { from: CalmFrom; onClose: () => void }) {
   const { locale } = useI18n();
   const c = CALM_COPY[locale];
@@ -141,17 +144,28 @@ function Breathing({ player, onLocked }: { player: Player; onLocked: () => void 
     setStartedAt(t);
   }
 
+  const still = useSyncExternalStore(noSubscribe, prefersReducedMotion, () => false);
   const total = cycles * cycleSeconds(p);
   // Berri grows while breathing in, stays big while holding, shrinks breathing out.
-  const scale = !step ? 1 : step.phase === "in" || step.phase === "hold" ? 1.32 : 1;
+  const scale = !step ? 1 : step.phase === "in" || step.phase === "hold" ? 1.25 : 1;
   const duration = step ? p.steps[step.step].seconds : 0.6;
 
   return (
     <div className="calm-breath">
       <div className={`calm-berri-wrap ${step ? `is-${step.phase}` : ""}`} aria-hidden>
         <span className="calm-ring" style={{ transform: `scale(${scale * 1.12})`, transitionDuration: `${duration}s` }} />
-        {/* eslint-disable-next-line @next/next/no-img-element -- transparent still from public/berri */}
-        <img className="calm-berri" src="/berri/pose/calm.png" alt="" style={{ transform: `scale(${scale})`, transitionDuration: `${duration}s` }} />
+        {/* One Berri for every growing-up stage: meditating, see-through and looping (HEVC with alpha for Safari, VP9 for the rest); a still with reduced motion. */}
+        <span className="calm-berri" style={{ transform: `scale(${scale})`, transitionDuration: `${duration}s` }}>
+          {still ? (
+            // eslint-disable-next-line @next/next/no-img-element -- the clip's first frame, public/berri
+            <img src="/berri/berri-meditate.png" alt="" />
+          ) : (
+            <video poster="/berri/berri-meditate.png" muted playsInline autoPlay loop preload="auto" disablePictureInPicture>
+              <source src="/berri/berri-meditate-hevc.mov" type='video/quicktime; codecs="hvc1"' />
+              <source src="/berri/berri-meditate.webm" type="video/webm" />
+            </video>
+          )}
+        </span>
       </div>
       <p className="calm-phase" aria-live="polite">
         {done ? c.doneTitle : step ? c.phases[step.phase] : c.patterns[pattern].name}

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, Gift, HeartHandshake, Info, Sparkles, Star } from "lucide-react";
 import { addDays } from "@/lib/dates";
 import { appetiteOf, MEALS_PER_DAY, type Hunger, type Meal } from "@/lib/berriHunger";
+import { SPROUT_EAT_MS, stageArt, stageScene } from "@/lib/berriGrowth";
 import type { View } from "@/lib/domain/view";
 import { useI18n } from "@/lib/i18n/client";
 import { hapticSuccess, widgetUpdate } from "@/lib/nativeBridge";
@@ -13,6 +14,7 @@ import type { BerripopMood } from "../berripop/BerripopMascot";
 import { BerriStill, type BerriPose } from "../berripop/BerriVideo";
 import BerripopSpeechBubble from "../berripop/BerripopSpeechBubble";
 import BerriTreat from "./BerriTreat";
+import { GrowthStrip } from "./BerriGrowth";
 import WorldScene from "./WorldScene";
 
 const MOOD: Record<Hunger, BerripopMood> = { full: "proud", peckish: "curious", hungry: "encouraging", missing: "happy" };
@@ -79,6 +81,7 @@ export default function BerriHome({ view, onWorld, onChest, onFeed, fullMessage,
   // A new bite since the member last looked: once nothing covers Today any more, Berri eats it
   // (the "eat" pose: Berri munches a star; "Yum!", and the new dot lights up).
   const [feeding, setFeeding] = useState(false);
+  const sprout = view.snapshot.berriGrowth?.stage === "sprout";
   const [replay, setReplay] = useState(0);
   // The popup where Berri catches a star treat, once per new bite.
   const [treat, setTreat] = useState(false);
@@ -113,14 +116,18 @@ export default function BerriHome({ view, onWorld, onChest, onFeed, fullMessage,
   }, [view.today, appetite.daysSinceFed, bites, view.streak, lastActive, wear, b.hunger]);
   useEffect(() => {
     if (!feeding) return;
-    const t = window.setTimeout(() => setFeeding(false), FEED_MS);
+    const t = window.setTimeout(() => setFeeding(false), sprout ? SPROUT_EAT_MS : FEED_MS);
     return () => window.clearTimeout(t);
-  }, [feeding, replay]);
+  }, [feeding, replay, sprout]);
+
+  // Growing up: the seed and Tiny Berri play as whole scenes in the member's backdrop.
+  const stageClip = view.snapshot.berriGrowth ? stageScene(view.snapshot.berriGrowth.stage, pose, world.scene) : null;
 
   return (
     <section className={`card berri-home is-${appetite.hunger} ${feeding ? "is-feeding" : ""}`} aria-labelledby="berri-home-title">
+      <GrowthStrip growth={view.snapshot.berriGrowth} />
       <button type="button" className="berri-home-world" onClick={onWorld} aria-label={b.open}>
-        <WorldScene world={world} label={d.innerWorld.homeBody} compact mood={MOOD[appetite.hunger]} berri={<BerriStill key={`${pose}-${replay}`} pose={pose} wear={wear} className={`world-berri-video${floating ? " is-floating" : ""}`} />} />
+        <WorldScene world={world} label={d.innerWorld.homeBody} compact backdrop={stageClip} mood={MOOD[appetite.hunger]} berri={<BerriStill key={`${pose}-${replay}`} pose={pose} wear={wear} art={view.snapshot.berriGrowth ? stageArt(view.snapshot.berriGrowth.stage, pose) : null} className={`world-berri-video${floating ? " is-floating" : ""}`} />} />
         <span className="berri-home-open pill">{b.open} <ArrowRight size={14} aria-hidden /></span>
       </button>
       <h2 id="berri-home-title" className="sr-only">{b.eyebrow}</h2>
@@ -160,7 +167,7 @@ export default function BerriHome({ view, onWorld, onChest, onFeed, fullMessage,
         <summary><Info size={15} aria-hidden /> {b.howTitle}</summary>
         <ul>{b.how.map(line => <li key={line}>{line}</li>)}</ul>
       </details>
-      {treat && <BerriTreat onDone={() => setTreat(false)} />}
+      {treat && <BerriTreat clip={sprout ? stageScene("sprout", "eat", world.scene) : null} onDone={() => setTreat(false)} />}
     </section>
   );
 }

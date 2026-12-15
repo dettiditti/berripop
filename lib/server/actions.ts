@@ -37,6 +37,7 @@ import * as personal from "./personal";
 import * as push from "./push";
 import * as emailReminders from "./emailReminders";
 import * as advent from "./advent";
+import * as berriGrowth from "./berriGrowth";
 import type { PushPrefs } from "../push/schedule";
 import { getMemberProfile, setMemberProfile } from "./profile";
 import type { MemberProfile } from "../profile/model";
@@ -176,6 +177,8 @@ const CLIENT_EVENTS = new Set<string>([
   "mini_test_started", "mini_test_completed", "mini_test_signup_clicked",
   // iPhone reminder sheet and permission; theme choice.
   "reminder_prompt_checked", "reminder_prompt_answered", "push_permission_result", "theme_chosen",
+  // Berri growing up: a new stage seen (berri_growth_chosen is recorded by the server only).
+  "berri_grew",
 ]);
 export async function trackAction(event: string, context?: string): Promise<void> {
   if (!CLIENT_EVENTS.has(event)) return;
@@ -730,6 +733,20 @@ export async function openAdventWindowAction(day: number): Promise<ActionResult<
   const snap = await service.getSnapshot(userId);
   if (!snap.ok) return snap;
   return { ok: true, snapshot: snap.snapshot, data: { state: r.state, gift: r.gift, fresh: r.fresh } };
+}
+
+/* ---------- Berri growing up ---------- */
+
+/** The one-time choice of a member from before growing up: keep today's Berri or raise Berri from a seed. */
+export async function chooseBerriGrowthAction(choice: "keep" | "restart"): Promise<ActionResult<null>> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false, error: "unauthorized" } as const;
+  if (choice !== "keep" && choice !== "restart") return { ok: false, error: "invalid" } as const;
+  await berriGrowth.chooseBerriGrowth(userId, choice);
+  await track(userId, "berri_growth_chosen", { context: choice });
+  const snap = await service.getSnapshot(userId);
+  if (!snap.ok) return snap;
+  return { ok: true, snapshot: snap.snapshot, data: null };
 }
 
 /* ---------- Email reminder (opt-in) ---------- */

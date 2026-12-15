@@ -5,6 +5,7 @@ import type { SceneId, World } from "@/lib/world";
 import BerripopMascot, { type BerripopMood } from "../berripop/BerripopMascot";
 import Companion from "./Companion";
 import { WorldItemsBack, WorldItemsFront } from "./WorldItems";
+import { StageVideo } from "./BerriGrowth";
 
 const FLOWERS = ["#FFB59A", "#FFE08A", "#A9D3FF", "#CDB8FF", "#9EEBC8"];
 const PLANT_SLOTS: [number, number][] = [
@@ -12,6 +13,9 @@ const PLANT_SLOTS: [number, number][] = [
   [120, 229], [242, 219], [146, 224], [216, 229], [12, 230], [348, 230],
 ];
 const GLOW_SPOTS: [number, number][] = [[70, 90], [120, 60], [205, 78], [250, 50], [40, 120], [160, 105], [228, 120], [96, 128]];
+/** Over a growing-up clip Berri stands in the middle (about x 128–232), so plants and glows go around it. */
+const PLANT_SLOTS_CLIP: [number, number][] = PLANT_SLOTS.map(([x, y]) => (x === 146 ? [112, 232] : x === 216 ? [254, 234] : [x, y]));
+const GLOW_SPOTS_CLIP: [number, number][] = [[70, 90], [112, 56], [250, 50], [40, 120], [300, 84], [96, 128], [262, 118], [330, 52]];
 
 function Plant({ x, y, stage, i, fresh }: { x: number; y: number; stage: number; i: number; fresh: boolean }) {
   const color = FLOWERS[i % FLOWERS.length];
@@ -96,20 +100,25 @@ type Props = {
   compact?: boolean;
   /** Draws this instead of the still Berri, e.g. a Berri video clip. */
   berri?: ReactNode;
+  /** A growing-up stage's clip (Berri in this backdrop): played under the world's things, instead of the drawn scene and Berri. */
+  backdrop?: { video: string; poster: string; once?: boolean; big?: boolean } | null;
 };
 
 /**
  * The little world, drawn in SVG. It grows from participation: plants for
  * answers, places for journey weeks, decorations for badges, glows for moments.
  */
-export default function WorldScene({ world, label, mood = "happy", compact = false, berri }: Props) {
+export default function WorldScene({ world, label, mood = "happy", compact = false, berri, backdrop }: Props) {
   const id = useId().replace(/:/g, "");
   const { regions, decorations: dec } = world;
   const scene: SceneId = world.scene ?? "meadow";
   const pal = PALETTE[scene];
+  // A growing-up stage's clip is the backdrop (Berri and the scene); the world's things are drawn over it.
+  const drawn = !backdrop;
 
   return (
-    <div className={`world-scene ${compact ? "world-scene--compact" : ""}`} role="img" aria-label={label}>
+    <div className={`world-scene ${compact ? "world-scene--compact" : ""} ${backdrop ? "world-scene--video" : ""}`} role="img" aria-label={label}>
+      {backdrop && <StageVideo video={backdrop.video} poster={backdrop.poster} once={backdrop.once} className="world-video" />}
       <svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMax slice" aria-hidden className="world-svg">
         <defs>
           <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
@@ -135,25 +144,29 @@ export default function WorldScene({ world, label, mood = "happy", compact = fal
           </radialGradient>
         </defs>
 
-        <rect width="360" height="240" fill={`url(#${id}-sky)`} />
-        {scene === "exotic" && (
-          <g>
-            <circle cx="96" cy="140" r="30" fill="#FFE7A8" opacity="0.55" />
-            <circle cx="96" cy="140" r="20" fill="#FFD27A" />
-          </g>
+        {drawn && (
+          <>
+            <rect width="360" height="240" fill={`url(#${id}-sky)`} />
+            {scene === "exotic" && (
+              <g>
+                <circle cx="96" cy="140" r="30" fill="#FFE7A8" opacity="0.55" />
+                <circle cx="96" cy="140" r="20" fill="#FFD27A" />
+              </g>
+            )}
+            {/* Soft floating shapes. */}
+            <g className="w-drift">
+              <ellipse cx="60" cy="40" rx="34" ry="14" fill="#FFE1D3" opacity="0.7" />
+              <ellipse cx="300" cy="28" rx="26" ry="10" fill="#DDF5EA" opacity="0.8" />
+            </g>
+            <g className="w-drift w-drift--slow">
+              <ellipse cx="190" cy="34" rx="20" ry="8" fill="#E0EEFF" opacity="0.9" />
+            </g>
+          </>
         )}
-        {/* Soft floating shapes. */}
-        <g className="w-drift">
-          <ellipse cx="60" cy="40" rx="34" ry="14" fill="#FFE1D3" opacity="0.7" />
-          <ellipse cx="300" cy="28" rx="26" ry="10" fill="#DDF5EA" opacity="0.8" />
-        </g>
-        <g className="w-drift w-drift--slow">
-          <ellipse cx="190" cy="34" rx="20" ry="8" fill="#E0EEFF" opacity="0.9" />
-        </g>
 
-        <WorldItemsBack items={world.items} />
-        {scene === "city" && <Skyline />}
-        {scene === "exotic" && (
+        <WorldItemsBack items={world.items} clip={!drawn} />
+        {drawn && scene === "city" && <Skyline />}
+        {drawn && scene === "exotic" && (
           <g>
             <path d="M-10 150 Q180 138 370 150 V206 H-10 Z" fill={`url(#${id}-sea)`} />
             <path d="M150 149 q22 -18 46 -1 z" fill="#A6DDBE" />
@@ -173,7 +186,7 @@ export default function WorldScene({ world, label, mood = "happy", compact = fal
                 <Balloon x={290} y={100} r={13} fill="#FFB59A" stripe="#FFE08A" />
                 <Balloon x={334} y={126} r={9} fill="#A9D3FF" stripe="#CDB8FF" />
               </g>
-            ) : (
+            ) : drawn && (
               <g fill="none" stroke="#D9CFEA" strokeWidth="2" strokeDasharray="4 6">
                 <circle cx="290" cy="100" r="13" />
                 <circle cx="334" cy="126" r="9" />
@@ -192,7 +205,7 @@ export default function WorldScene({ world, label, mood = "happy", compact = fal
               <path d="M318 108 q14 -7 28 0 q-5 9 -14 10 q-9 -1 -14 -10 z" fill={scene === "exotic" ? "#FFE0B0" : "#FFD9C7"} />
               <path d="M318 108 q14 -7 28 0 q-14 4 -28 0 z" fill="#BFF3D8" />
             </g>
-          ) : (
+          ) : drawn && (
             <g fill="none" stroke="#D9CFEA" strokeWidth="2" strokeDasharray="4 6">
               <path d="M258 74 q27 -12 54 0 q-8 16 -27 18 q-19 -2 -27 -18 z" />
               <path d="M318 108 q14 -7 28 0 q-5 9 -14 10 q-9 -1 -14 -10 z" />
@@ -200,19 +213,19 @@ export default function WorldScene({ world, label, mood = "happy", compact = fal
           )}
         </g>
 
-        {scene === "meadow" && <path d="M0 168 Q90 124 180 158 T360 146 V240 H0 Z" fill="#E7DEFF" />}
-        {scene === "city" && <path d="M-10 178 Q180 166 370 178 V240 H-10 Z" fill="#E9E2F7" />}
-        {scene === "exotic" && <path d="M-10 180 Q90 160 180 176 T370 170 V240 H-10 Z" fill="#FFE6BF" />}
+        {drawn && scene === "meadow" && <path d="M0 168 Q90 124 180 158 T360 146 V240 H0 Z" fill="#E7DEFF" />}
+        {drawn && scene === "city" && <path d="M-10 178 Q180 166 370 178 V240 H-10 Z" fill="#E9E2F7" />}
+        {drawn && scene === "exotic" && <path d="M-10 180 Q90 160 180 176 T370 170 V240 H-10 Z" fill="#FFE6BF" />}
 
         {/* Meadow (a park in the city, a jungle patch on the island): journey week 1. */}
         <g className={`w-region ${regions.meadow ? "is-open" : "is-hidden"}`}>
-          <path d="M-10 196 Q70 128 168 190 V240 H-10 Z" fill={regions.meadow ? `url(#${id}-meadow)` : scene === "exotic" ? "#FFEFD8" : "#F1ECF7"} stroke={regions.meadow ? "none" : "#D9CFEA"} strokeWidth="2" strokeDasharray="4 6" />
+          {drawn && <path d="M-10 196 Q70 128 168 190 V240 H-10 Z" fill={regions.meadow ? `url(#${id}-meadow)` : scene === "exotic" ? "#FFEFD8" : "#F1ECF7"} stroke={regions.meadow ? "none" : "#D9CFEA"} strokeWidth="2" strokeDasharray="4 6" />}
           {regions.meadow && scene === "meadow" && [[40, 172], [66, 160], [92, 168], [120, 178], [54, 186], [104, 186]].map(([x, y], i) => (
             <circle key={i} cx={x} cy={y} r="2.6" fill={FLOWERS[(i + 2) % FLOWERS.length]} />
           ))}
           {regions.meadow && scene === "city" && (
             <g>
-              {[[44, 168, 11], [86, 160, 13], [126, 176, 9]].map(([x, y, r]) => (
+              {[[44, 168, 11], [86, 160, 13], [126, 176, 9]].filter(([x, , r]) => drawn || x + r < 128).map(([x, y, r]) => (
                 <g key={x}>
                   <path d={`M${x} ${y + r - 2} v10`} stroke="#B07F58" strokeWidth="2.4" strokeLinecap="round" />
                   <circle cx={x} cy={y} r={r} fill="#6EDCA6" />
@@ -226,7 +239,7 @@ export default function WorldScene({ world, label, mood = "happy", compact = fal
           )}
           {regions.meadow && scene === "exotic" && (
             <g>
-              {[[30, 178, -30], [52, 166, 20], [84, 160, -10], [112, 172, 30], [136, 184, -20]].map(([x, y, a]) => (
+              {[[30, 178, -30], [52, 166, 20], [84, 160, -10], [112, 172, 30], [136, 184, -20]].filter(([x]) => drawn || x < 120).map(([x, y, a]) => (
                 <ellipse key={x} cx={x} cy={y} rx="12" ry="5" fill="#4FC487" transform={`rotate(${a} ${x} ${y})`} />
               ))}
               {[[44, 176], [98, 170], [124, 182]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="3.2" fill="#FF8FA8" />)}
@@ -238,6 +251,8 @@ export default function WorldScene({ world, label, mood = "happy", compact = fal
         <g className={`w-region ${regions.pond ? "is-open" : "is-hidden"}`}>
           {regions.pond ? (
             <>
+              {/* Over a clip, a little smaller and to the right, so it stays beside Berri. */}
+              <g transform={drawn ? undefined : "translate(262 198) scale(0.7 1) translate(-252 -198)"}>
               <ellipse cx="252" cy="198" rx="48" ry="12" fill={`url(#${id}-pond)`} />
               {scene === "city" && (
                 <g>
@@ -247,31 +262,42 @@ export default function WorldScene({ world, label, mood = "happy", compact = fal
                 </g>
               )}
               <path d="M232 198 q10 -4 20 0 q10 4 20 0" stroke="#fff" strokeWidth="2" fill="none" opacity="0.8" className="w-ripple" />
+              </g>
             </>
-          ) : (
+          ) : drawn && (
             <ellipse cx="252" cy="198" rx="48" ry="12" fill="none" stroke="#D9CFEA" strokeWidth="2" strokeDasharray="4 6" />
           )}
         </g>
 
-        {scene === "exotic" && <Palm x={344} y={214} h={58} lean={-1} />}
-        <path d="M-10 212 Q180 192 370 212 V250 H-10 Z" fill={scene === "city" ? "#F4EEF9" : scene === "exotic" ? "#FFF2D6" : "#FFF0DC"} />
+        {drawn && scene === "exotic" && <Palm x={344} y={214} h={58} lean={-1} />}
+        {drawn && <path d="M-10 212 Q180 192 370 212 V250 H-10 Z" fill={scene === "city" ? "#F4EEF9" : scene === "exotic" ? "#FFF2D6" : "#FFF0DC"} />}
 
-        {/* Decorations from badges. */}
+        {/* Decorations from badges. Over a clip, the bridge crosses the pond instead of Berri. */}
         {dec.bridge && (
-          <g className="w-pop">
+          <g transform={drawn ? undefined : "translate(84 0)"}><g className="w-pop">
             <path d="M150 196 Q178 176 206 196" stroke="#C99A73" strokeWidth="5" fill="none" strokeLinecap="round" />
             {[158, 168, 178, 188, 198].map(x => <path key={x} d={`M${x} ${x < 178 ? 190 - (x - 150) / 3 : 181 + (x - 178) / 3} v8`} stroke="#B07F58" strokeWidth="2" />)}
-          </g>
+          </g></g>
         )}
-        {dec.arch && (
-          <g className="w-pop" fill="none" stroke="#6EDCA6" strokeWidth="4" strokeLinecap="round">
+        {dec.arch && backdrop?.big ? (
+          // Big Berri fills more of the clip, so the arch opens wider around Berri.
+          <g className="w-pop" fill="none" stroke="#6EDCA6" strokeWidth="5" strokeLinecap="round">
+            <path d="M92 214 Q92 50 180 46 Q268 50 268 214" />
+            {[[96, 120], [264, 120], [180, 46]].map(([x, y]) => (
+              <g key={`${x}-${y}`} fill="#9A72FF" stroke="none">
+                <circle cx={x - 6} cy={y + 4} r="6.5" /><circle cx={x + 6} cy={y + 4} r="6.5" /><circle cx={x} cy={y + 14} r="6.5" />
+              </g>
+            ))}
+          </g>
+        ) : dec.arch && (
+          <g transform={drawn ? undefined : "translate(180 214) scale(2.2) translate(-180 -214)"}><g className="w-pop" fill="none" stroke="#6EDCA6" strokeWidth={drawn ? 4 : 2.2} strokeLinecap="round">
             <path d="M150 214 Q150 140 180 138 Q210 140 210 214" />
             {[[154, 170], [206, 170], [180, 138]].map(([x, y]) => (
               <g key={`${x}-${y}`} fill="#9A72FF" stroke="none">
                 <circle cx={x - 3} cy={y + 2} r="3.2" /><circle cx={x + 3} cy={y + 2} r="3.2" /><circle cx={x} cy={y + 7} r="3.2" />
               </g>
             ))}
-          </g>
+          </g></g>
         )}
         {dec.signpost && (
           <g className="w-pop">
@@ -309,20 +335,20 @@ export default function WorldScene({ world, label, mood = "happy", compact = fal
         )}
 
         {/* Glowing discoveries: one per saved moment. */}
-        {GLOW_SPOTS.slice(0, world.glows).map(([x, y], i) => (
+        {(drawn ? GLOW_SPOTS : GLOW_SPOTS_CLIP).slice(0, world.glows).map(([x, y], i) => (
           <circle key={i} cx={x} cy={y} r="6" fill={`url(#${id}-glow)`} className="w-firefly" style={{ animationDelay: `${i * -0.9}s` }} />
         ))}
 
-        <WorldItemsFront items={world.items} />
+        <WorldItemsFront items={world.items} clip={!drawn} />
 
         {/* Plants: one per answer. */}
         {world.plants.map((stage, i) => (
-          <Plant key={i} x={PLANT_SLOTS[i][0]} y={PLANT_SLOTS[i][1]} stage={stage} i={i} fresh={world.grewToday && i === world.plants.length - 1} />
+          <Plant key={i} x={(drawn ? PLANT_SLOTS : PLANT_SLOTS_CLIP)[i][0]} y={(drawn ? PLANT_SLOTS : PLANT_SLOTS_CLIP)[i][1]} stage={stage} i={i} fresh={world.grewToday && i === world.plants.length - 1} />
         ))}
       </svg>
 
       <div className="world-cast">
-        {berri ?? <BerripopMascot mood={mood} size={compact ? 58 : 84} className="world-berripop" />}
+        {backdrop ? null : berri ?? <BerripopMascot mood={mood} size={compact ? 58 : 84} className="world-berripop" />}
         {world.companions.nubi && <Companion id="nubi" size={compact ? 34 : 52} className="world-nubi" />}
         {world.companions.zing && <Companion id="zing" size={compact ? 30 : 46} className="world-zing" />}
         {world.companions.kobi && <Companion id="kobi" size={compact ? 32 : 50} className="world-kobi" />}

@@ -215,9 +215,10 @@ button.avatar:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ton
   min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--purple);
 }
-.splash-berri-xmas { width: 112px; height: auto; filter: drop-shadow(0 10px 14px rgba(90, 60, 184, 0.18)); animation: splash-xmas-float 2.8s ease-in-out infinite; }
-@keyframes splash-xmas-float { 50% { transform: translateY(-6px); } }
-@media (prefers-reduced-motion: reduce) { .splash-berri-xmas { animation: none; } }
+.splash-berri-xmas { display: block; width: 136px; aspect-ratio: 408 / 480; filter: drop-shadow(0 10px 14px rgba(90, 60, 184, 0.18)); }
+.splash-berri-xmas video, .splash-berri-xmas img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.splash-berri-xmas img { display: none; }
+@media (prefers-reduced-motion: reduce) { .splash-berri-xmas video { display: none; } .splash-berri-xmas img { display: block; } }
 .app { min-height: 100dvh; }
 .screen {
   max-width: 560px; margin: 0 auto;
@@ -675,7 +676,7 @@ button.avatar:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ton
   box-shadow: 0 8px 0 #eadbc6, 0 30px 60px rgba(0, 0, 0, 0.2);
   animation: card-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
-.celebration-mascot { margin-top: -6px; }
+.celebration-mascot { display: block; width: 170px; height: 170px; margin: -14px auto -6px; }
 .celebration-card h2 { font-size: 30px; }
 .celebration-xp { display: block; color: #d08a00; font-size: 40px; margin-top: 4px; }
 .xp-items { width: 100%; display: flex; flex-direction: column; gap: 6px; }
@@ -3384,9 +3385,10 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .calm-tabs { display: flex; gap: 8px; }
 .calm-tabs .chip { display: inline-flex; align-items: center; gap: 6px; }
 .calm-breath, .calm-sounds { display: flex; flex-direction: column; align-items: stretch; gap: 12px; text-align: center; }
-.calm-berri-wrap { position: relative; display: grid; place-items: center; height: 220px; }
-.calm-berri { position: relative; width: 132px; height: auto; transition-property: transform; transition-timing-function: ease-in-out; }
-.calm-ring { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(167, 139, 250, 0.35), rgba(167, 139, 250, 0) 70%); transition-property: transform; transition-timing-function: ease-in-out; }
+.calm-berri-wrap { position: relative; display: grid; place-items: center; height: 300px; }
+.calm-berri { position: relative; display: block; width: 210px; height: 210px; transition-property: transform; transition-timing-function: ease-in-out; }
+.calm-berri video, .calm-berri img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.calm-ring { position: absolute; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(167, 139, 250, 0.35), rgba(167, 139, 250, 0) 70%); transition-property: transform; transition-timing-function: ease-in-out; }
 .calm-phase { margin: 0; font-size: 20px; font-weight: 900; color: var(--ink); }
 .calm-sub { margin: 0; font-size: 14px; }
 .calm-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -3556,3 +3558,41 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
   .lp2-scene--today { opacity: 1; }
 }
 .lp2-spot-copy .lp2-spot-note { padding: 12px 16px; border-left: 4px solid var(--purple); border-radius: 4px 14px 14px 4px; background: var(--lp-lilac); font-weight: 800; color: var(--ink); }
+
+/* Berri growing up (components/world/BerriGrowth.tsx): the one-time choice and the "Berri grew" popup. */
+.berri-growth { display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.berri-growth p { margin: 0; }
+.berri-growth-row { display: flex; align-items: flex-end; justify-content: center; gap: 14px; padding: 6px 0 4px; color: #7a5ce0; }
+.berri-growth-step { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: #f1ecff; }
+.berri-growth-note { font-size: 0.85rem; }
+.berri-growth-berri { position: relative; height: 200px; margin: 0 auto; width: 100%; }
+.berri-grow { display: grid; gap: 6px; padding: 2px 4px 0; text-align: left; }
+.berri-grow-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.95rem; }
+.berri-grow-head strong { display: inline-flex; align-items: center; gap: 6px; color: #5a3cb8; }
+.berri-grow-bar { height: 8px; border-radius: 999px; background: #e4dbff; overflow: hidden; }
+.berri-grow-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8fd16a, #7a5ce0); transition: width 0.6s ease; }
+.berri-grow-next { margin: 0; font-size: 0.88rem; }
+/* The hatching: the new Berri pops up gently out of the popup (not with reduced motion). */
+.berri-growth--grew .berri-pose { animation: berri-hatch 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both; transform-origin: 50% 100%; }
+@keyframes berri-hatch { from { opacity: 0; transform: translateY(18px) scale(0.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .berri-growth--grew .berri-pose { animation: none; } .berri-grow-bar i { transition: none; } }
+/* A growing-up stage's picture or loop (square, public/berri/stage). */
+.berri-video--still .berri-pose--stage { --r: 1; }
+/* A stage played as a whole scene in the member's backdrop (components/world/BerriGrowth.tsx StageScene). */
+/* A growing-up stage's clip under the world's things: anchored like the drawing (bottom centre), so they line up. */
+.world-scene--video:not(.world-scene--compact) { aspect-ratio: 16 / 9; }
+.world-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block; }
+/* The backdrop choice while Berri is a seed: three upright cards with the seed asleep in each. */
+.scene-picker--seed { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.scene-option-seed { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 15px; overflow: hidden; background: var(--lavender); }
+.scene-option-seed video, .scene-option-seed img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; display: block; }
+.scene-picker--seed .scene-option-name { font-size: 14px; }
+/* The start flow's seed (components/AppStart): asleep and breathing, and a wriggle once the questions are done. */
+.berri-seed-sleep .berri-pose { animation: berri-pose-in 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both, seed-breathe 3.6s ease-in-out 0.45s infinite; transform-origin: 50% 95%; }
+.berri-seed-wake .berri-pose { animation: berri-pose-in 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both, seed-wriggle 1.1s ease-in-out 0.6s 2, seed-breathe 3.6s ease-in-out 2.8s infinite; transform-origin: 50% 95%; }
+@keyframes seed-breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.035, 0.975); } }
+@keyframes seed-wriggle { 0%, 100% { transform: none; } 20% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg) scale(1.03, 0.97); } }
+@media (prefers-reduced-motion: reduce) { .berri-seed-sleep .berri-pose, .berri-seed-wake .berri-pose { animation: none; } }
+/* The seed hatching and Tiny Berri growing up, in the "Berri grew" popup. */
+.berri-hatch { width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; }
+.berri-hatch video, .berri-hatch img { width: 100%; height: 100%; object-fit: cover; display: block; }

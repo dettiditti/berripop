@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ArrowRight, Lock, Users } from "lucide-react";
-import { berripopSays, moodFor, type MessageKey } from "@/lib/berripop-messages";
+import { berripopSays, type MessageKey } from "@/lib/berripop-messages";
 import { achievementDefs, type MilestoneId } from "@/lib/domain/rules";
 import type { RewardDTO } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
@@ -15,6 +15,7 @@ import AnimatedNumber from "../AnimatedNumber";
 import LevelBadge from "../LevelBadge";
 import XPProgress from "../XPProgress";
 import WorldScene from "../world/WorldScene";
+import BerriCelebrate from "./BerriCelebrate";
 import BerripopMascot from "./BerripopMascot";
 import BerripopSpeechBubble from "./BerripopSpeechBubble";
 
@@ -96,7 +97,7 @@ export default function BerripopCelebration({ reward, next, canShare, onShare, o
     <div className="overlay celebration" role="dialog" aria-modal="true" aria-labelledby="celebration-title">
       {reward.isNew && <Confetti pieces={major ? 44 : 16} />}
       <div className="celebration-card">
-        <BerripopMascot mood={reward.isNew ? "excited" : moodFor[key]} size={116} motion="lively" className="celebration-mascot" />
+        <BerriCelebrate className="celebration-mascot" />
         <BerripopSpeechBubble tail="top">{berripopSays(d, key, `${seed}:${reward.questionRef}`)}</BerripopSpeechBubble>
         <h2 id="celebration-title">
           {title}

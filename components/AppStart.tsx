@@ -4,6 +4,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Lock } from "lucide-react";
 import { winterLookActive } from "@/lib/advent";
+import { growthLive } from "@/lib/berriGrowth";
+import { BERRI_GROWTH_COPY } from "@/lib/berriGrowthCopy";
 import { AREAS, areasOf, MAX_AREAS, OBSTACLES, SUPPORTS, TIMES, toggleArea } from "@/lib/assessment/model";
 import { circleToday } from "@/lib/domain/rules";
 import { useI18n } from "@/lib/i18n/client";
@@ -20,6 +22,8 @@ type Step = "hello" | Question | "ready" | "young";
 const QUESTIONS: readonly Question[] = ["name", "age", "gender", "scene", "area", "obstacles", "time", "support"];
 const ORDER: readonly Step[] = ["hello", ...QUESTIONS, "ready"];
 const MAX_NAME = 40;
+/** New members begin with Berri asleep in a seed (lib/berriGrowth), so the start flow shows the seed. */
+const SEED_ART = "/berri/stage/mag-alszik.png";
 
 /**
  * The phone app's first screen, before any account: Berri says hello, asks
@@ -31,8 +35,10 @@ const MAX_NAME = 40;
  * here is sent anywhere or counted in analytics.
  */
 export default function AppStart() {
-  const { d, t } = useI18n();
+  const { d, t, locale } = useI18n();
   const s = d.appStart;
+  const seed = growthLive();
+  const g = BERRI_GROWTH_COPY[locale === "en" ? "en" : "hu"];
   const a = d.assessment;
   const [step, setStep] = useState<Step>("hello");
   const [name, setName] = useState("");
@@ -92,10 +98,10 @@ export default function AppStart() {
   if (step === "hello") {
     return (
       <main className="berri-stage app-welcome">
-        <BerriStill className="app-welcome-berri" xmas={winterLookActive(circleToday())} />
+        {seed ? <BerriStill art={SEED_ART} className="app-welcome-berri berri-seed-sleep" /> : <BerriStill className="app-welcome-berri" xmas={winterLookActive(circleToday())} />}
         <div className="app-welcome-copy">
-          <h1>{d.appWelcome.title}</h1>
-          <p>{d.appWelcome.body}</p>
+          <h1>{seed ? g.start.title : d.appWelcome.title}</h1>
+          <p>{seed ? g.start.body : d.appWelcome.body}</p>
         </div>
         <div className="app-welcome-actions">
           <button type="button" className="btn btn--primary btn--lg btn--block" onClick={next}>{d.appWelcome.start}</button>
@@ -125,11 +131,11 @@ export default function AppStart() {
     return (
       <main className="berri-stage app-start app-start--ready">
         <Confetti pieces={40} />
-        <BerriStill pose="celebrate" className="app-start-berri" />
+        {seed ? <BerriStill art={SEED_ART} className="app-start-berri berri-seed-wake" /> : <BerriStill pose="celebrate" className="app-start-berri" />}
         <section className="berri-intro-card" aria-labelledby="as-ready">
           <div className="app-start-progress is-full" aria-hidden><span style={{ width: "100%" }} /></div>
           <h1 id="as-ready">{t(s.readyTitle, { name: clean })}</h1>
-          <p>{s.readyBody}</p>
+          <p>{seed ? g.start.readyBody : s.readyBody}</p>
           <Link className="btn btn--primary btn--lg btn--block" href="/sign-up">{s.readyCta} <ArrowRight size={18} aria-hidden /></Link>
           <Link className="btn btn--ghost btn--block" href="/sign-in">{s.signIn}</Link>
           <p className="muted app-start-privacy"><Lock size={14} aria-hidden /> {s.privacy}</p>
@@ -148,7 +154,7 @@ export default function AppStart() {
 
   return (
     <main className="berri-stage app-start">
-      <BerriStill pose={q === "name" ? "hi" : "wonder"} className="app-start-berri" />
+      {seed ? <BerriStill art={SEED_ART} className="app-start-berri berri-seed-sleep" /> : <BerriStill pose={q === "name" ? "hi" : "wonder"} className="app-start-berri" />}
       <form className="berri-intro-card app-start-card" aria-labelledby="as-title" onSubmit={e => { e.preventDefault(); if (q === "name") submitName(e); else if (done(q)) next(); }}>
         <div className="app-start-top">
           <button type="button" className="app-start-back" onClick={back} aria-label={s.back}><ArrowLeft size={20} aria-hidden /></button>
@@ -221,7 +227,7 @@ export default function AppStart() {
           </div>
         )}
 
-        {q === "scene" && <ScenePicker value={scene} onPick={v => { hapticTap(); setScene(v); }} labelledBy="as-title" />}
+        {q === "scene" && <ScenePicker value={scene} onPick={v => { hapticTap(); setScene(v); }} labelledBy="as-title" seed />}
 
         {q === "area" && (
           <div className="app-start-options" role="group" aria-labelledby="as-title">

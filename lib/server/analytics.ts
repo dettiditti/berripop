@@ -34,6 +34,10 @@ export const FUNNEL_EVENTS = [
   "heard_from",
   // Advent calendar: a window opened (no day, no content).
   "advent_window_opened",
+  // Berri growing up (lib/berriGrowth): the one-time choice of an earlier member (context: keep or restart),
+  // and a new stage seen (context: the stage).
+  "berri_growth_chosen",
+  "berri_grew",
   // iPhone app reminders: the "Shall I remind you?" sheet after the path is ready (context: this phone's
   // permission when it was due, which decides whether it shows), the answer, and what iOS and saving the
   // token did (also from the Settings switch, "settings_" prefix). Once a day: this phone's permission.

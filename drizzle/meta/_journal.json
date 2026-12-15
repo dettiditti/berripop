@@ -169,6 +169,13 @@
       "when": 1797183296446,
       "tag": "0023_habits",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797250283324,
+      "tag": "0024_berri_born_on",
+      "breakpoints": true
     }
   ]
 }

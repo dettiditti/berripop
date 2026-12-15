@@ -20,6 +20,8 @@ export const users = pgTable("users", {
   ageRange: text("age_range", { enum: ["16_17", "18_24", "25_34", "35_44", "45_54", "55_plus"] }),
   gender: text("gender", { enum: ["woman", "man", "other", "unsaid"] }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** The day Berri's raising started ("YYYY-MM-DD", lib/berriGrowth): set once by a member from before growing up; null otherwise. */
+  berriBornOn: text("berri_born_on"),
 });
 
 export const circles = pgTable("circles", {

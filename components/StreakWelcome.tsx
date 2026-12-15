@@ -7,6 +7,7 @@ import { hapticSuccess } from "@/lib/nativeBridge";
 import type { StreakInfo } from "@/lib/progress";
 import { lastSevenDays, type StreakWelcomeKind } from "@/lib/streakWelcome";
 import { poseSrc } from "./berripop/BerriVideo";
+import BerriCelebrate from "./berripop/BerriCelebrate";
 
 /**
  * Once a day on Today: Berri celebrating the member's spark (how many days in
@@ -36,8 +37,10 @@ export default function StreakWelcome({ kind, streak, active, today, onDone }: {
     <div className="streak-welcome" role="dialog" aria-modal="true" aria-labelledby="streak-welcome-title" onClick={e => { if (e.target === e.currentTarget) onDone(); }}>
       <div className="streak-welcome-rays" aria-hidden />
       <div className="streak-welcome-inner">
-        {/* eslint-disable-next-line @next/next/no-img-element -- transparent still from public/berri/pose */}
-        <img className="streak-welcome-berri" src={poseSrc(back ? "hi" : n >= 3 ? "celebrate" : "joy")} alt="" aria-hidden />
+        {!back && n >= 3 ? <BerriCelebrate className="streak-welcome-berri" /> : (
+          // eslint-disable-next-line @next/next/no-img-element -- transparent still from public/berri/pose
+          <img className="streak-welcome-berri" src={poseSrc(back ? "hi" : "joy")} alt="" aria-hidden />
+        )}
         {back ? (
           <h2 className="streak-welcome-back" id="streak-welcome-title">{w.backTitle}</h2>
         ) : (

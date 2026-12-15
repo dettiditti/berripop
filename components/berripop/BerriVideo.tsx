@@ -110,7 +110,18 @@ export const wearSrc = (item: HeadItemId) => `/berri/wear/${item}.png`;
  * motion). Decorative: the text next to it carries the meaning.
  */
 /** `xmas` shows Berri in the winter hat and scarf instead of the pose (the winter look). */
-export function BerriStill({ pose = "hi", wear, className, xmas }: { pose?: BerriPose; wear?: HeadItemId | null; className?: string; xmas?: boolean }) {
+/** `art` shows a growing-up stage's picture instead (lib/berriGrowth stageArt); hats are only drawn on today's Berri. */
+export function BerriStill({ pose = "hi", wear, className, xmas, art }: { pose?: BerriPose; wear?: HeadItemId | null; className?: string; xmas?: boolean; art?: string | null }) {
+  if (art) {
+    return (
+      <div className={`berri-video berri-video--clear berri-video--still${className ? ` ${className}` : ""}`} aria-hidden>
+        <span key={art} className="berri-pose berri-pose--stage">
+          {/* eslint-disable-next-line @next/next/no-img-element -- transparent still from public/berri/stage */}
+          <img src={art} alt="" decoding="async" fetchPriority="high" />
+        </span>
+      </div>
+    );
+  }
   if (xmas) {
     return (
       <div className={`berri-video berri-video--clear berri-video--still${className ? ` ${className}` : ""}`} aria-hidden>

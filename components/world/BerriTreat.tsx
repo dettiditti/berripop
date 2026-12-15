@@ -17,9 +17,10 @@ const noSubscribe = () => () => {};
  * (a 4-second clip, played once, muted and inline). It closes by itself when
  * the clip ends, or with a tap anywhere, the button or Esc. With reduced
  * motion, or if the clip cannot play, Berri holding the star is shown still
- * and the popup waits for a tap.
+ * and the popup waits for a tap. `clip` swaps in a growing-up stage's own
+ * eating scene (Tiny Berri munching a star in the member's backdrop).
  */
-export default function BerriTreat({ onDone }: { onDone: () => void }) {
+export default function BerriTreat({ onDone, clip }: { onDone: () => void; clip?: { video: string; poster: string } | null }) {
   const { d } = useI18n();
   const tr = d.berriHome.treat;
   const reduced = useSyncExternalStore(noSubscribe, prefersReducedMotion, () => false);
@@ -59,9 +60,9 @@ export default function BerriTreat({ onDone }: { onDone: () => void }) {
         <div className="berri-treat-stage" aria-hidden>
           {still ? (
             // eslint-disable-next-line @next/next/no-img-element -- a plain still next to the clip, from public/berri
-            <img src={STILL} alt="" />
+            <img src={clip?.poster ?? STILL} alt="" />
           ) : (
-            <video ref={video} src={VIDEO} muted playsInline autoPlay preload="auto" disablePictureInPicture onError={() => setFailed(true)} />
+            <video ref={video} src={clip?.video ?? VIDEO} muted playsInline autoPlay preload="auto" disablePictureInPicture onError={() => setFailed(true)} />
           )}
         </div>
         <h2 id="berri-treat-title" className="berri-treat-title">{tr.title}</h2>

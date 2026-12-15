@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "berri_born_on" text;

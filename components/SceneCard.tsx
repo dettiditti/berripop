@@ -7,7 +7,7 @@ import { setSceneAction } from "@/lib/server/actions";
 import ScenePicker from "./world/ScenePicker";
 
 /** Settings: where Berri lives (the world's backdrop). Can be changed any time. */
-export default function SceneCard({ initial, notify }: { initial: string; notify: (message: string) => void }) {
+export default function SceneCard({ initial, seed, notify }: { initial: string; seed?: boolean; notify: (message: string) => void }) {
   const { d } = useI18n();
   const w = d.worldScene;
   const [scene, setScene] = useState<SceneId>(isScene(initial) ? initial : "meadow");
@@ -30,7 +30,7 @@ export default function SceneCard({ initial, notify }: { initial: string; notify
     <section className="card stack-sm" aria-labelledby="set-scene">
       <h2 id="set-scene">{w.settingsTitle}</h2>
       <p className="muted">{w.settingsBody}</p>
-      <ScenePicker value={scene} onPick={pick} labelledBy="set-scene" />
+      <ScenePicker value={scene} onPick={pick} labelledBy="set-scene" seed={seed} />
     </section>
   );
 }

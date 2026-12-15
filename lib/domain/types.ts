@@ -1,5 +1,6 @@
 import type { CheckinNeed, CheckinState, CheckinTopic } from "../checkin/checkin";
 import type { WardrobeDTO } from "../wardrobe";
+import type { BerriGrowthDTO } from "../berriGrowth";
 import type { Entitlements } from "../billing/entitlements";
 import type { GoalJourneyDay, GoalJourneyWeek } from "../journey/goal";
 
@@ -201,6 +202,8 @@ export type Snapshot = {
   progress: ProgressDTO;
   /** Berri's stars and the things picked with them (lib/wardrobe). */
   wardrobe: WardrobeDTO;
+  /** How far Berri has grown up (lib/berriGrowth); missing in older previews. */
+  berriGrowth?: BerriGrowthDTO;
 };
 
 export type AnswerContext = { kind: "daily" } | { kind: "journey"; day: number } | { kind: "goal"; day: number } | { kind: "bonus" };

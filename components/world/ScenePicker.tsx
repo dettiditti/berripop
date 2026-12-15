@@ -1,6 +1,8 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { growthLive, stageScene } from "@/lib/berriGrowth";
 import { useI18n } from "@/lib/i18n/client";
 import { SCENES, type SceneId, type World } from "@/lib/world";
 import WorldScene from "./WorldScene";
@@ -18,10 +20,43 @@ const preview = (scene: SceneId): World => ({
   items: {},
 });
 
-/** Three tappable backdrop cards (meadow, city, exotic) for the start flow and Settings. */
-export default function ScenePicker({ value, onPick, labelledBy }: { value?: SceneId; onPick: (scene: SceneId) => void; labelledBy?: string }) {
+const noSubscribe = () => () => {};
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Three tappable backdrop cards (meadow, city, exotic) for the start flow and Settings.
+ * With `seed` (Berri is still a seed, lib/berriGrowth) each card shows the seed asleep
+ * in that backdrop, side by side, and the chosen one breathes.
+ */
+export default function ScenePicker({ value, onPick, labelledBy, seed = false }: { value?: SceneId; onPick: (scene: SceneId) => void; labelledBy?: string; seed?: boolean }) {
   const { d } = useI18n();
   const w = d.worldScene;
+  const still = useSyncExternalStore(noSubscribe, reducedMotion, () => true);
+  if (seed && growthLive()) {
+    return (
+      <div className="scene-picker scene-picker--seed" role="radiogroup" aria-labelledby={labelledBy}>
+        {SCENES.map(s => {
+          const on = value === s;
+          const clip = stageScene("seed", "sleepy", s)!;
+          return (
+            <button key={s} type="button" role="radio" aria-checked={on} className={`scene-option ${on ? "is-selected" : ""}`} onClick={() => onPick(s)}>
+              <span className="scene-option-seed">
+                {on && !still ? (
+                  <video src={clip.video} poster={clip.poster} muted playsInline autoPlay loop preload="auto" disablePictureInPicture aria-hidden />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element -- the backdrop's seed still, public/berri/stage
+                  <img src={clip.poster} alt="" />
+                )}
+              </span>
+              <span className="scene-option-name">
+                {on && <Check size={16} strokeWidth={3} aria-hidden />} {w.names[s]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <div className="scene-picker" role="radiogroup" aria-labelledby={labelledBy}>
       {SCENES.map(s => {
