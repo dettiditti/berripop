@@ -2205,6 +2205,27 @@ html[data-app] body:has(.berri-stage)::before { content: none; }
 .berri-home-chest:active { transform: scale(0.98); }
 .berri-home-chest > span:first-of-type { flex: 1; }
 .berri-home-chest-stars { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: #a37400; white-space: nowrap; }
+/* Berri's starter gift (lib/wardrobe STARTER_STARS): a hint before the first feeding, then a card until the first pick. */
+.berri-starter-hint { display: flex; align-items: center; gap: 8px; margin: 0 6px; font-size: 14px; font-weight: 800; color: #a37400; }
+.berri-starter { display: grid; gap: 8px; padding: 14px; border-radius: 18px; border: 2px solid #f3dc8a; background: linear-gradient(160deg, #fff8dc, #ffeef6); animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.berri-starter-title { margin: 0; font-size: 17px; font-weight: 900; color: var(--ink); }
+.berri-starter-body { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--ink-2); }
+/* Berri's daily surprise (lib/surprise): locked until fed, then a box to open once, then a quiet line. */
+.berri-surprise { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 10px 14px; border-radius: 16px; font-size: 14px; font-weight: 700; color: var(--ink-2); text-align: left; line-height: 1.4; }
+.berri-surprise-icon { position: relative; display: inline-flex; flex: none; color: var(--purple-dark); }
+.berri-surprise-lock { position: absolute; right: -5px; bottom: -3px; padding: 1px; border-radius: 999px; background: #fff; }
+.berri-surprise.is-waiting { border: 2px dashed #dcd2fa; background: #faf7ff; }
+.berri-surprise.is-ready { min-height: 52px; border: 2px solid #c9b8f7; background: #f4efff; color: var(--ink); cursor: pointer; transition: transform 0.12s; }
+.berri-surprise.is-ready > span:nth-child(2) { flex: 1; }
+.berri-surprise.is-ready .berri-surprise-icon { animation: surprise-wiggle 2.4s ease-in-out infinite; }
+.berri-surprise.is-ready:active { transform: scale(0.98); }
+@keyframes surprise-wiggle { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-14deg); } 82% { transform: rotate(12deg); } 88% { transform: rotate(-8deg); } 94% { transform: rotate(5deg); } }
+.berri-surprise.is-revealed { flex-direction: column; align-items: stretch; gap: 8px; border: 2px solid #f3dc8a; background: #fff8dc; text-align: center; animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.berri-surprise-reward { display: inline-flex; justify-content: center; align-items: center; gap: 6px; margin: 0; font-size: 18px; font-weight: 900; color: #a37400; }
+.berri-surprise-message { margin: 0; font-size: 15px; font-weight: 700; font-style: italic; color: var(--ink); }
+.berri-surprise-tomorrow { margin: 0; font-size: 13px; color: var(--muted); }
+.berri-surprise.is-done { padding: 4px 6px; font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .berri-starter, .berri-surprise.is-revealed, .berri-surprise.is-ready .berri-surprise-icon { animation: none; } }
 .berri-home-how { margin: 0 6px; }
 .berri-home-how summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 800; font-size: 14px; color: var(--purple-dark); list-style: none; min-height: 32px; }
 .berri-home-how summary::-webkit-details-marker { display: none; }
@@ -3440,6 +3461,7 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .habit-popup .habit-list { text-align: left; }
 .habit-popup-berri { width: 110px; height: auto; align-self: center; }
 @media (prefers-reduced-motion: reduce) { .habit-row, .habit-box { transition: none; } }
+
 /* Today in groups (components/screens/HomeScreen, lib/homeLayout). */
 .home-group { display: flex; flex-direction: column; gap: 12px; }
 .home-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 0; }
@@ -3451,6 +3473,7 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .home-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .home-tool { display: flex; align-items: center; gap: 10px; padding: 14px; font: inherit; font-size: 15px; font-weight: 800; color: var(--ink); text-align: left; cursor: pointer; }
 .home-tool svg { flex: none; color: var(--purple); }
+
 /* The one-time "what's new" popup (components/habits/WhatsNew). */
 .review-ask { display: flex; flex-direction: column; gap: 8px; }
 .review-ask h2 { margin: 0; font-size: 1.05rem; }
@@ -3463,7 +3486,6 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .whats-new-item p { font-size: 14px; }
 .whats-new-icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 16px; background: #fff; color: var(--purple); }
 .whats-new-berri { flex: none; width: 52px; height: 52px; object-fit: contain; }
-
 
 /* Landing page (components/Welcome.tsx): a day with Berri, features, spotlights. */
 .lp2-day { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 48px; }
@@ -3593,6 +3615,29 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 @keyframes seed-breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.035, 0.975); } }
 @keyframes seed-wriggle { 0%, 100% { transform: none; } 20% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg) scale(1.03, 0.97); } }
 @media (prefers-reduced-motion: reduce) { .berri-seed-sleep .berri-pose, .berri-seed-wake .berri-pose { animation: none; } }
+/* Berri's bubble asks for a star bite: the "Feed Berri" button and its sheet with the three ways to feed (components/world/BerriHome.tsx). */
+.berri-feed-cta { display: flex; width: fit-content; margin-top: 10px; gap: 6px; }
+.berri-feed-menu { display: grid; gap: 10px; }
+.berri-feed-option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: #fff; font: inherit; text-align: left; color: var(--ink); cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+.berri-feed-option:active { transform: scale(0.98); }
+.berri-feed-option:hover { border-color: rgba(118, 84, 217, 0.4); }
+.berri-feed-option-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 14px; background: var(--lavender); color: var(--purple-dark); }
+.berri-feed-option-text { display: grid; gap: 2px; flex: 1; }
+.berri-feed-option-text span { font-size: 0.88rem; color: var(--ink-2); }
+.berri-feed-option.is-eaten { opacity: 0.6; cursor: default; }
+/* Today's bites and the treasure chest in one card: three star slots fill as Berri eats (components/world/BerriHome.tsx). */
+.berri-bites { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 18px; border: 2px solid #f1dc8f; background: #fff8e1; font: inherit; text-align: left; color: var(--ink); cursor: pointer; transition: transform 0.15s; }
+.berri-bites:active:not(:disabled) { transform: scale(0.98); }
+.berri-bites:disabled { cursor: default; }
+.berri-bites-stars { display: inline-flex; gap: 2px; flex: none; }
+.berri-bites-stars i { display: grid; place-items: center; color: #e2c766; transition: color 0.3s ease, transform 0.3s ease; }
+.berri-bites-stars i.is-on { color: #e0a800; transform: scale(1.06); }
+.berri-bites-stars i.is-new { animation: berri-dot-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1.8s both; }
+.berri-bites-text { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.berri-bites-text strong { font-size: 15px; }
+.berri-bites-text span { font-size: 13px; font-weight: 700; color: #8a6500; line-height: 1.35; }
+.berri-bites-chest { display: inline-flex; align-items: center; gap: 4px; flex: none; font-weight: 800; font-size: 14px; color: #a37400; }
+@media (prefers-reduced-motion: reduce) { .berri-bites-stars i { transition: none; } .berri-bites-stars i.is-new { animation: none; } }
 /* The seed hatching and Tiny Berri growing up, in the "Berri grew" popup. */
 .berri-hatch { width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; }
 .berri-hatch video, .berri-hatch img { width: 100%; height: 100%; object-fit: cover; display: block; }

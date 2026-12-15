@@ -143,6 +143,8 @@ export async function buyItem(userId: string, itemId: string): Promise<ActionRes
     await db.delete(berriItems).where(and(eq(berriItems.userId, userId), eq(berriItems.itemId, id)));
     return fail("not_enough_stars");
   }
+  // Which thing (a catalogue id, never anything the member wrote) and whether it was their first.
+  await track(userId, "berri_item_picked", { context: `${id}${after.owned.length === 1 ? ":first" : ""}` });
   if (isHeadItem(id)) await db.update(berriItems).set({ equipped: false }).where(and(eq(berriItems.userId, userId), inArray(berriItems.itemId, HEAD_ITEMS.filter(h => h !== id))));
   return result(userId);
 }

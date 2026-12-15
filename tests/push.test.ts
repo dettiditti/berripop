@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 const { apnsConfig, isDeadToken, isRetryable, providerToken } = await import("../lib/push/apns");
-const { isDeviceToken, reminderText } = await import("../lib/push/reminder");
+const { allReminderTexts, isDeviceToken, reminderText } = await import("../lib/push/reminder");
 const { CATCH_UP_HOURS, MIN_GAP_HOURS, endOfLocalDay, cleanPrefs, cleanTimeZone, dueNow, localClock, sentKey, activeKey, DEFAULT_PREFS, REMIND_HOURS, THOUGHT_HOURS } = await import("../lib/push/schedule");
 const { allThoughts, checkThoughtLibrary, generalThought, pickThought, thoughtNotification, THOUGHT_CATEGORIES, THOUGHT_COUNT } = await import("../lib/push/thoughts");
 const { failureSummary, runPushJob } = await import("../lib/push/job");
@@ -27,14 +27,14 @@ describe("notification texts", () => {
     expect(isDeviceToken(42)).toBe(false);
   });
 
-  it("uses the fixed afternoon text, the same every day and for everyone", () => {
-    expect(reminderText("hu")).toEqual({
-      title: "Hé, ne felejtsd el magad! 💜",
-      body: "A mai napodban is legyen egy kis idő, ami csak rólad szól. Ugorj be Berripopba, nézd meg, hol tartasz, írj pár sort, vagy tegyél egy apró lépést önmagadért. Nem kell nagy dolgot véghezvinned.",
-    });
-    expect(reminderText("en").title).toContain("💜");
-    expect(reminderText("hu")).toBe(reminderText("hu"));
-    for (const locale of ["hu", "en"] as const) expect(Object.values(reminderText(locale)).join(" ")).not.toMatch(/\{|\}/);
+  it("speaks as Berri with fixed texts that take turns by date, the same for everyone on a day", () => {
+    expect(reminderText("hu", { date: "2026-12-07" })).toBe(reminderText("hu", { date: "2026-12-07" }));
+    expect(reminderText("hu", { date: "2026-12-07" })).not.toEqual(reminderText("hu", { date: "2026-12-08" }));
+    const week = new Set(["01", "02", "03", "04", "05"].map(d => reminderText("hu", { date: `2027-01-${d}` }).title));
+    expect(week.size).toBe(5);
+    expect(reminderText("hu", { date: "2026-12-07", mood: "away" }).title).not.toMatch(/éhes|megéheztem|korog/i);
+    expect(reminderText("hu")).toEqual(reminderText("hu", { mood: "peckish" }));
+    for (const a of allReminderTexts()) expect(`${a.title} ${a.body}`).not.toMatch(/\{|\}/);
   });
 });
 
@@ -245,6 +245,13 @@ describe("notification job", () => {
     expect(allThoughts().map(t => t.hu)).toContain(sent[0].body);
   });
 
+  it("sends Berri's hungry text to a member seen yesterday", async () => {
+    const store = memoryStore([phone()], { lastActivity: new Map([["u1", new Date("2026-11-11T09:00:00Z")]]) });
+    const { send, sent } = recordingSender();
+    expect(await run(store, send, AFTERNOON)).toMatchObject({ reminders: 1 });
+    expect(sent[0]).toMatchObject(reminderText("hu", { date: "2026-11-12", mood: "peckish" }));
+  });
+
   it("does not double-send when two runs overlap", async () => {
     const store = memoryStore([phone()]);
     const { send, sent } = recordingSender();
@@ -266,7 +273,8 @@ describe("notification job", () => {
     const quiet = memoryStore([phone()]);
     const q = recordingSender();
     expect(await run(quiet, q.send, AFTERNOON)).toMatchObject({ reminders: 1, skippedActive: 0 });
-    expect(q.sent[0]).toMatchObject(reminderText("hu"));
+    // Not seen within the lookback: Berri's "glad to see you" text, not the hungry one.
+    expect(q.sent[0]).toMatchObject(reminderText("hu", { date: "2026-11-12", mood: "away" }));
     expect(quiet.calls.reminded).toEqual([phone().token]);
 
     const busy = memoryStore([phone()], { lastActivity: new Map([["u1", new Date("2026-11-12T09:00:00Z")]]) });

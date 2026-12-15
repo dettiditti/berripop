@@ -136,7 +136,8 @@ export async function runPushJob(store: PushStore, send: Sender, now: Date, log:
   for (const g of groups.values()) {
     if (!(await store.claim(g.userId, g.kind, g.date))) continue;
     const alert = g.kind === "trial" ? trialEndingText(g.locale) : g.kind === "remind"
-      ? reminderText(g.locale)
+      // Active within the lookback (so yesterday, as the reminder only goes to members not active today): a little hungry.
+      ? reminderText(g.locale, { date: g.date, mood: last.has(g.userId) ? "peckish" : "away" })
       : thoughtNotification(pickThought(g.date, {
         personalize: g.personalize,
         areas: inputs.areas.get(g.userId),

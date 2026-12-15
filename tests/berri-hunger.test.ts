@@ -3,7 +3,7 @@ import { appetiteOf, daysUntil, hungerAfter, lastFedDate } from "../lib/berriHun
 import { monthGrid, mostOften } from "../lib/checkin/moodCalendar";
 import { dictionaries } from "../lib/i18n/dictionaries";
 
-const { reminderText } = await import("../lib/push/reminder");
+const { allReminderTexts } = await import("../lib/push/reminder");
 
 describe("Berri's appetite", () => {
   const today = "2026-11-06";
@@ -34,8 +34,7 @@ describe("Berri's appetite", () => {
   });
 
   it("never guilt-trips in the notification, and names nothing personal", () => {
-    for (const locale of ["hu", "en"] as const) {
-      const { title, body } = reminderText(locale);
+    for (const { title, body } of allReminderTexts()) {
       expect(title.length).toBeGreaterThan(0);
       expect(`${title} ${body}`).not.toMatch(/\{|\}|szomor|sad|miattad|because of you/i);
     }

@@ -14,7 +14,7 @@ describe("Berri's treasure chest", () => {
   it("subtracts what the member picked and ignores unknown rows", () => {
     const w = wardrobeOf(40, [{ itemId: "bench", equipped: true }, { itemId: "capblue", equipped: true }, { itemId: "gone", equipped: true }]);
     expect(w.spent).toBe(PRICES.bench + PRICES.capblue);
-    expect(w.balance).toBe(40 - 16);
+    expect(w.balance).toBe(40 - PRICES.bench - PRICES.capblue);
     expect(w.owned).toEqual(["bench", "capblue"]);
     expect(wornHeadItem(w)).toBe(DRESSING_ENABLED ? "capblue" : null);
     expect(wardrobeOf(3, [{ itemId: "rainbow", equipped: false }]).balance).toBe(0);

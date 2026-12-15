@@ -38,6 +38,12 @@ export const FUNNEL_EVENTS = [
   // and a new stage seen (context: the stage).
   "berri_growth_chosen",
   "berri_grew",
+  // Berri's treasure chest: opened (context: from where), a thing picked (context: its catalogue id,
+  // ":first" for the member's first), the starter-gift card seen, and the daily surprise opened (context: star or shower).
+  "chest_opened",
+  "berri_item_picked",
+  "starter_gift_shown",
+  "surprise_opened",
   // iPhone app reminders: the "Shall I remind you?" sheet after the path is ready (context: this phone's
   // permission when it was due, which decides whether it shows), the answer, and what iOS and saving the
   // token did (also from the Settings switch, "settings_" prefix). Once a day: this phone's permission.
@@ -120,10 +126,10 @@ export const FUNNEL_EVENTS = [
   "snapshot_test_started",
   "snapshot_test_completed",
   "premium_feature_previewed",
+  "trial_offer_seen",
   "premium_paywall_viewed",
   "premium_checkout_started",
   "premium_subscription_completed",
-  "trial_offer_seen",
   // "Nyugodj meg Berrivel" (lib/calm): opened (context: home or checkin), a breathing session finished (context: pattern), a sound started (context: sound).
   "calm_opened",
   "calm_breath_completed",

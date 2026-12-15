@@ -7,6 +7,8 @@
  * decides) and the app (which shows).
  */
 
+import type { TodaySurprise } from "./surprise";
+
 export type ItemKind = "head" | "world";
 
 export const HEAD_ITEMS = ["capblue", "cappink", "beanie", "cowboy", "aviator"] as const;
@@ -18,7 +20,7 @@ export type ItemId = HeadItemId | WorldItemId;
 /** Price in stars. A member who feeds Berri most days gets the first thing within a few days. */
 export const PRICES: Record<ItemId, number> = {
   capblue: 10, cappink: 10, beanie: 15, cowboy: 22, aviator: 30,
-  bench: 6, sunflowers: 10, birdhouse: 12, swing: 15, lights: 18, mushroom: 22, rainbow: 30,
+  bench: 3, sunflowers: 4, birdhouse: 5, swing: 15, lights: 18, mushroom: 22, rainbow: 30,
   snowfall: 10, sled: 12, snowman: 15, firtree: 20,
 };
 
@@ -65,6 +67,15 @@ export function starsEarned(input: { questionDates: Iterable<string>; checkinDat
   return new Set(input.questionDates).size + new Set(input.checkinDates).size + new Set(input.momentDates).size;
 }
 
+/**
+ * Berri's starter gift: stars given once, at the member's first feeding (any
+ * food on any day), so the first world thing can be picked on day one. It is
+ * counted from "has fed at least once", so members who joined earlier get it
+ * at their next feeding, and it can never be given twice.
+ */
+export const STARTER_STARS = 5;
+export const starterStars = (fedEver: boolean) => (fedEver ? STARTER_STARS : 0);
+
 /** Stars paid for what the member owns; things received as gifts (the advent calendar) cost nothing. */
 export function starsSpent(owned: Iterable<string>, gifted: Iterable<string> = []): number {
   const free = new Set(gifted);
@@ -78,15 +89,19 @@ export type WardrobeDTO = {
   spent: number;
   balance: number;
   owned: ItemId[];
+  /** The member has fed Berri at least once, so the starter gift is in `earned`. */
+  starter: boolean;
+  /** Berri's daily surprise for today, when it runs (lib/surprise); null in December and before it starts. */
+  surprise: TodaySurprise | null;
   /** What Berri wears (at most one head item) and which world things are out. */
   equipped: ItemId[];
 };
 
-export function wardrobeOf(earned: number, rows: { itemId: string; equipped: boolean }[], gifted: string[] = []): WardrobeDTO {
+export function wardrobeOf(earned: number, rows: { itemId: string; equipped: boolean }[], gifted: string[] = [], extra: { starter?: boolean; surprise?: TodaySurprise | null } = {}): WardrobeDTO {
   const valid = rows.filter(r => isItem(r.itemId));
   const owned = valid.map(r => r.itemId as ItemId);
   const spent = starsSpent(owned, gifted);
-  return { earned, spent, balance: Math.max(0, earned - spent), owned, equipped: valid.filter(r => r.equipped).map(r => r.itemId as ItemId) };
+  return { earned, spent, balance: Math.max(0, earned - spent), owned, starter: extra.starter ?? false, surprise: extra.surprise ?? null, equipped: valid.filter(r => r.equipped).map(r => r.itemId as ItemId) };
 }
 
 export type BuyCheck = { ok: true } | { ok: false; reason: "unknown" | "owned" | "stars" };

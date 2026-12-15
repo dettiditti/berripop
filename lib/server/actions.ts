@@ -179,6 +179,8 @@ const CLIENT_EVENTS = new Set<string>([
   "reminder_prompt_checked", "reminder_prompt_answered", "push_permission_result", "theme_chosen",
   // Berri growing up: a new stage seen (berri_growth_chosen is recorded by the server only).
   "berri_grew",
+  // Berri's treasure chest and daily surprise (berri_item_picked is recorded by the server only).
+  "chest_opened", "starter_gift_shown", "surprise_opened",
 ]);
 export async function trackAction(event: string, context?: string): Promise<void> {
   if (!CLIENT_EVENTS.has(event)) return;

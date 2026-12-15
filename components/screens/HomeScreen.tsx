@@ -101,7 +101,8 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
   const deeperQ = deeperRef ? view.question(deeperRef) : null;
   const tomorrow = jNext && jState.doneToday ? { day: jNext.day, title: own ? own.title(jNext.day) : d.journey.titles[jNext.day - 1] } : null;
   // The treasure chest lives in the inner world: go there and bring it into view once it is on screen.
-  const openChest = () => {
+  const openChest = (from = "chip") => {
+    void trackAction("chest_opened", from).catch(() => {});
     go("world");
     let tries = 0;
     const find = () => {
@@ -131,7 +132,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
           <span className="eyebrow">{td.eyebrow}</span>
           <h1>{view.snapshot.me.name ? t(td.titleNamed, { name: view.snapshot.me.name }) : td.title}</h1>
         </div>
-        <div className="home-chips"><ThemeToggle /><StreakIndicator streak={view.streak} /><StarChip wardrobe={view.snapshot.wardrobe} onOpen={openChest} /></div>
+        <div className="home-chips"><ThemeToggle /><StreakIndicator streak={view.streak} /><StarChip wardrobe={view.snapshot.wardrobe} onOpen={() => openChest()} /></div>
       </header>
 
       {/* December's main event: always first on Today, and it pops up on the first visit of the day. */}

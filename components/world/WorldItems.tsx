@@ -29,11 +29,12 @@ export function SnowfallThumb() {
   );
 }
 
-function Snowfall() {
+/** `clip`: over a growing-up clip Berri stands on the ground, so there is no snow cap across its feet. */
+function Snowfall({ clip = false }: { clip?: boolean }) {
   return (
     <g className="w-pop">
       {/* A soft snow cap along the front of the ground. */}
-      <path d="M-10 212 Q180 192 370 212 L370 219 Q340 214 310 217 Q250 206 180 205 Q110 206 60 216 Q24 213 -10 219 Z" fill="#fff" opacity="0.92" />
+      {!clip && <path d="M-10 212 Q180 192 370 212 L370 219 Q340 214 310 217 Q250 206 180 205 Q110 206 60 216 Q24 213 -10 219 Z" fill="#fff" opacity="0.92" />}
       {FLAKES.map(([x, r, t, delay], i) => (
         // Each flake rests at its own height (where it stays when motion is reduced) and falls through it.
         <circle key={i} cx={x} cy={(18 + i * 47) % 190} r={r * 1.5} fill="#fff" stroke="#C3D4F0" strokeWidth="0.9" className="w-flake"
@@ -168,7 +169,7 @@ export function WorldItemsFront({ items, clip = false }: { items: Partial<Record
           {[[316, 182, 4], [330, 172, 5], [344, 184, 3.5], [325, 188, 2.6]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill="#FFF3E2" />)}
         </g></g>
       )}
-      {items.snowfall && <Snowfall />}
+      {items.snowfall && <Snowfall clip={clip} />}
     </g>
   );
 }

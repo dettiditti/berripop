@@ -52,6 +52,8 @@ describe("Berri's stages", () => {
 
   it("the restart day is never before growing up started", () => {
     expect(bornOnFor("restart", OLD, GROWTH_FROM) >= GROWTH_FROM).toBe(true);
+    // Restarting on the day growing up went live starts from a seed, not as Big Berri.
+    expect(growthOf({ fedDates: [GROWTH_FROM], createdOn: OLD, bornOn: bornOnFor("restart", OLD, GROWTH_FROM) }).stage).toBe("seed");
   });
 
   it("the last stage has no next one", () => {

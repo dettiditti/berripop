@@ -19,8 +19,12 @@ export type BerriStage = "seed" | "sprout" | "big";
 export const STAGE_FROM: Record<BerriStage, number> = { seed: 0, sprout: 3, big: 7 };
 export const STAGES: BerriStage[] = ["seed", "sprout", "big"];
 
-/** Accounts created before this day already knew the grown Berri, so they start as Big Berri. */
-export const GROWTH_FROM = "2026-12-16";
+/**
+ * The day growing up went live. Accounts created before it already knew the grown
+ * Berri, so they start as Big Berri; a restart is stored as the day it was chosen,
+ * never earlier than this, so it always starts from a seed.
+ */
+export const GROWTH_FROM = "2026-12-15";
 
 /**
  * Stages whose drawings are in public/berri/stage. A stage without drawings
