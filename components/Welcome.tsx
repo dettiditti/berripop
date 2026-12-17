@@ -11,6 +11,7 @@ import { winterLookActive } from "@/lib/advent";
 import { circleToday } from "@/lib/domain/rules";
 import BerripopMascot from "./berripop/BerripopMascot";
 import AppDownload from "./landing/AppDownload";
+import DayScroll from "./landing/DayScroll";
 
 /** The daily question shown on the landing page: a real one from the question bank. */
 const SAMPLE_QUESTION = "C5.1";
@@ -356,19 +357,27 @@ function Day() {
           <h2 id="lp2-day-title">{c.title}</h2>
           <p>{c.body}</p>
         </div>
-        <ol className="lp2-day">
-          {c.moments.map((m, i) => (
-            <li key={m.time} className="lp2-day-item">
-              <div className="lp2-day-copy">
-                <span className="lp2-day-time">{m.time}</span>
-                <h3>{m.title}</h3>
-                <p>{m.body}</p>
-              </div>
-              <div className="lp-device" aria-hidden>{mocks[i]}</div>
-            </li>
-          ))}
-        </ol>
       </div>
+      <DayScroll
+        moments={c.moments}
+        mocks={mocks}
+        list={(
+          <div className="lp-container">
+            <ol className="lp2-day">
+              {c.moments.map((m, i) => (
+                <li key={m.time} className="lp2-day-item">
+                  <div className="lp2-day-copy">
+                    <span className="lp2-day-time">{m.time}</span>
+                    <h3>{m.title}</h3>
+                    <p>{m.body}</p>
+                  </div>
+                  <div className="lp-device" aria-hidden>{mocks[i]}</div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      />
     </section>
   );
 }
