@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookHeart, Check, Compass, Gift, Heart, HeartHandshake, ListChecks, Lock, Map, Menu, MessageCircle, Shield, Smartphone, Smile, Sparkles, Sprout, Star, Users, Wind, X } from "lucide-react";
 import { PLAN_LIMITS, PRICES } from "@/lib/billing/plans";
-import { localeLabels, locales } from "@/lib/i18n/config";
+import { localeLabels, locales, type Locale } from "@/lib/i18n/config";
 import { setLocale, useI18n } from "@/lib/i18n/client";
 import { landing2 } from "@/lib/landing2";
 import { winterLookActive } from "@/lib/advent";
@@ -30,12 +30,25 @@ function useLanding() {
  */
 
 
+/** The landing page's address in each language (see app/page.tsx and middleware.ts). */
+const LANDING_PATH: Record<Locale, string> = { hu: "/", en: "/en" };
+
 function LanguageToggle() {
   const { locale, d } = useI18n();
+
+  /** Switches the language and, on the landing page, its address, so a shared or reloaded link keeps it. */
+  function choose(l: Locale) {
+    setLocale(l);
+    const path = window.location.pathname;
+    if (path === LANDING_PATH.hu || path === LANDING_PATH.en) {
+      window.history.replaceState(window.history.state, "", LANDING_PATH[l] + window.location.search + window.location.hash);
+    }
+  }
+
   return (
     <div className="lp-lang" role="radiogroup" aria-label={d.landing.languageLabel}>
       {locales.map(l => (
-        <button key={l} type="button" role="radio" aria-checked={locale === l} lang={l} className={locale === l ? "is-active" : ""} onClick={() => setLocale(l)}>
+        <button key={l} type="button" role="radio" aria-checked={locale === l} lang={l} className={locale === l ? "is-active" : ""} onClick={() => choose(l)}>
           {l.toUpperCase()}
           <span className="sr-only"> {localeLabels[l].label}</span>
         </button>
@@ -481,6 +494,13 @@ function Pricing({ thoughtEnabled }: { thoughtEnabled: boolean }) {
 /** Signed-out landing page. */
 export default function Welcome({ thoughtEnabled = false }: { thoughtEnabled?: boolean }) {
   const { d, locale } = useI18n();
+
+  // berripop.com/en is English, also for a visitor who chose Hungarian here
+  // before (their stored choice would otherwise win right after hydration).
+  // Only on arrival: switching to Hungarian later also moves the address.
+  useEffect(() => {
+    if (window.location.pathname === LANDING_PATH.en) setLocale("en");
+  }, []);
   const c = useLanding();
   const l = d.landing;
   // From late November to the end of December the page wears its winter look, like the app.

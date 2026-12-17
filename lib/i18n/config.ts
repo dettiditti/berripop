@@ -5,6 +5,9 @@ export type Locale = (typeof locales)[number];
 /** Mirrors the language choice so server-rendered screens (e.g. sign-in) can use it. */
 export const LOCALE_COOKIE = "kozos-locale";
 
+/** Set by middleware.ts on the rewritten berripop.com/en request: the landing page is at its English address. */
+export const LANDING_LOCALE_HEADER = "x-berripop-landing-locale";
+
 /** New users start in Hungarian. */
 export const defaultLocale: Locale = "hu";
 
