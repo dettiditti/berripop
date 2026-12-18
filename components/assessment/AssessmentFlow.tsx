@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Lock, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import {
-  AREAS, areasOf, BASE_STEPS, MAX_AREAS, toggleArea, FOLLOWUP_STEP, MAX_FOLLOWUPS, OBSTACLES, PLAN_STEP, stepComplete, SUPPORTS, TIMES, TOTAL_STEPS,
+  AREAS, answeredAhead, areasOf, BASE_STEPS, MAX_AREAS, toggleArea, FOLLOWUP_STEP, MAX_FOLLOWUPS, OBSTACLES, PLAN_STEP, stepAfter, stepComplete, SUPPORTS, TIMES, TOTAL_STEPS,
   type AssessmentAnswers, type Followup,
 } from "@/lib/assessment/model";
 import type { AssessmentError, AssessmentResult, AssessmentState } from "@/lib/assessment/types";
@@ -37,6 +37,8 @@ export default function AssessmentFlow({ state, account, onState, onFinished }: 
   const saved = state.assessment;
   const [step, setStep] = useState<number>(saved ? saved.step : -1);
   const [answers, setAnswers] = useState<AssessmentAnswers>(saved?.answers ?? {});
+  // Questions the start flow already asked are passed over, both ways.
+  const [skipped] = useState<number[]>(() => (saved ? answeredAhead(saved.answers, saved.step) : []));
   const [followups, setFollowups] = useState<Followup[]>(saved?.followups ?? []);
   const [busy, setBusy] = useState<null | "save" | "followup" | "plan" | "accept">(null);
   const [error, setError] = useState<AssessmentError | null>(null);
@@ -107,7 +109,8 @@ export default function AssessmentFlow({ state, account, onState, onFinished }: 
     if (s) onFinished(s);
   }
 
-  const progress = step < 0 ? 0 : Math.min(step + 1, TOTAL_STEPS);
+  const total = TOTAL_STEPS - skipped.length;
+  const progress = step < 0 ? 0 : Math.min(step + 1 - skipped.filter(i => i < step).length, total);
   const baseStep = step >= 0 && step < BASE_STEPS.length ? BASE_STEPS[step] : null;
 
   return (
@@ -118,10 +121,10 @@ export default function AssessmentFlow({ state, account, onState, onFinished }: 
           <h1>{a.title}</h1>
           {step >= 0 && (
             <>
-              <div className="assessment-progress" role="progressbar" aria-valuemin={0} aria-valuemax={TOTAL_STEPS} aria-valuenow={progress} aria-label={t(a.progress, { n: progress, total: TOTAL_STEPS })}>
-                <span style={{ width: `${(progress / TOTAL_STEPS) * 100}%` }} />
+              <div className="assessment-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={progress} aria-label={t(a.progress, { n: progress, total })}>
+                <span style={{ width: `${(progress / total) * 100}%` }} />
               </div>
-              <small className="muted">{t(a.progress, { n: progress, total: TOTAL_STEPS })}</small>
+              <small className="muted">{t(a.progress, { n: progress, total })}</small>
             </>
           )}
         </div>
@@ -183,9 +186,9 @@ export default function AssessmentFlow({ state, account, onState, onFinished }: 
 
       {step >= 0 && step < PLAN_STEP && (
         <nav className="assessment-nav">
-          <button type="button" className="btn btn--ghost" disabled={step === 0 || !!busy} onClick={() => go(step - 1)}><ArrowLeft size={18} /> {a.back}</button>
+          <button type="button" className="btn btn--ghost" disabled={step === 0 || !!busy} onClick={() => go(stepAfter(step, -1, skipped))}><ArrowLeft size={18} /> {a.back}</button>
           {baseStep && (
-            <button type="button" className="btn btn--primary" disabled={!stepComplete(answers, baseStep) || !!busy} onClick={() => go(step + 1)}>
+            <button type="button" className="btn btn--primary" disabled={!stepComplete(answers, baseStep) || !!busy} onClick={() => go(stepAfter(step, 1, skipped))}>
               {busy === "save" ? a.saving : a.next} <ArrowRight size={18} />
             </button>
           )}

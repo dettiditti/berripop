@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  baseComplete, describeAnswers, MAX_AI_CALLS, MAX_FOLLOWUPS, parseFollowup, parsePlan, planInstructions, sanitizeAccepted, sanitizeAnswers, sanitizeFollowups, stepComplete,
+  answeredAhead, baseComplete, describeAnswers, FOLLOWUP_STEP, stepAfter, MAX_AI_CALLS, MAX_FOLLOWUPS, parseFollowup, parsePlan, planInstructions, sanitizeAccepted, sanitizeAnswers, sanitizeFollowups, stepComplete,
 } from "../lib/assessment/model";
 
 describe("assessment answers", () => {
@@ -95,5 +95,22 @@ describe("several areas", () => {
     expect(stepComplete({ areas: ["stress", "other"], area: "stress" }, "area")).toBe(false);
     expect(stepComplete({ areas: ["stress", "other"], area: "stress", areaText: "zene" }, "area")).toBe(true);
     expect(describeAnswers({ areas: ["stress", "confidence"], area: "stress" }, [])).toContain("Area: handling stress and calm, self-confidence and speaking up");
+  });
+});
+
+describe("questions the start flow already asked", () => {
+  const start = { areas: ["confidence" as const], obstacles: ["time" as const], time: "daily5" as const, support: ["routine" as const] };
+
+  it("passes over obstacles, time and support when resuming at the first text question", () => {
+    const skip = answeredAhead(start, 1);
+    expect(skip).toEqual([3, 4, 5]);
+    expect(stepAfter(2, 1, skip)).toBe(FOLLOWUP_STEP);
+    expect(stepAfter(FOLLOWUP_STEP, -1, skip)).toBe(2);
+  });
+
+  it("asks everything when nothing was answered ahead", () => {
+    expect(answeredAhead({}, 0)).toEqual([]);
+    expect(answeredAhead({ ...start }, 4)).toEqual([5]);
+    expect(stepAfter(2, 1, [])).toBe(3);
   });
 });

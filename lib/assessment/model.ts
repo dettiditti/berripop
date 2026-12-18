@@ -114,6 +114,24 @@ export function stepComplete(a: AssessmentAnswers, step: (typeof BASE_STEPS)[num
 
 export const baseComplete = (a: AssessmentAnswers) => BASE_STEPS.every(s => stepComplete(a, s));
 
+const TAP_STEPS: readonly (typeof BASE_STEPS)[number][] = ["obstacles", "time", "support"];
+
+/**
+ * Tap questions already answered ahead of where the flow opens, so they are not
+ * asked twice: the phone app asks obstacles, time and support before sign-up,
+ * then the assessment resumes at the first free-text question.
+ */
+export function answeredAhead(a: AssessmentAnswers, from: number): number[] {
+  return BASE_STEPS.flatMap((s, i) => (i > from && TAP_STEPS.includes(s) && stepComplete(a, s) ? [i] : []));
+}
+
+/** The next step to show in `dir`, passing over the ones in `skip`. */
+export function stepAfter(from: number, dir: 1 | -1, skip: readonly number[]): number {
+  let n = from + dir;
+  while (skip.includes(n)) n += dir;
+  return n;
+}
+
 /* ---------- Prompts (the model always gets English labels; it answers in the user's language) ---------- */
 
 export const AREA_EN: Record<Area, string> = {
