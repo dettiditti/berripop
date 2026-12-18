@@ -181,6 +181,8 @@ const CLIENT_EVENTS = new Set<string>([
   "berri_grew",
   // Berri's treasure chest and daily surprise (berri_item_picked is recorded by the server only).
   "chest_opened", "starter_gift_shown", "surprise_opened",
+  // A new member's first-day list on Today.
+  "day_one_step", "day_one_completed",
 ]);
 export async function trackAction(event: string, context?: string): Promise<void> {
   if (!CLIENT_EVENTS.has(event)) return;

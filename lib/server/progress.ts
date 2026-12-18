@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { getDb } from "../db";
-import { answers, dailyCheckins, goalJourneys, growthGoals, userAchievements, userActivity, userXpEvents, worldMoments } from "../db/schema";
+import { answers, dailyCheckins, goalJourneys, growthGoals, journalEntries, userAchievements, userActivity, userXpEvents, worldMoments } from "../db/schema";
 import { XP_RULES } from "../content";
 import { circleToday, dateOf } from "../domain/rules";
 import { GROWTH_REASONS, personalBadges, personalFacts, type GrowthReason } from "../domain/personal";
@@ -125,7 +125,12 @@ export async function loadProgress(userId: string, inCircle: boolean, today = ci
       .where(and(eq(dailyCheckins.userId, userId), gte(dailyCheckins.date, addDays(today, -MOOD_DAYS))))
       .orderBy(asc(dailyCheckins.date)),
   ]);
-  const habits = await loadHabits(userId, today);
+  const [habits, journalToday] = await Promise.all([
+    loadHabits(userId, today),
+    // Whether a journal entry was saved today: only the row's existence, never its text.
+    db.select({ id: journalEntries.id }).from(journalEntries)
+      .where(and(eq(journalEntries.userId, userId), eq(journalEntries.status, "saved"), eq(journalEntries.entryDate, today))).limit(1),
+  ]);
   const journey: Record<number, string> = {};
   const journeyRefs: Record<number, string> = {};
   const daily: string[] = [];
@@ -164,6 +169,7 @@ export async function loadProgress(userId: string, inCircle: boolean, today = ci
     goalJourney,
     canBuildJourney: goals.length > 0,
     checkin: checkinRows[0] ? toCheckinDTO(checkinRows[0]) : null,
+    journaledToday: journalToday.length > 0,
     habits,
     moods: moodRows.flatMap(r => (isCheckinState(r.state) ? [{ date: r.date, state: r.state }] : [])),
     moments: momentRows.map(m => ({

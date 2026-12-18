@@ -148,6 +148,10 @@ export const FUNNEL_EVENTS = [
   "review_ask_dismissed",
   "whats_new_seen",
   "whats_new_action",
+  // A new member's first-day list on Today (lib/domain/dayOne): a step tapped (context: journey, journal
+  // or reminder), and all of it done.
+  "day_one_step",
+  "day_one_completed",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
@@ -171,6 +175,7 @@ const CONTEXTS = new Set([
   "popup", "card", "habits", "whats_new", "later", "0", "1", "2", "3", "4", "5", "6", "7", "8",
   "relationship", "love_detail", "attachment_detail", "reflection", "trigger", "translator", "growth",
   // Push permission and reminder answers (reminder_prompt_*, push_permission_result, push_state).
+  "reminder",
   "prompt", "granted", "denied", "unavailable", "asked_before", "yes", "no", "saved", "no_token", "save_failed", "error",
   "settings_saved", "settings_denied", "settings_no_token", "settings_save_failed", "settings_error",
   // Sources (signup_ref, heard_from, mini_test_*): lib/attribution.ts. "other" is listed above.

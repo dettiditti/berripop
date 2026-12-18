@@ -233,8 +233,19 @@ function BaseQuestion({ step, answers, onChange }: { step: (typeof BASE_STEPS)[n
       )}
 
       {(step === "situation" || step === "outcome") && (
-        <textarea aria-labelledby={id} className="answer-box" rows={5} maxLength={600} placeholder={a.questions[step].placeholder}
-          value={answers[step] ?? ""} onChange={e => onChange({ [step]: e.target.value })} />
+        <>
+          <textarea aria-labelledby={id} className="answer-box" rows={5} maxLength={600} placeholder={a.questions[step].placeholder}
+            value={answers[step] ?? ""} onChange={e => onChange({ [step]: e.target.value })} />
+          {/* A blank box is where many stopped: sample sentences for the main area, to tap and then rewrite. */}
+          <p className="field-label assessment-examples-lead">{a.examples.lead}</p>
+          <div className="assessment-examples" role="group" aria-label={a.examples.lead}>
+            {a.examples[step][areasOf(answers)[0] ?? "other"].map(x => (
+              <button key={x} type="button" aria-pressed={answers[step] === x} className={`assessment-option assessment-example ${answers[step] === x ? "is-selected" : ""}`} onClick={() => onChange({ [step]: x })}>
+                {x}
+              </button>
+            ))}
+          </div>
+        </>
       )}
 
       {step === "obstacles" && (

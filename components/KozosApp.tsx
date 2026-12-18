@@ -10,7 +10,7 @@ import { setLocale, useI18n } from "@/lib/i18n/client";
 import { isLocale } from "@/lib/i18n/config";
 import { isNativeApp } from "@/lib/native";
 import { clearStart } from "@/lib/onboarding/start";
-import { doneToday } from "@/lib/domain/dayOne";
+import { doneToday, type DayOneReminder } from "@/lib/domain/dayOne";
 import { deriveWorld } from "@/lib/world";
 import { termsPrompt, type LegalStatus } from "@/lib/legal/records";
 import type { AssessmentState } from "@/lib/assessment/types";
@@ -268,7 +268,9 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     getEmailReminderAction().then(r => setEmailAsk(r.ok && r.state === "unasked" ? "ask" : "done")).catch(() => setEmailAsk("done"));
   }, []);
   const settledIn = [...view.facts.myActiveDates].some(day => day < view.today) || doneToday(view);
-  const showEmailAsk = emailAsk === "ask" && todayFree && settledIn && scenePicked && !streakWelcome && !widgetTip && !darkTip;
+  // Asked for from the first-day list on Today: shown right away, also on the very first visit.
+  const [emailAskNow, setEmailAskNow] = useState(false);
+  const showEmailAsk = emailAsk === "ask" && (emailAskNow || (todayFree && settledIn && scenePicked && !streakWelcome && !widgetTip && !darkTip));
   // iPhone app: "Shall I remind you tomorrow?" right after the first thing done (an answer, a check-in,
   // a journal entry), once per phone, when nothing else is open. Accepting a path still offers it too.
   const reminderOffered = useRef(false);
@@ -279,6 +281,25 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     reminderOffered.current = true;
     setAskReminder(true);
   }, [didSomething, todayFree, streakWelcome, widgetTip, darkTip, scenePicked]);
+  // The first-day list's reminder step: the iPhone permission (asked once per phone) or the website's email reminder.
+  const [inApp, setInApp] = useState<boolean | null>(null);
+  useEffect(() => setInApp(isNativeApp(navigator.userAgent)), []);
+  const [phoneReminder, setPhoneReminder] = useState<DayOneReminder>("unknown");
+  useEffect(() => {
+    if (!inApp || askReminder) return;
+    if (askedBefore()) return setPhoneReminder("done");
+    let live = true;
+    pushPermission()
+      .then(p => { if (live) setPhoneReminder(p === "prompt" ? "ask" : p === "unavailable" ? "na" : "done"); })
+      .catch(() => { if (live) setPhoneReminder("na"); });
+    return () => { live = false; };
+  }, [inApp, askReminder]);
+  const dayOneReminder: DayOneReminder = inApp === null ? "unknown" : inApp ? phoneReminder
+    : emailAsk === "ask" ? "ask" : emailAsk === "done" ? "done" : "unknown";
+  const offerReminder = useCallback(() => {
+    if (isNativeApp(navigator.userAgent)) setAskReminder(true);
+    else setEmailAskNow(true);
+  }, []);
   const closeDarkTip = useCallback(() => { darkTipSeen(); setDarkTip(false); }, []);
   const tipDone = useCallback(() => { widgetTipDone(meId); setWidgetTip(false); }, [meId]);
   const tipLater = useCallback(() => { widgetTipLater(meId, view.today); setWidgetTip(false); }, [meId, view.today]);
@@ -496,6 +517,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     assessmentStatus: assessment ? assessment.assessment?.status ?? null : undefined, openAssessment,
     writeInJournal, milestoneCounts, relationshipEnabled, berriKnowsOpen, setBerriKnowsOpen,
     covered: !!quest || !!reward || !!detail || !!streakWelcome || widgetTip,
+    dayOneReminder, askReminder: offerReminder,
   };
   const questQuestion = quest ? view.question(quest.ref) : null;
   // Look-back days show the member's own earlier answers (never analysed, never sent anywhere).

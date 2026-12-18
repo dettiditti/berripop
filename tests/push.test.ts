@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 const { apnsConfig, isDeadToken, isRetryable, providerToken } = await import("../lib/push/apns");
-const { allReminderTexts, isDeviceToken, reminderText } = await import("../lib/push/reminder");
+const { allReminderTexts, isDeviceToken, newcomerDay, newcomerText, reminderText } = await import("../lib/push/reminder");
 const { CATCH_UP_HOURS, MIN_GAP_HOURS, endOfLocalDay, cleanPrefs, cleanTimeZone, dueNow, localClock, sentKey, activeKey, DEFAULT_PREFS, REMIND_HOURS, THOUGHT_HOURS } = await import("../lib/push/schedule");
 const { allThoughts, checkThoughtLibrary, generalThought, pickThought, thoughtNotification, THOUGHT_CATEGORIES, THOUGHT_COUNT } = await import("../lib/push/thoughts");
 const { failureSummary, runPushJob } = await import("../lib/push/job");
@@ -35,6 +35,26 @@ describe("notification texts", () => {
     expect(reminderText("hu", { date: "2026-12-07", mood: "away" }).title).not.toMatch(/éhes|megéheztem|korog/i);
     expect(reminderText("hu")).toEqual(reminderText("hu", { mood: "peckish" }));
     for (const a of allReminderTexts()) expect(`${a.title} ${a.body}`).not.toMatch(/\{|\}/);
+  });
+});
+
+describe("newcomer reminders", () => {
+  it("is only for the second and third day after joining", () => {
+    expect(newcomerDay("2026-11-11", "2026-11-11", false)).toBeNull();
+    expect(newcomerDay("2026-11-11", "2026-11-12", false)).toBe("day2");
+    expect(newcomerDay("2026-11-11", "2026-11-13", false)).toBe("day3");
+    expect(newcomerDay("2026-11-11", "2026-11-13", true)).toBe("day3back");
+    expect(newcomerDay("2026-11-11", "2026-11-14", false)).toBeNull();
+    expect(newcomerDay(undefined, "2026-11-12", false)).toBeNull();
+  });
+
+  it("never names anything personal and fits the lock screen", () => {
+    for (const locale of ["hu", "en"] as const) for (const day of ["day2", "day3", "day3back"] as const) {
+      const t = newcomerText(locale, day);
+      expect(t.title.length).toBeLessThanOrEqual(40);
+      expect(t.body.length).toBeLessThanOrEqual(90);
+    }
+    expect(allReminderTexts()).toContainEqual(newcomerText("hu", "day3"));
   });
 });
 
@@ -187,7 +207,7 @@ describe("Berri's thoughts", () => {
 });
 
 /** An in-memory stand-in for the database, with the same once-only claim rule. */
-function memoryStore(devices: DeviceRow[], opts: { lastActivity?: Map<string, Date>; inputs?: ThoughtInputs } = {}) {
+function memoryStore(devices: DeviceRow[], opts: { lastActivity?: Map<string, Date>; inputs?: ThoughtInputs; joinedAt?: Map<string, Date> } = {}) {
   const log = new Map<string, Date>();
   const calls = { thoughtInputs: [] as string[][], reminded: [] as string[] };
   const store: PushStore & { devicesNow: DeviceRow[]; log: Map<string, Date>; calls: typeof calls; at: Date } = {
@@ -195,6 +215,7 @@ function memoryStore(devices: DeviceRow[], opts: { lastActivity?: Map<string, Da
     async pruneSends(before) { for (const [k, at] of log) if (at < before) log.delete(k); },
     async devices() { return store.devicesNow.map(d => ({ ...d })); },
     async lastActivity() { return opts.lastActivity ?? new Map(); },
+    ...(opts.joinedAt ? { async joinedAt() { return opts.joinedAt!; } } : {}),
     async sends(userIds) {
       return [...log.keys()].map(k => k.split("|")).filter(([, u]) => userIds.includes(u)).map(([kind, userId, date]) => ({ kind: kind as PushKind, userId, date, sentAt: log.get(sentKey(kind as PushKind, userId, date))! }));
     },
@@ -243,6 +264,32 @@ describe("notification job", () => {
     expect(sent).toHaveLength(1);
     expect(sent[0].title).toBe("Berri mai gondolata 💜");
     expect(allThoughts().map(t => t.hu)).toContain(sent[0].body);
+  });
+
+  it("gives a new member's second and third day their own reminder", async () => {
+    // Joined 11 November in Budapest; AFTERNOON is the 12th (day 2).
+    const joinedAt = new Map([["u1", new Date("2026-11-11T10:00:00Z")]]);
+    const day2 = memoryStore([phone()], { joinedAt, lastActivity: new Map([["u1", new Date("2026-11-11T10:30:00Z")]]) });
+    const a = recordingSender();
+    expect(await run(day2, a.send, AFTERNOON)).toMatchObject({ reminders: 1 });
+    expect(a.sent[0]).toMatchObject(newcomerText("hu", "day2"));
+
+    // Day 3, not back yesterday: Berri misses them.
+    const day3 = memoryStore([phone()], { joinedAt: new Map([["u1", new Date("2026-11-10T10:00:00Z")]]) });
+    const b = recordingSender();
+    await run(day3, b.send, AFTERNOON);
+    expect(b.sent[0]).toMatchObject(newcomerText("hu", "day3"));
+
+    // Day 3, back yesterday.
+    const day3back = memoryStore([phone()], { joinedAt: new Map([["u1", new Date("2026-11-10T10:00:00Z")]]), lastActivity: new Map([["u1", new Date("2026-11-11T18:00:00Z")]]) });
+    const c = recordingSender();
+    await run(day3back, c.send, AFTERNOON);
+    expect(c.sent[0]).toMatchObject(newcomerText("hu", "day3back"));
+
+    // Active today: no reminder at all, the newcomer text included.
+    const busy = memoryStore([phone()], { joinedAt, lastActivity: new Map([["u1", new Date("2026-11-12T09:00:00Z")]]) });
+    const d = recordingSender();
+    expect(await run(busy, d.send, AFTERNOON)).toMatchObject({ reminders: 0 });
   });
 
   it("sends Berri's hungry text to a member seen yesterday", async () => {

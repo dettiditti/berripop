@@ -2,6 +2,7 @@ import type { AssessmentStatus } from "@/lib/assessment/types";
 import type { AnswerContext, ActionResult, QuestionRef } from "@/lib/domain/types";
 import type { View } from "@/lib/domain/view";
 import type { MilestoneCounts } from "@/lib/milestones";
+import type { DayOneReminder } from "@/lib/domain/dayOne";
 import type { Tab } from "../BottomNavigation";
 
 /** Runs a server action, applies the returned snapshot, and reports errors. Resolves to null on failure. */
@@ -37,6 +38,9 @@ export type ScreenProps = {
   /** The "Amit Berri rólad tud" sheet is open (Profile tab), and opening or closing it. */
   berriKnowsOpen?: boolean;
   setBerriKnowsOpen?: (open: boolean) => void;
+  /** The first-day list's reminder step (lib/domain/dayOne), and offering the reminder (iPhone: notification, website: email). */
+  dayOneReminder?: DayOneReminder;
+  askReminder?: () => void;
   /** A full-screen layer (a question being answered, the celebration…) covers the screen right now. */
   covered?: boolean;
 };

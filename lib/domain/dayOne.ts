@@ -25,3 +25,21 @@ export function inFirstDays(v: Pick<DayView, "today" | "facts">): boolean {
   const first = [...v.facts.myActiveDates].sort()[0];
   return !first || first >= addDays(v.today, -(FIRST_DAYS - 1));
 }
+
+/**
+ * The member's first active day: nothing done on an earlier day. Today shows
+ * the "Az első napod" list then (a first step, a journal line, a reminder),
+ * the three things that make members come back.
+ */
+export function isFirstDay(v: Pick<DayView, "today" | "facts">): boolean {
+  return [...v.facts.myActiveDates].every(day => day >= v.today);
+}
+
+/** The first-day list's reminder step: offered, answered, or not possible on this device ("na"). */
+export type DayOneReminder = "unknown" | "ask" | "done" | "na";
+
+/** How many of the first-day steps are done, out of how many are shown. */
+export function dayOneProgress(steps: { path: boolean; journal: boolean; reminder: DayOneReminder }) {
+  const shown = [steps.path, steps.journal, ...(steps.reminder === "na" ? [] : [steps.reminder === "done"])];
+  return { done: shown.filter(Boolean).length, total: shown.length };
+}

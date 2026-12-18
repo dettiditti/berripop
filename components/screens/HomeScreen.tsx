@@ -21,7 +21,9 @@ import { trialEndingWhen } from "@/lib/billing/trialEnding";
 import MiniTestContinue from "../relationship/MiniTestContinue";
 import HeardFrom from "../HeardFrom";
 import TomorrowTeaser from "../TomorrowTeaser";
-import { doneToday, inFirstDays } from "@/lib/domain/dayOne";
+import { doneToday, inFirstDays, isFirstDay } from "@/lib/domain/dayOne";
+import DayOneCard, { type DayOnePath } from "../DayOneCard";
+import { isNativeApp } from "@/lib/native";
 import RelationshipHomeCard from "../relationship/RelationshipHomeCard";
 import CalmButton from "../calm/CalmButton";
 import { HabitsCard, HabitsPopup } from "../habits/Habits";
@@ -64,7 +66,7 @@ function Avatar({ name, tone = "purple", done }: { name: string; tone?: string; 
 const TONES = ["purple", "coral", "mint", "sky", "sun"];
 
 /** Today ("Ma"): one recommended step first, the other options in one row, then progress and the circle. */
-export default function HomeScreen({ view, run, notify, go, startQuest, openQuestion, onInvite, openJourney, assessmentStatus, openAssessment, journeyBuilding, writeInJournal, covered, relationshipEnabled }: ScreenProps) {
+export default function HomeScreen({ view, run, notify, go, startQuest, openQuestion, onInvite, openJourney, assessmentStatus, openAssessment, journeyBuilding, writeInJournal, covered, relationshipEnabled, dayOneReminder = "na", askReminder }: ScreenProps) {
   const { d, t, num, plural, locale } = useI18n();
   const h = d.dashboard;
   const td = d.today;
@@ -121,6 +123,18 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
     go("journal");
   };
 
+  // A new member's first day: one step on the path (or making the path), a journal line, a reminder.
+  const firstDay = isFirstDay(view);
+  const dayOnePath: DayOnePath = jState.doneToday || view.dailyDoneByMe ? { state: "done" }
+    : step.kind === "building" ? { state: "building" }
+    : step.kind === "assessment" ? { state: "todo", label: "plan", start: openAssessment }
+    : step.kind === "goal" || step.kind === "journey" ? { state: "todo", label: "path", start: () => startJourneyDay(step.day) }
+    : step.kind === "daily" && view.dailyRef ? { state: "todo", label: "path", start: () => startQuest(view.dailyRef!, { kind: "daily" }) }
+    : { state: "done" };
+  // Read after mounting, so the server render and the first paint agree.
+  const [native, setNative] = useState(false);
+  useEffect(() => setNative(isNativeApp(navigator.userAgent)), []);
+
   const g = HOME_GROUPS[locale === "en" ? "en" : "hu"];
   const habits = view.snapshot.progress.habits ?? [];
   const todo = todayCount(doneToday(view), !!view.snapshot.progress.checkin, habits);
@@ -143,8 +157,21 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
 
       <BerriHome view={view} covered={!!covered} onWorld={() => go("world")} onChest={openChest} onFeed={feed} fullMessage={berripopSays(d, key, view.today, { n: view.streak.current })} />
 
+      {firstDay && (
+        <DayOneCard
+          memberId={view.me.id}
+          today={view.today}
+          path={dayOnePath}
+          journalDone={!!view.snapshot.progress.journaledToday}
+          onJournal={writeInJournal}
+          reminder={askReminder ? dayOneReminder : "na"}
+          onReminder={() => askReminder?.()}
+          native={native}
+        />
+      )}
+
       <WhatsNew activeDates={view.facts.myActiveDates} today={view.today} habits={habits} account={view.snapshot.account} run={run} />
-      <HabitsPopup habits={habits} account={view.snapshot.account} today={view.today} run={run} name={view.snapshot.me.name} />
+      <HabitsPopup habits={habits} account={view.snapshot.account} today={view.today} run={run} name={view.snapshot.me.name} holdIntro={firstDay} />
 
       <section className="home-group" aria-labelledby="home-today-title">
         <div className="home-group-head"><h2 id="home-today-title">{g.today}</h2><span className="pill">{g.todayCount(todo.done, todo.total)}</span></div>

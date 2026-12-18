@@ -150,6 +150,8 @@ export type ProgressDTO = {
   canBuildJourney: boolean;
   /** Today's check-in, if the member did one (never earns XP or counts for streaks). */
   checkin: CheckinDTO | null;
+  /** The member saved a journal entry today (no text, only whether): the first-day list on Today. Missing in older previews. */
+  journaledToday?: boolean;
   /** The member's active daily habits, in their order, with today's ticks (lib/habits). Missing before the habits migration. */
   habits?: HabitDTO[];
   /** How the member felt on each check-in day of the last few months (date and state only, never notes): the mood calendar. */

@@ -1874,6 +1874,9 @@ html:has(.lp) { scroll-behavior: smooth; }
 .assessment-privacy { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; }
 .assessment-options { display: flex; flex-wrap: wrap; gap: 8px; }
 .assessment-options--stack { flex-direction: column; }
+.assessment-examples-lead { margin: 4px 0 0; }
+.assessment-examples { display: flex; flex-direction: column; gap: 8px; }
+.assessment-option.assessment-example { min-height: 0; padding: 10px 14px; font-size: 14px; font-weight: 700; line-height: 1.35; }
 .assessment-option { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 10px 16px; border-radius: 16px; border: 2px solid var(--line); background: #fff; font-weight: 800; color: var(--ink-2); text-align: left; transition: border-color 0.15s, background 0.15s; }
 .assessment-option:hover { border-color: var(--lavender-line); }
 .assessment-option.is-selected { border-color: var(--purple); background: var(--lavender); color: var(--purple-dark); }
@@ -3432,6 +3435,19 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .calm-tone small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; }
 
 /* Daily habits (components/habits): the card on Today, the picker and the first-visit popup. */
+/* A new member's first day on Today (components/DayOneCard.tsx); its steps reuse .habit-row. */
+.day-one { display: flex; flex-direction: column; gap: 12px; background: linear-gradient(135deg, #fff8ee, #f4efff); }
+.day-one-head { display: flex; gap: 12px; align-items: center; }
+.day-one-berri { width: 72px; height: auto; flex-shrink: 0; }
+.day-one-copy { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.day-one-copy h2 { margin: 0; font-size: 18px; line-height: 1.25; }
+.day-one-copy p { margin: 0; }
+.day-one-count { align-self: flex-start; }
+.day-one-icon { display: grid; place-items: center; flex: none; width: 26px; color: var(--purple-dark); }
+.day-one-step:disabled { cursor: default; opacity: 1; }
+.day-one-step:not(.is-done):disabled .habit-title { color: var(--ink-2); }
+.day-one--done { flex-direction: row; align-items: center; gap: 14px; }
+.day-one--done .day-one-berri { width: 84px; }
 .habits-card { display: flex; flex-direction: column; gap: 12px; }
 .habits-head { display: flex; align-items: center; gap: 8px; }
 .habits-head h2 { margin: 0; font-size: 18px; flex: 1; }

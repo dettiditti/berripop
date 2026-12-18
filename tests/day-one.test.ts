@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { doneToday, FIRST_DAYS, inFirstDays } from "../lib/domain/dayOne";
+import { dayOneProgress, doneToday, FIRST_DAYS, inFirstDays, isFirstDay } from "../lib/domain/dayOne";
 
 /*
  * Day-1 hook: once a new member has done something, the reminder is offered and
@@ -58,5 +58,21 @@ describe("tomorrow's question", () => {
     const ref = await tomorrowPersonalDaily("u", "2026-12-31");
     expect(ref).toBe("q:tomorrow");
     expect(inserted.at(-1)?.date).toBe("2027-01-01");
+  });
+});
+
+describe("first-day list", () => {
+  it("shows only on the member's first active day", () => {
+    const at = (...days: string[]) => ({ today: "2026-12-17", facts: { myActiveDates: new Set(days) } });
+    expect(isFirstDay(at())).toBe(true);
+    expect(isFirstDay(at("2026-12-17"))).toBe(true);
+    expect(isFirstDay(at("2026-12-16", "2026-12-17"))).toBe(false);
+  });
+
+  it("counts the reminder step only where it can be offered", () => {
+    expect(dayOneProgress({ path: true, journal: false, reminder: "ask" })).toEqual({ done: 1, total: 3 });
+    expect(dayOneProgress({ path: true, journal: true, reminder: "done" })).toEqual({ done: 3, total: 3 });
+    expect(dayOneProgress({ path: true, journal: true, reminder: "na" })).toEqual({ done: 2, total: 2 });
+    expect(dayOneProgress({ path: false, journal: false, reminder: "unknown" })).toEqual({ done: 0, total: 3 });
   });
 });

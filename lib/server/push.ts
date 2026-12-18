@@ -4,7 +4,7 @@ import { AREAS, type Area } from "../assessment/model";
 import { isCheckinState, type CheckinState } from "../checkin/checkin";
 import { getDb } from "../db";
 import {
-  answers, dailyCheckins, entitlementGrants, growthSteps, journalEntries, pathAssessments, pushDevices, pushSends, relationshipRecords, userActivity, userPrefs, worldMoments,
+  answers, dailyCheckins, entitlementGrants, growthSteps, journalEntries, pathAssessments, pushDevices, pushSends, relationshipRecords, userActivity, userPrefs, users, worldMoments,
 } from "../db/schema";
 import { PREMIUM_TRIAL } from "../billing/entitlements";
 import { isPaidPlan } from "../billing/plans";
@@ -173,6 +173,11 @@ const dbStore: PushStore = {
       .where(and(inArray(pushSends.userId, userIds), inArray(pushSends.kind, ["thought", "remind", "trial"]))) as Promise<{ userId: string; kind: "thought" | "remind" | "trial"; date: string; sentAt: Date }[]>;
   },
   thoughtInputs,
+  async joinedAt(userIds) {
+    // Only when the account was created: the second and third day's reminder.
+    const rows = await getDb().select({ id: users.id, at: users.createdAt }).from(users).where(inArray(users.id, userIds));
+    return new Map(rows.map(r => [r.id, r.at]));
+  },
   async trialEnding(userIds, now) {
     // Only that a trial ends soon and that a test result exists (ids only), never the result itself.
     const rows = await getDb().selectDistinct({ userId: entitlementGrants.userId }).from(entitlementGrants)

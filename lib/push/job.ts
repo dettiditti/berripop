@@ -2,7 +2,8 @@ import type { Area } from "../assessment/model";
 import type { CheckinState } from "../checkin/checkin";
 import { isLocale, type Locale } from "../i18n/config";
 import { isDeadToken, isRetryable, NOT_SENT, type SendOptions, type SendResult } from "./apns";
-import { reminderText } from "./reminder";
+import { newcomerDay, newcomerText, reminderText } from "./reminder";
+import { addDays } from "../dates";
 import { activeKey, cleanPrefs, dueNow, endOfLocalDay, inWindow, localClock, MIN_GAP_HOURS, sentKey, type PushKind, type PushPrefs } from "./schedule";
 import { trialEndingText } from "./trial";
 import { pickThought, thoughtNotification } from "./thoughts";
@@ -29,6 +30,8 @@ export interface PushStore {
   /** Send-log rows of these members. */
   sends(userIds: string[]): Promise<{ userId: string; kind: PushKind; date: string; sentAt: Date }[]>;
   thoughtInputs(userIds: string[], now: Date): Promise<ThoughtInputs>;
+  /** When these members joined (a time only): their second and third day get their own reminder (lib/push/reminder). */
+  joinedAt?(userIds: string[]): Promise<Map<string, Date>>;
   /** Of these members: those on the trial's last day (it ends within lib/push/trial's window) who have a saved love-language or attachment result. */
   trialEnding?(userIds: string[], now: Date): Promise<Set<string>>;
   /** Records (member, kind, date) unless it already exists; true only for the caller that created it. */
@@ -85,10 +88,11 @@ export async function runPushJob(store: PushStore, send: Sender, now: Date, log:
   if (!devices.length) return result;
 
   const userIds = [...new Set(devices.map(d => d.userId))];
-  const [last, sendRows, trialEnding] = await Promise.all([
+  const [last, sendRows, trialEnding, joined] = await Promise.all([
     store.lastActivity(userIds, new Date(now.getTime() - LOOKBACK_MS)),
     store.sends(userIds),
     store.trialEnding ? store.trialEnding(userIds, now) : Promise.resolve(new Set<string>()),
+    store.joinedAt ? store.joinedAt(userIds) : Promise.resolve(new Map<string, Date>()),
   ]);
   // The trial notification goes out once per trial: any earlier one in the send log counts.
   const trialSent = new Set(sendRows.filter(r => r.kind === "trial").map(r => r.userId));
@@ -135,7 +139,12 @@ export async function runPushJob(store: PushStore, send: Sender, now: Date, log:
   const claims: (Group & { alert: Alert })[] = [];
   for (const g of groups.values()) {
     if (!(await store.claim(g.userId, g.kind, g.date))) continue;
-    const alert = g.kind === "trial" ? trialEndingText(g.locale) : g.kind === "remind"
+    // A new member's second and third day (in this phone's time zone) have their own text.
+    const joinedAtDate = joined.get(g.userId);
+    const lastAt = last.get(g.userId);
+    const activeYesterday = !!lastAt && localClock(lastAt, g.timeZone).date === addDays(g.date, -1);
+    const newcomer = g.kind === "remind" ? newcomerDay(joinedAtDate && localClock(joinedAtDate, g.timeZone).date, g.date, activeYesterday) : null;
+    const alert = g.kind === "trial" ? trialEndingText(g.locale) : newcomer ? newcomerText(g.locale, newcomer) : g.kind === "remind"
       // Active within the lookback (so yesterday, as the reminder only goes to members not active today): a little hungry.
       ? reminderText(g.locale, { date: g.date, mood: last.has(g.userId) ? "peckish" : "away" })
       : thoughtNotification(pickThought(g.date, {

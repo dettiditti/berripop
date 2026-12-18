@@ -159,9 +159,11 @@ export function HabitsPicker({ habits, account, run, onClose }: { habits: HabitD
 
 /**
  * "Mai szokásaid": on the first visit of the day, while something is left to
- * tick. A member with no habits yet is invited to pick some, once.
+ * tick. A member with no habits yet is invited to pick some, once, but not on
+ * their first day (holdIntro): then Today's first-day list comes first, and
+ * the invitation waits for the next visit.
  */
-export function HabitsPopup({ habits, account, today, run, name }: Props & { name: string }) {
+export function HabitsPopup({ habits, account, today, run, name, holdIntro = false }: Props & { name: string; holdIntro?: boolean }) {
   const c = useCopy();
   const { list, toggle } = useTicks(habits, run);
   const [open, setOpen] = useState(false);
@@ -171,6 +173,7 @@ export function HabitsPopup({ habits, account, today, run, name }: Props & { nam
   useEffect(() => {
     let seen: string | null = null;
     try { seen = window.localStorage.getItem(intro ? INTRO_KEY : POPUP_KEY); } catch { /* private mode */ }
+    if (intro && holdIntro) return;
     if (intro ? seen !== null : !popupDue(habits, seen, today)) return;
     // Let other first-visit sheets go first: wait until none is open.
     const t = window.setTimeout(() => {
