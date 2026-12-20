@@ -32,7 +32,9 @@ type Bridge = {
   };
 };
 
-export type StoreProduct = { id: string; title: string; description: string; price: string; period?: { unit: "day" | "week" | "month" | "year"; value: number } };
+export type StorePeriod = { unit: "day" | "week" | "month" | "year"; value: number };
+/** `freeTrial`: the App Store free trial this Apple ID can still get on the plan (app 1.2+; missing on older builds). */
+export type StoreProduct = { id: string; title: string; description: string; price: string; period?: StorePeriod; freeTrial?: StorePeriod };
 export type PurchaseOutcome = { status: "purchased"; jws: string } | { status: "cancelled" | "pending" | "unknown" };
 type StorePlugin = {
   products: (o: { ids: string[] }) => Promise<{ products: StoreProduct[] }>;

@@ -24,6 +24,7 @@ import { clearDeviceMoments, readDeviceMoments } from "@/lib/store";
 import AccountMenu from "./AccountMenu";
 import { AiConsentProvider, useAiConsent } from "./AiConsent";
 import AssessmentFlow from "./assessment/AssessmentFlow";
+import StartOffer, { startOfferDue } from "./billing/StartOffer";
 import BottomNavigation, { TABS, type Tab } from "./BottomNavigation";
 import BerripopCelebration, { type NextStep } from "./berripop/BerripopCelebration";
 import BerripopMascot from "./berripop/BerripopMascot";
@@ -177,6 +178,8 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   const [journeyBuilding, setJourneyBuilding] = useState(false);
   const [journeyTranslating, setJourneyTranslating] = useState(false);
   const [askReminder, setAskReminder] = useState(false);
+  // The calm Premium offer right after the start questions (once per device; after the reminder prompt in the app).
+  const [startOffer, setStartOffer] = useState(false);
   // "Amit Berri rólad tud" sheet on the Profile tab (also opened from the journal).
   const [berriKnowsOpen, setBerriKnowsOpen] = useState(false);
 
@@ -239,7 +242,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
 
   // Once a day, the first time Today is free: Berri greets the member with their spark (or a welcome back).
   const [streakWelcome, setStreakWelcome] = useState<StreakWelcomeKind | null>(null);
-  const todayFree = tab === "home" && !askReminder && !quest && !reward && !detail && !nextCelebration && !inviteOpen && !composerOpen;
+  const todayFree = tab === "home" && !askReminder && !startOffer && !quest && !reward && !detail && !nextCelebration && !inviteOpen && !composerOpen;
   // In the iPhone app, on a later visit (never right after the greeting): Berri can live on the Home Screen too.
   const [widgetTip, setWidgetTip] = useState(false);
   // Once per device, also on a later visit: the dark theme is here (before the widget tip).
@@ -448,6 +451,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     if (s.assessment?.status === "accepted") {
       // In the phone app, the moment the path is ready is when a reminder makes sense.
       if (isNativeApp(navigator.userAgent)) setAskReminder(true);
+      if (startOfferDue(snapshot.account, isNativeApp(navigator.userAgent))) setStartOffer(true);
       buildJourney(true);
     }
   }
@@ -633,6 +637,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
       )}
       <PushTimeZoneSync />
       {askReminder && <ReminderPrompt notify={notify} onClose={() => setAskReminder(false)} />}
+      {startOffer && !askReminder && <StartOffer account={snapshot.account} notify={notify} onClose={() => setStartOffer(false)} />}
       {/* Once per account: "New: Berri can move!", on Today when nothing else is open. */}
       {!snapshot.me.scenePicked && todayFree && !streakWelcome && (
         <ScenePrompt current={snapshot.me.scene} run={run} notify={notify} />

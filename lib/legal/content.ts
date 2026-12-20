@@ -30,7 +30,7 @@ type LegalSet = {
 
 const hu: LegalSet = {
   back: "Vissza a Berripophoz",
-  updated: "Utolsó módosítás: 2026. december 6.",
+  updated: "Utolsó módosítás: 2026. december 20.",
   version: "Dokumentumverzió: {v}",
   nav: { privacy: "Adatkezelési tájékoztató", terms: "Felhasználási feltételek", cookies: "Cookie-tájékoztató", contact: "Kapcsolat" },
   docs: {
@@ -132,12 +132,14 @@ const hu: LegalSet = {
           "A fizetős funkciók a sikeres fizetés után azonnal elérhetők.",
         ] },
         { heading: "4 napos próba (ingyenes)", list: [
+          "Ez a próba a weboldalon érhető el. Az iPhone-appban helyette az App Store ingyenes próbaidejét kínáljuk (lásd lent).",
           "Fiókonként egyszer elindíthatsz egy 4 napos próbát. Ilyenkor a Premium funkcióit a próba kereteivel használhatod; ezek az Árak oldalon láthatók, és nem korlátlanok.",
           "A próba ingyenes: nem kell hozzá bankkártya vagy fizetési mód, és nem alakul át magától fizetős előfizetéssé. A 4 nap végén az ingyenes csomagban folytatod; amit közben létrehoztál, megmarad.",
           "A próba alatt egy további Gondolatboncoló-alkalom is jár (amikor a funkció elérhető). A próba nem indítható újra, kijelentkezés vagy az app újratelepítése után sem.",
         ] },
         { heading: "Vásárlás az iPhone-appban (App Store)", list: [
           "Az iPhone-appban ugyanezeket a csomagokat az App Store-on keresztül, az Apple-fiókoddal fizetheted. Az árat az App Store mutatja vásárlás előtt; ez az Apple árszintjei miatt kis mértékben eltérhet a weboldalon látható ártól.",
+          "Az App Store-csomagokhoz ingyenes próbaidő tartozhat; a hosszát a vásárlás előtt az App Store mutatja. Ez Apple-fiókonként egyszer vehető igénybe. A próbaidő végén az előfizetés automatikusan elindul és díjköteles, hacsak legalább 24 órával a próbaidő vége előtt le nem mondod.",
           "Az App Store-előfizetés automatikusan megújul ugyanilyen időtartamra, hacsak legalább 24 órával az időszak vége előtt le nem mondod. A megújítást, a csomagváltást és a lemondást az iPhone Beállítások → a neved → Előfizetések menüjében kezelheted; a csomagod a kifizetett időszak végéig aktív marad.",
           "Az App Store-ban vásárolt előfizetés díját az Apple szedi be és kezeli. A vásárlásról az Apple küld visszaigazolást.",
           "Visszatérítést az App Store-ban vásárolt előfizetésre az Apple-nél kérhetsz (reportaproblem.apple.com), az Apple feltételei szerint. A Berripop az App Store-ban vásárolt díjat nem tudja közvetlenül visszatéríteni.",
@@ -212,7 +214,7 @@ const hu: LegalSet = {
 
 const en: LegalSet = {
   back: "Back to Berripop",
-  updated: "Last updated: 6 December 2026",
+  updated: "Last updated: 20 December 2026",
   version: "Document version: {v}",
   nav: { privacy: "Privacy policy", terms: "Terms of service", cookies: "Cookie policy", contact: "Contact" },
   docs: {
@@ -314,12 +316,14 @@ const en: LegalSet = {
           "Paid features are available immediately after a successful payment.",
         ] },
         { heading: "4-day trial (free)", list: [
+          "This trial is available on the website. In the iPhone app we offer the App Store's own free trial instead (see below).",
           "Once per account you can start a 4-day trial. During it you use Premium features within the trial's allowances; these are shown on the Pricing page and are not unlimited.",
           "The trial is free: it needs no card or payment method, and it never turns into a paid subscription by itself. After the 4 days you continue on Free; everything you created stays.",
           "The trial includes one more Thought Dissector session (when the feature is available). It can't be started again, not after signing out or reinstalling the app either.",
         ] },
         { heading: "Buying in the iPhone app (App Store)", list: [
           "In the iPhone app you can pay for the same plans through the App Store, with your Apple account. The App Store shows the price before you buy; because of Apple's price tiers it can differ slightly from the price on the website.",
+          "App Store plans may come with a free trial; the App Store shows its length before you buy. It can be used once per Apple account. When the trial ends, the subscription starts automatically and is charged unless you cancel at least 24 hours before the trial ends.",
           "An App Store subscription renews automatically for the same period unless you cancel at least 24 hours before the period ends. You manage renewal, plan changes and cancellation under iPhone Settings → your name → Subscriptions; your plan stays active until the end of the paid period.",
           "The fee for a subscription bought in the App Store is collected and handled by Apple. Apple sends you the purchase confirmation.",
           "Refunds for a subscription bought in the App Store are requested from Apple (reportaproblem.apple.com), under Apple's terms. Berripop cannot refund App Store payments directly.",

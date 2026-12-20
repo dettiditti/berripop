@@ -7,7 +7,7 @@ import { isPaidPlan } from "@/lib/billing/plans";
 import { appleOutcome, type StoreUnavailable } from "@/lib/billing/purchaseOutcome";
 import type { AccountDTO } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
-import { appStore, hapticSuccess, type StoreProduct } from "@/lib/nativeBridge";
+import { appStore, hapticSuccess, type StorePeriod, type StoreProduct } from "@/lib/nativeBridge";
 import { appleStoreSetupAction, recordApplePurchaseAction, trackAction, trackPlanSelectedAction } from "@/lib/server/actions";
 
 /** Sends Apple's signed transactions to the server; true when at least one was stored or verified. */
@@ -24,6 +24,11 @@ export async function reportTransactions(jwsList: string[]): Promise<{ stored: n
     }
   }
   return { stored, testOnly, wrongAccount };
+}
+
+/** A free trial's length in days (App Store periods: a week is 7 days, a month is shown as 30). */
+function trialLength(p: StorePeriod): number {
+  return p.unit === "day" ? p.value : p.unit === "week" ? p.value * 7 : p.unit === "month" ? p.value * 30 : p.value * 365;
 }
 
 /**
@@ -129,16 +134,22 @@ export default function AppStorePaywall({ account, notify }: { account: AccountD
           {products.map(p => {
             const meta = APPLE_PRODUCTS[p.id as keyof typeof APPLE_PRODUCTS];
             const isCurrent = p.id === currentId;
+            const trialDays = p.freeTrial ? trialLength(p.freeTrial) : null;
             return (
               <li key={p.id} className={`app-store-item ${isCurrent ? "is-current" : ""}`}>
                 <span className="app-store-copy">
                   <strong>{p.title}</strong>
                   <small>{meta.plan === "premium_plus" ? c.plusHint : c.premiumHint}</small>
-                  <span className="app-store-price">{t(meta.interval === "year" ? c.perYear : c.perMonth, { price: p.price })}</span>
+                  {trialDays ? (
+                    <>
+                      <span className="tag tag--sun app-store-trial">{t(c.trialTag, { days: trialDays })}</span>
+                      <span className="app-store-price">{t(meta.interval === "year" ? c.trialThenYear : c.trialThenMonth, { days: trialDays, price: p.price.replace(/\s/g, "\u00a0") })}</span>
+                    </>
+                  ) : <span className="app-store-price">{t(meta.interval === "year" ? c.perYear : c.perMonth, { price: p.price })}</span>}
                 </span>
                 {isCurrent ? <span className="tag tag--sun">{c.current}</span> : (
                   <button type="button" className="btn btn--primary btn--sm" disabled={!!busy} aria-busy={busy === p.id} onClick={() => void buy(p)}>
-                    {busy === p.id ? c.buying : c.buy}
+                    {busy === p.id ? c.buying : trialDays ? c.tryFree : c.buy}
                   </button>
                 )}
               </li>
@@ -146,7 +157,7 @@ export default function AppStorePaywall({ account, notify }: { account: AccountD
           })}
         </ul>
       )}
-      <p className="app-store-disclosure">{c.disclosure}</p>
+      <p className="app-store-disclosure">{c.disclosure}{products?.some(p => p.freeTrial) && <> {c.trialDisclosure}</>}</p>
       <div className="app-store-links">
         <Link href="/terms">{c.terms}</Link>
         <Link href="/privacy">{c.privacy}</Link>

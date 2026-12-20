@@ -87,8 +87,9 @@ export default function UpgradePrompt({ kind, vars = {}, force = false, atLimit 
   const [storeReady, setStoreReady] = useState(false);
   useEffect(() => { setStoreReady(!!appStore()); }, []);
   const sellsInApp = inApp && storeReady && !!account;
-  // A Free member who never had the trial is offered that first: free, no card, nothing renews.
-  const trialOpen = account?.entitlements.plan === "free" && account.entitlements.trial.status === "available";
+  // On the website a Free member who never had the trial is offered that first: free, no card, nothing renews.
+  // In the iPhone app the trial is the App Store's free trial on the annual plan (shown in the plan list).
+  const trialOpen = !inApp && account?.entitlements.plan === "free" && account.entitlements.trial.status === "available";
   const [trialBusy, setTrialBusy] = useState(false);
 
   async function startTrial() {

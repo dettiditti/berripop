@@ -22,6 +22,7 @@ import * as berriKnows from "./berriKnows";
 import * as attribution from "./attribution";
 import * as dailyQuestion from "./dailyQuestion";
 import { circleToday } from "../domain/rules";
+import { isNativeApp } from "../native";
 import type { Source } from "../attribution";
 import type { BerriKnowsDTO } from "../berriKnows";
 import * as thought from "./thought";
@@ -112,11 +113,13 @@ export async function startCheckoutAction(interval: BillingInterval, plan: PaidP
 
 /** Starts the one-time 4-day trial (no card, no renewal). */
 /** `source`: where the trial was started from (a test result's one-tap card), for attribution only. */
+/** Website only: in the iPhone app the trial is the App Store's own free trial on the annual plan. */
 export async function startTrialAction(source?: string) {
   const userId = await requireUserId();
   if (!userId) return { ok: false as const, error: "unauthorized" as const };
+  if (isNativeApp((await headers()).get("user-agent"))) return { ok: false as const, error: "in_app" as const };
   if ((await legal.getLegalStatus(userId)).terms !== "granted") return { ok: false as const, error: "terms_required" as const };
-  return startPremiumTrial(userId, new Date(), typeof source === "string" && RELATIONSHIP_CONTEXTS.has(source) ? source : undefined);
+  return startPremiumTrial(userId, new Date(), typeof source === "string" && (RELATIONSHIP_CONTEXTS.has(source) || source === "start") ? source : undefined);
 }
 
 /** Premium ⇄ Premium Plus for a member who already pays (Stripe Customer Portal confirmation). */

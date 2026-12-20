@@ -9,6 +9,7 @@ import { getRelationshipStateAction, relationshipEventAction, startTrialAction }
 import { Sheet } from "../Modals";
 import UpgradePrompt, { OfferContext } from "../billing/UpgradePrompt";
 import AiConsentCard from "../AiConsentCard";
+import { useNativeApp } from "../useNativeApp";
 import { SafetyCard } from "../safety/SafetyCard";
 
 /** The module's copy in the member's language. */
@@ -97,7 +98,9 @@ function useTrialOffer(feature: PremiumFeature) {
   const { account } = useContext(OfferContext);
   const [busy, setBusy] = useState(false);
   const [used, setUsed] = useState(false);
-  const open = !used && TRIAL_ON_RESULT.has(feature) && account?.entitlements.plan === "free" && account.entitlements.trial.status === "available";
+  // Website only: in the iPhone app the trial is the App Store's free trial (the paywall's plan list).
+  const inApp = useNativeApp();
+  const open = !used && !inApp && TRIAL_ON_RESULT.has(feature) && account?.entitlements.plan === "free" && account.entitlements.trial.status === "available";
   useEffect(() => { if (open) trackOnce("trial_offer_seen", feature); }, [open, feature]);
   async function start() {
     setBusy(true);
