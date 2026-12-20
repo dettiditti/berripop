@@ -1191,6 +1191,14 @@ button.avatar:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ton
 .app-store-price { font-weight: 800; color: var(--purple-dark); font-size: 14px; }
 .app-store-trial { align-self: flex-start; margin-top: 4px; }
 .start-offer { text-align: left; }
+.shared-item--locked { display: grid; gap: 10px; }
+.shared-blur { display: grid; gap: 6px; margin: 6px 0 8px; }
+.shared-blur span { display: block; height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--lavender), var(--lavender-line)); filter: blur(2px); }
+.shared-blur span:nth-child(2) { width: 82%; }
+.shared-blur span:nth-child(3) { width: 56%; }
+.shared-locked-note { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; color: var(--ink-2); margin: 0; }
+.shared-locked-note svg { flex: none; margin-top: 3px; }
+.waiting-for-you { margin: 2px 0 0; font-weight: 700; font-size: 14px; }
 .start-offer-berri { width: 132px; height: 132px; margin: -4px auto 0; }
 .start-offer-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .start-offer-points li { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; }

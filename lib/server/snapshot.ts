@@ -144,6 +144,7 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
     .map(e => ({ id: e.id, type: e.type as FeedEventType, actorId: e.actorId, ref: e.ref, createdAt: e.createdAt.toISOString() }));
 
   const me = memberRows.find(m => m.id === userId);
+  const myAnsweredRefs = new Set(myAnswerRows.map(a => a.questionRef));
   return {
     id: circleId,
     name: circle.name,
@@ -159,10 +160,16 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
       id: a.id, questionRef: a.questionRef, text: a.text, reflectionPrompt: a.reflectionPrompt, reflection: a.reflection,
       shared: !!a.sharedAt, date: dateOf(a.createdAt.toISOString()), updatedAt: a.updatedAt.toISOString(), reactions: summary(a.id, !!a.sharedAt),
     })),
-    sharedAnswers: sharedRows.map(a => ({
-      id: a.id, authorId: a.userId, questionRef: a.questionRef, text: a.text, reflection: a.reflection, reflectionPrompt: a.reflectionPrompt,
-      sharedAt: (a.sharedAt as Date).toISOString(), reactions: summary(a.id, true),
-    })),
+    // A shared answer opens only once this member has answered the same question
+    // too (their own answer may stay private). Until then its words never leave the server.
+    sharedAnswers: sharedRows.map(a => {
+      const open = myAnsweredRefs.has(a.questionRef);
+      return {
+        id: a.id, authorId: a.userId, questionRef: a.questionRef,
+        text: open ? a.text : "", reflection: open ? a.reflection : "", reflectionPrompt: open ? a.reflectionPrompt : "",
+        sharedAt: (a.sharedAt as Date).toISOString(), reactions: summary(a.id, open), ...(open ? {} : { locked: true as const }),
+      };
+    }),
     participation: { journey, daily },
     sharedJourney: Object.fromEntries(sharedDayRows.map(r => [r.day, dateOf(r.completedAt.toISOString())])),
     xp: { mine: Number(myXp[0]?.total ?? 0), circle: Number(circleXp[0]?.total ?? 0), myEvents: myEventRows },

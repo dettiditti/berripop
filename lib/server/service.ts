@@ -3,6 +3,7 @@ import "server-only";
 import { randomBytes } from "crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "../db";
+import { pushPartnerAnswered } from "./push";
 import {
   achievements, answerReactions, answers, circleEvents, circleMembers, circleMilestones, circleQuestions, circles,
   berriItems, customQuestions, participations, savedQuestions, sharedJourneyDays, userPrefs, users, xpEvents,
@@ -351,7 +352,10 @@ export async function saveAnswer(userId: string, input: {
   // Sharing only ever happens on the author's explicit request.
   if (input.share && !existing?.shared) {
     const [row] = await db.select({ id: answers.id }).from(answers).where(and(eq(answers.userId, userId), eq(answers.circleId, circleId), eq(answers.questionRef, questionRef))).limit(1);
-    if (row) await event(circleId, userId, "answer_shared", row.id);
+    if (row) {
+      await event(circleId, userId, "answer_shared", row.id);
+      await pushPartnerAnswered(circleId, userId, questionRef).catch(() => 0);
+    }
   }
 
   const xpItems: RewardDTO["xpItems"] = [];
@@ -447,6 +451,7 @@ export async function shareAnswer(userId: string, answerId: string, share: boole
   if (share && !a.sharedAt) {
     await getDb().update(answers).set({ sharedAt: new Date() }).where(eq(answers.id, answerId));
     await event(a.circleId, userId, "answer_shared", answerId);
+    await pushPartnerAnswered(a.circleId, userId, a.questionRef).catch(() => 0);
   } else if (!share && a.sharedAt) {
     await getDb().update(answers).set({ sharedAt: null }).where(eq(answers.id, answerId));
   }

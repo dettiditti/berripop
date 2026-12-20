@@ -4,7 +4,7 @@ import { AREAS, type Area } from "../assessment/model";
 import { isCheckinState, type CheckinState } from "../checkin/checkin";
 import { getDb } from "../db";
 import {
-  answers, dailyCheckins, entitlementGrants, growthSteps, journalEntries, pathAssessments, pushDevices, pushSends, relationshipRecords, userActivity, userPrefs, users, worldMoments,
+  answers, circleMembers, dailyCheckins, entitlementGrants, growthSteps, journalEntries, pathAssessments, pushDevices, pushSends, relationshipRecords, userActivity, userPrefs, users, worldMoments,
 } from "../db/schema";
 import { PREMIUM_TRIAL } from "../billing/entitlements";
 import { isPaidPlan } from "../billing/plans";
@@ -13,7 +13,8 @@ import { getUserEntitlements } from "./entitlements";
 import { apnsConfig, sendAlerts } from "../push/apns";
 import { runPushJob, type PushRunResult, type PushStore } from "../push/job";
 import { isDeviceToken } from "../push/reminder";
-import { cleanPrefs, cleanTimeZone, type PushPrefs } from "../push/schedule";
+import { cleanPrefs, cleanTimeZone, localClock, type PushPrefs } from "../push/schedule";
+import { partnerAlert, partnerQuiet } from "../push/partner";
 
 /*
  * Privacy rule for this file: the notification job reads only that something
@@ -89,6 +90,40 @@ export async function removePushDevice(userId: string, token: unknown): Promise<
   if (!isDeviceToken(token)) return false;
   await getDb().delete(pushDevices).where(and(eq(pushDevices.token, token), eq(pushDevices.userId, userId)));
   return true;
+}
+
+/**
+ * A circle member shared an answer: tell the other members who have not
+ * answered that question yet (their phones with reminders on). At most one
+ * such notification a day per member (push_sends "partner"), none at night.
+ * Reads only who answered, names, locales and devices; never what was written.
+ */
+export async function pushPartnerAnswered(circleId: string, authorId: string, questionRef: string, now = new Date()): Promise<number> {
+  const config = apnsConfig();
+  if (!config) return 0;
+  const db = getDb();
+  const [members, answered, [author]] = await Promise.all([
+    db.select({ userId: circleMembers.userId }).from(circleMembers).where(and(eq(circleMembers.circleId, circleId), ne(circleMembers.userId, authorId))),
+    db.select({ userId: answers.userId }).from(answers).where(and(eq(answers.circleId, circleId), eq(answers.questionRef, questionRef))),
+    db.select({ name: users.displayName }).from(users).where(eq(users.id, authorId)).limit(1),
+  ]);
+  const done = new Set(answered.map(a => a.userId));
+  const waiting = members.map(m => m.userId).filter(id => !done.has(id));
+  if (!waiting.length) return 0;
+  const devices = await db.select({ token: pushDevices.token, userId: pushDevices.userId, timeZone: pushDevices.timeZone, locale: userPrefs.locale })
+    .from(pushDevices).leftJoin(userPrefs, eq(userPrefs.userId, pushDevices.userId))
+    .where(and(inArray(pushDevices.userId, waiting), eq(pushDevices.remind, true)));
+  let sent = 0;
+  for (const userId of new Set(devices.map(d => d.userId))) {
+    const mine = devices.filter(d => d.userId === userId);
+    const { date, hour } = localClock(now, mine[0].timeZone);
+    if (partnerQuiet(hour)) continue;
+    const claimed = await db.insert(pushSends).values({ userId, kind: "partner", date }).onConflictDoNothing().returning({ userId: pushSends.userId });
+    if (!claimed.length) continue;
+    const results = await sendAlerts(config, mine.map(d => d.token), partnerAlert(mine[0].locale ?? "hu", author?.name ?? ""), { collapseId: "berripop-partner", expiresAt: Math.floor(now.getTime() / 1000) + 6 * 3600 });
+    if (results.some(r => r.ok)) sent++;
+  }
+  return sent;
 }
 
 /** A check-in this recent still says something about the member's mood this morning. */

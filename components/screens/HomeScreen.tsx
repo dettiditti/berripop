@@ -74,6 +74,8 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
   const key = greetingKey(view);
   const daily = view.dailyQuestion;
   const members = circle?.members ?? [];
+  // Members who shared today's answer that this member has not answered yet (its words stay locked).
+  const waiting = view.dailyRef ? view.sharedFor(view.dailyRef).filter(a => a.locked) : [];
   const together = members.length > 1;
   const memberTone = (id: string) => TONES[members.findIndex(m => m.id === id) % TONES.length];
   const step = recommendNext(view, assessmentStatus, journeyBuilding);
@@ -188,6 +190,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
                   <span>{t(h.participation, { done: circle.daily.completedBy.length, total: members.length })}</span>
                 </div>
               )}
+              {waiting.length > 0 && <p className="waiting-for-you">{waiting.length === 1 ? t(h.waitingForYou, { name: view.memberName(waiting[0].authorId) }) : t(h.waitingForYouMany, { n: waiting.length })}</p>}
               <div className="quest-card-meta">
                 <span className="pill"><Clock size={14} /> {plural(d.common.minutesShort, daily.minutes)}</span>
                 <span className="pill"><Lock size={14} /> {d.home.quest.privateByDefault}</span>

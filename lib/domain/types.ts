@@ -47,6 +47,8 @@ export type SharedAnswerDTO = {
   reflection: string;
   sharedAt: string;
   reactions: ReactionSummary;
+  /** Set until this member answers the same question: the words are left out (empty). */
+  locked?: true;
 };
 
 export type CustomQuestionDTO = {

@@ -123,6 +123,19 @@ export default function QuestionDetail({ view, run, notify, startQuest, question
             <ul className="shared-list">
               {shared.map(a => {
                 const name = view.memberName(a.authorId);
+                if (a.locked) return (
+                  <li key={a.id} className="card shared-item shared-item--locked">
+                    <div className="shared-answer">
+                      <span className="avatar avatar--sm tone-coral">{name[0]?.toUpperCase() ?? "?"}</span>
+                      <div className="shared-body">
+                        <strong>{name}</strong>
+                        <div className="shared-blur" aria-hidden><span /><span /><span /></div>
+                        <p className="shared-locked-note"><Lock size={13} aria-hidden /> {t(q.lockedShared, { name })}</p>
+                      </div>
+                    </div>
+                    {!mine && !lockedJourney && <button className="btn btn--primary btn--sm" onClick={() => startQuest(questionRef, contextFor(questionRef, view))}>{q.answerToSee}</button>}
+                  </li>
+                );
                 return (
                   <li key={a.id} className="card shared-item">
                     <div className="shared-answer">
