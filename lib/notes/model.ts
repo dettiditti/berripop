@@ -42,3 +42,13 @@ export function colorAllowed(color: NoteColor, premium: boolean): boolean {
 export function notesLeft(premium: boolean, sentThisWeek: number): number | null {
   return premium ? null : Math.max(0, FREE_NOTES_PER_WEEK - sentThisWeek);
 }
+
+/** Free members may answer each new note once; answering a reply needs Premium. */
+export function freeReplyAllowed(newNotesReceived: number, repliesSent: number): boolean {
+  return newNotesReceived > repliesSent;
+}
+
+/** Whether the Reply button on an incoming note is open, or leads to Premium. */
+export function canReplyTo(note: { isReply?: boolean }, premium: boolean): boolean {
+  return premium || !note.isReply;
+}

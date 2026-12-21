@@ -2,7 +2,7 @@ import "server-only";
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import { getDb } from "../db";
 import { loveNotes, users } from "../db/schema";
-import { colorAllowed, isNoteColor, isNoteEmoji, markAllowed, NOTE_MAX, notesLeft, type NoteColor, type NoteEmoji } from "../notes/model";
+import { colorAllowed, freeReplyAllowed, isNoteColor, isNoteEmoji, markAllowed, NOTE_MAX, notesLeft, type NoteColor, type NoteEmoji } from "../notes/model";
 import { getUserEntitlements } from "./entitlements";
 import { roleIn } from "./membership";
 import { pushNoteArrived } from "./push";
@@ -66,6 +66,14 @@ export async function sendNote(userId: string, input: { circleId?: unknown; toId
     // A reply answers a note this member got from them.
     const [got] = await db.select({ id: loveNotes.id }).from(loveNotes).where(and(eq(loveNotes.toId, userId), eq(loveNotes.fromId, toId), eq(loveNotes.circleId, circleId))).limit(1);
     if (!got) return { ok: false, error: "invalid" };
+    // Free: one reply per new note they sent; answering a reply is Premium.
+    if (!premium) {
+      const [[gotNew], [replied]] = await Promise.all([
+        db.select({ n: count() }).from(loveNotes).where(and(eq(loveNotes.toId, userId), eq(loveNotes.fromId, toId), eq(loveNotes.isReply, false))),
+        db.select({ n: count() }).from(loveNotes).where(and(eq(loveNotes.fromId, userId), eq(loveNotes.toId, toId), eq(loveNotes.isReply, true))),
+      ]);
+      if (!freeReplyAllowed(Number(gotNew?.n ?? 0), Number(replied?.n ?? 0))) return { ok: false, error: "premium" };
+    }
   } else if (notesLeft(premium, await sentThisWeek(userId)) === 0) {
     return { ok: false, error: "limit" };
   }

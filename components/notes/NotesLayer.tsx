@@ -6,6 +6,7 @@ import type { AccountDTO, CircleDTO } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
 import { closeNoteAction, keepNoteAction, notesStateAction, sendNoteAction } from "@/lib/server/actions";
 import type { NotesState } from "@/lib/server/notes";
+import { canReplyTo } from "@/lib/notes/model";
 import AppStorePaywall from "../billing/AppStorePaywall";
 import { Sheet } from "../Modals";
 import { useNativeApp } from "../useNativeApp";
@@ -84,7 +85,7 @@ export default function NotesLayer({ circle, account, hold, notify, children }: 
     <NotesContext.Provider value={value}>
       {children}
       {note && !hold && !compose && !upgrade && (
-        <NoteBanner key={note.id} note={note} premium={premium} onClose={() => void close(note.id)} onReply={() => setCompose({ reply: true })} onKeep={() => void keep(note.id)} />
+        <NoteBanner key={note.id} note={note} premium={premium} onClose={() => void close(note.id)} onReply={() => canReplyTo(note, premium) ? setCompose({ reply: true }) : setUpgrade(true)} onKeep={() => void keep(note.id)} />
       )}
       {compose && (replyTo || others.length > 0) && (
         <NoteComposer recipients={replyTo ?? others} initialTo={compose.toId} premium={premium} left={state?.left ?? (premium ? null : 1)} reply={!!replyTo} busy={busy}

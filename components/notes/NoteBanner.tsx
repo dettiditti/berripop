@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Archive, Lock, Reply, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
-import type { NoteColor, NoteEmoji } from "@/lib/notes/model";
+import { canReplyTo, type NoteColor, type NoteEmoji } from "@/lib/notes/model";
 import NoteMark from "./NoteMark";
 
 export type IncomingNote = { id: string; from: string; text: string; color: NoteColor; emoji: NoteEmoji; isReply?: boolean };
@@ -39,7 +39,7 @@ export default function NoteBanner({ note, premium, initiallyOpen = false, onClo
         <NoteMark mark={note.emoji} big />
         <p>{note.text}</p>
         <div className="note-actions">
-          <button type="button" className="btn btn--white btn--sm" onClick={onReply}><Reply size={15} aria-hidden /> {c.reply}</button>
+          <button type="button" className="btn btn--white btn--sm" onClick={onReply}>{canReplyTo(note, premium) ? <Reply size={15} aria-hidden /> : <Lock size={14} aria-hidden />} {c.reply}</button>
           <button type="button" className="btn btn--ghost btn--sm" onClick={onKeep}>{premium ? <Archive size={15} aria-hidden /> : <Lock size={14} aria-hidden />} {c.keep}</button>
         </div>
       </div>
