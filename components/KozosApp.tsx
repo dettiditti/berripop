@@ -25,6 +25,7 @@ import AccountMenu from "./AccountMenu";
 import { AiConsentProvider, useAiConsent } from "./AiConsent";
 import AssessmentFlow from "./assessment/AssessmentFlow";
 import StartOffer, { startOfferDue } from "./billing/StartOffer";
+import NotesLayer from "./notes/NotesLayer";
 import BottomNavigation, { TABS, type Tab } from "./BottomNavigation";
 import BerripopCelebration, { type NextStep } from "./berripop/BerripopCelebration";
 import BerripopMascot from "./berripop/BerripopMascot";
@@ -551,6 +552,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
 
   return (
     <OfferContext.Provider value={offerRules}>
+    <NotesLayer circle={circle ?? null} account={snapshot.account} notify={notify} hold={askReminder || startOffer || !!quest || !!reward || !!nextCelebration || composerOpen}>
     <div className={`app${winter ? " app--winter" : ""}`}>
       <BottomNavigation active={tab} onChange={go} hidden={relationshipEnabled ? [] : ["relationship"]} />
       <div className="app-topbar"><AccountMenu /></div>
@@ -653,6 +655,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
       {toast && <Toast key={toast.id} message={toast.message} />}
       {nextCelebration && !quest && !reward && <Celebration key={`${nextCelebration.kind}:${nextCelebration.id}`} item={nextCelebration} onDone={finishCelebration} />}
     </div>
+    </NotesLayer>
     </OfferContext.Provider>
   );
 }

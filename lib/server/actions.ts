@@ -43,6 +43,7 @@ import type { PushPrefs } from "../push/schedule";
 import { getMemberProfile, setMemberProfile } from "./profile";
 import type { MemberProfile } from "../profile/model";
 import * as service from "./service";
+import { closeNote, keepNote, noteBox, notesState, removeKeptNote, sendNote } from "./notes";
 import { requireUserId } from "./session";
 import { startPremiumTrial } from "./trial";
 import { recordApplePurchase, type AppleResult } from "./apple";
@@ -960,4 +961,41 @@ export async function tomorrowQuestionAction(): Promise<{ ok: true; ref: string 
   } catch {
     return { ok: false };
   }
+}
+
+/* ---------- Love notes (lib/server/notes) ---------- */
+
+const signedOut = { ok: false as const, error: "unauthorized" as const };
+
+export async function notesStateAction() {
+  const userId = await requireUserId();
+  return userId ? notesState(userId) : null;
+}
+
+export async function sendNoteAction(input: { circleId: string; toId: string; text: string; color: string; emoji: string; reply?: boolean }) {
+  const userId = await requireUserId();
+  return userId ? sendNote(userId, input) : signedOut;
+}
+
+export async function closeNoteAction(noteId: string) {
+  const userId = await requireUserId();
+  return userId ? closeNote(userId, noteId) : null;
+}
+
+export async function keepNoteAction(noteId: string) {
+  const userId = await requireUserId();
+  if (!userId) return signedOut;
+  const r = await keepNote(userId, noteId);
+  if (r.ok) await track(userId, "note_kept");
+  return r;
+}
+
+export async function noteBoxAction() {
+  const userId = await requireUserId();
+  return userId ? noteBox(userId) : [];
+}
+
+export async function removeKeptNoteAction(noteId: string) {
+  const userId = await requireUserId();
+  return userId ? removeKeptNote(userId, noteId) : [];
 }

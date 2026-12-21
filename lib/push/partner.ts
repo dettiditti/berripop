@@ -19,3 +19,12 @@ export function partnerAlert(locale: string, name: string): { title: string; bod
   }
   return { title: first ? `${first} válaszolt 💜` : "Válaszoltak a körödben 💜", body: "Válaszolj te is a közös kérdésre, és megnézheted, mit írt." };
 }
+
+/** "Bence sent you a note": the sender's name only; the note itself stays a surprise in the app. */
+export function noteAlert(locale: string, name: string, reply: boolean): { title: string; body: string } {
+  const who = name.trim().replace(/\s+/g, " ").slice(0, 30);
+  if (locale === "en") {
+    return { title: `${who || "Someone"} ${reply ? "replied to your note" : "sent you a note"} 💌`, body: "Open Berripop to unwrap it." };
+  }
+  return { title: `${who || "Valaki"} ${reply ? "válaszolt a cetlidre" : "cetlit küldött"} 💌`, body: "Nyisd meg a Berripopot, és bontsd ki." };
+}

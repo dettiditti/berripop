@@ -12,6 +12,7 @@ import BerripopMascot from "../berripop/BerripopMascot";
 import UpgradePrompt from "../billing/UpgradePrompt";
 import Feed from "../Feed";
 import { Confirm } from "../Modals";
+import { useNotes } from "../notes/NotesLayer";
 import type { ScreenProps } from "./types";
 
 export default function CircleScreen({ view, run, notify, go, openQuestion, onInvite, openJourney }: ScreenProps) {
@@ -21,6 +22,7 @@ export default function CircleScreen({ view, run, notify, go, openQuestion, onIn
   const [name, setName] = useState(circle?.name ?? "");
   const [newName, setNewName] = useState("");
   const [code, setCode] = useState("");
+  const notes = useNotes();
   // Közös út without a circle shows the setup instead (see the app shell).
   if (!circle) return null;
   const isOwner = circle.role === "owner";
@@ -58,6 +60,7 @@ export default function CircleScreen({ view, run, notify, go, openQuestion, onIn
             </li>
           ))}
         </ul>
+        {notes.canSend && <button type="button" className="btn btn--primary btn--block" onClick={() => notes.openComposer()}>💌 {d.notes.sendCta}</button>}
         <button className="btn btn--coral btn--block" onClick={onInvite}><UserPlus size={18} /> {c.invite}</button>
       </section>
 

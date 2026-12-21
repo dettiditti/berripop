@@ -752,7 +752,7 @@ export const pushDevices = pgTable("push_devices", {
  */
 export const pushSends = pgTable("push_sends", {
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  kind: text("kind", { enum: ["thought", "remind", "email", "trial", "partner"] }).notNull(),
+  kind: text("kind", { enum: ["thought", "remind", "email", "trial", "partner", "note"] }).notNull(),
   date: text("date").notNull(),
   sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
 }, t => [primaryKey({ columns: [t.userId, t.kind, t.date] })]);
@@ -769,3 +769,24 @@ export const appWaitlist = pgTable("app_waitlist", {
   consentVersion: text("consent_version").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Love notes ("cetli", lib/notes): a short note from one circle member to
+ * another. The text is encrypted. A note lives until its reader closes it;
+ * only a note they keep (Premium "Megtartom") stays, in their note box.
+ */
+export const loveNotes = pgTable("love_notes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  circleId: uuid("circle_id").notNull().references(() => circles.id, { onDelete: "cascade" }),
+  fromId: text("from_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  toId: text("to_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  text: encryptedText("text").notNull(),
+  color: text("color").notNull(),
+  emoji: text("emoji").notNull(),
+  /** Set on a reply: replies are free and never count towards the weekly note. */
+  isReply: boolean("is_reply").notNull().default(false),
+  /** Kept by the reader in their note box (Premium). */
+  kept: boolean("kept").notNull().default(false),
+  openedAt: timestamp("opened_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [index("love_notes_to_idx").on(t.toId, t.createdAt), index("love_notes_from_idx").on(t.fromId, t.createdAt)]);

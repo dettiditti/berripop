@@ -1,4 +1,5 @@
 import "server-only";
+import { exportNotes } from "./notes";
 import { clerkClient } from "@clerk/nextjs/server";
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { getDb } from "../db";
@@ -77,6 +78,7 @@ export async function exportAccount(userId: string) {
     db.select({ year: adventWindows.year, day: adventWindows.day, gift: adventWindows.gift, openedAt: adventWindows.openedAt }).from(adventWindows).where(eq(adventWindows.userId, userId)),
   ]);
   const habitHistory = await exportHabits(userId);
+  const notes = await exportNotes(userId);
   return {
     exportedAt: new Date().toISOString(),
     account: { id: userId, displayName: user?.displayName ?? "", ageRange: user?.ageRange ?? null, gender: user?.gender ?? null, createdAt: user?.createdAt ?? null, language: prefs?.locale ?? null },
@@ -98,6 +100,8 @@ export async function exportAccount(userId: string) {
     dailyCheckins: checkins,
     /** Daily habits (also removed ones) and the days each was ticked. */
     habits: habitHistory,
+    /** Love notes: the ones you sent, and the ones you kept in your note box. */
+    loveNotes: notes,
     /** Phones with the daily reminder on (the device token itself is left out). */
     reminderPhones: phones,
     legalRecords: legal,

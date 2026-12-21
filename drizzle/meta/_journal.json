@@ -176,6 +176,13 @@
       "when": 1797250283324,
       "tag": "0024_berri_born_on",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797846779710,
+      "tag": "0025_love_notes",
+      "breakpoints": true
     }
   ]
 }

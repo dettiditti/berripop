@@ -14,7 +14,7 @@ import { apnsConfig, sendAlerts } from "../push/apns";
 import { runPushJob, type PushRunResult, type PushStore } from "../push/job";
 import { isDeviceToken } from "../push/reminder";
 import { cleanPrefs, cleanTimeZone, localClock, type PushPrefs } from "../push/schedule";
-import { partnerAlert, partnerQuiet } from "../push/partner";
+import { noteAlert, partnerAlert, partnerQuiet } from "../push/partner";
 
 /*
  * Privacy rule for this file: the notification job reads only that something
@@ -124,6 +124,25 @@ export async function pushPartnerAnswered(circleId: string, authorId: string, qu
     if (results.some(r => r.ok)) sent++;
   }
   return sent;
+}
+
+/**
+ * A love note (or a reply) arrived: one alert to the reader's phones, with the
+ * sender's name only, never the note. Not at night (it waits in the app).
+ */
+export async function pushNoteArrived(fromId: string, toId: string, reply: boolean, now = new Date()): Promise<number> {
+  const config = apnsConfig();
+  if (!config) return 0;
+  const db = getDb();
+  const [devices, [author]] = await Promise.all([
+    db.select({ token: pushDevices.token, timeZone: pushDevices.timeZone, locale: userPrefs.locale })
+      .from(pushDevices).leftJoin(userPrefs, eq(userPrefs.userId, pushDevices.userId))
+      .where(and(eq(pushDevices.userId, toId), eq(pushDevices.remind, true))),
+    db.select({ name: users.displayName }).from(users).where(eq(users.id, fromId)).limit(1),
+  ]);
+  if (!devices.length || partnerQuiet(localClock(now, devices[0].timeZone).hour)) return 0;
+  const results = await sendAlerts(config, devices.map(d => d.token), noteAlert(devices[0].locale ?? "hu", author?.name ?? "", reply), { collapseId: "berripop-note", expiresAt: Math.floor(now.getTime() / 1000) + 12 * 3600 });
+  return results.filter(r => r.ok).length;
 }
 
 /** A check-in this recent still says something about the member's mood this morning. */

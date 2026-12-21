@@ -329,6 +329,8 @@
 .lp--dark .lp2-ph-tabs i { border-radius: 0.45em; background: #1e1928 }
 .lp--dark .lp2-ph-tabs i.is-on { background: var(--purple) }
 .lp--dark .lp2-spot-copy .lp2-spot-note { border-left: 4px solid var(--purple); border-radius: 4px 14px 14px 4px; background: var(--lp-lilac); color: var(--ink) }
+.lp--dark .love-note--night .btn--ghost, .lp--dark .love-note--berry .btn--ghost { color: #ffffff }
+.lp--dark .note-box .btn--text { color: inherit }
 
 /* Landing: night (hand-tuned in scripts/build-landing-dark.mjs) */
 html:has(.lp--dark), html:has(.lp--dark) body { color-scheme: dark; background: #16121f; }

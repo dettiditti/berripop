@@ -17,6 +17,7 @@ import StreakIndicator from "../StreakIndicator";
 import XPProgress from "../XPProgress";
 import MilestonesSection from "../profile/MilestonesSection";
 import BerriKnows from "../profile/BerriKnows";
+import NoteBox from "../notes/NoteBox";
 import type { ScreenProps } from "./types";
 
 export default function ProfileScreen({ view, run, notify, go, milestoneCounts, relationshipEnabled, berriKnowsOpen = false, setBerriKnowsOpen }: ScreenProps) {
@@ -49,6 +50,8 @@ export default function ProfileScreen({ view, run, notify, go, milestoneCounts, 
 
       <SubscriptionCard account={view.snapshot.account} notify={notify} />
       <WeeklySummaryCard account={view.snapshot.account} circleId={circle?.id ?? null} notify={notify} />
+
+      <NoteBox />
 
       <div className="card card--tight"><XPProgress xp={view.xp} /></div>
       <StreakIndicator streak={view.streak} variant="card" />
