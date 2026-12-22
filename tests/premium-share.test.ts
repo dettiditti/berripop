@@ -51,6 +51,13 @@ describe("one subscription for two", () => {
     for (const f of ["lib/server/billing.ts", "lib/server/account.ts"]) expect(readFileSync(f, "utf8")).not.toContain("getUserEntitlements");
   });
 
+  it("inside the app the invite button opens the invite, a link to the same page would do nothing", () => {
+    for (const f of ["components/screens/ProfileScreen.tsx", "components/screens/HomeScreen.tsx"]) {
+      expect(readFileSync(f, "utf8")).toMatch(/<(SubscriptionCard|PremiumShare) [^>]*onInvite=\{onInvite\}/);
+    }
+    expect(readFileSync("components/billing/SubscriptionCard.tsx", "utf8")).toContain("<PremiumShare notify={notify} onInvite={onInvite} />");
+  });
+
   it("the notification names the payer only", () => {
     expect(sharedAlert("hu", "Bence").title).toBe("Bence Premiumot adott neked 💜");
     expect(sharedAlert("en", "").title).toContain("Your partner");

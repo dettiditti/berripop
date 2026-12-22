@@ -66,6 +66,7 @@ export function PremiumShareView({ state, card = false, onPick, onInvite, onLate
       ) : people.length === 0 ? (
         <>
           <p>{c.alone}</p>
+          {/* The link only works from another page (Settings): inside the app it would stay on the same screen. */}
           {onInvite ? <button type="button" className="btn btn--primary btn--sm" onClick={onInvite}>{c.invite}</button>
             : <Link className="btn btn--primary btn--sm" href="/?tab=circle">{c.invite}</Link>}
         </>

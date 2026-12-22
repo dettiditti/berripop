@@ -20,7 +20,7 @@ import BerriKnows from "../profile/BerriKnows";
 import NoteBox from "../notes/NoteBox";
 import type { ScreenProps } from "./types";
 
-export default function ProfileScreen({ view, run, notify, go, milestoneCounts, relationshipEnabled, berriKnowsOpen = false, setBerriKnowsOpen }: ScreenProps) {
+export default function ProfileScreen({ onInvite, view, run, notify, go, milestoneCounts, relationshipEnabled, berriKnowsOpen = false, setBerriKnowsOpen }: ScreenProps) {
   const { d, t, num } = useI18n();
   const { signOut } = useClerk();
   const pr = d.profile;
@@ -48,7 +48,7 @@ export default function ProfileScreen({ view, run, notify, go, milestoneCounts, 
 
       <LanguageSelector onChanged={notify} persist />
 
-      <SubscriptionCard account={view.snapshot.account} notify={notify} />
+      <SubscriptionCard account={view.snapshot.account} notify={notify} onInvite={onInvite} />
       <WeeklySummaryCard account={view.snapshot.account} circleId={circle?.id ?? null} notify={notify} />
 
       <NoteBox />

@@ -18,7 +18,7 @@ import { canShare, isShared } from "@/lib/billing/share";
  * Store (never a link to the website's checkout); on the website a plan bought
  * in the App Store is managed in Apple's settings, not in the billing portal.
  */
-export default function SubscriptionCard({ account, notify }: { account: AccountDTO; notify: (m: string) => void }) {
+export default function SubscriptionCard({ account, notify, onInvite }: { account: AccountDTO; notify: (m: string) => void; onInvite?: () => void }) {
   const { d, t, date } = useI18n();
   const s = d.billing.settings;
   const ent = account.entitlements;
@@ -52,7 +52,7 @@ export default function SubscriptionCard({ account, notify }: { account: Account
         {ent.interval && <div><dt>{s.interval}</dt><dd>{s.intervals[ent.interval]}</dd></div>}
       </dl>
       {shared && <p className="muted">{t(s.sharedFrom, { name: ent.sharedFrom || s.sharedSomeone })}</p>}
-      {canShare(ent) && <PremiumShare notify={notify} />}
+      {canShare(ent) && <PremiumShare notify={notify} onInvite={onInvite} />}
       {ent.paymentIssue && <p className="sub-warning" role="status"><AlertTriangle size={15} /> {s.paymentIssue}</p>}
       {paid && periodEnd && <p className="muted">{ent.cancelAtPeriodEnd ? t(s.endsOn, { date: periodEnd }) : t(s.renews, { date: periodEnd })}</p>}
       {ent.ended && <p className="muted">{s.ended}</p>}
