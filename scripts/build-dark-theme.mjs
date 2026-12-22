@@ -26,12 +26,12 @@ const SKIP_SELECTOR = /(^|[\s,>+~(])\.(lp|legal|landing|pricing|welcome)[-_a-z0-
 
 /**
  * Artwork and colourful moments that look the same day and night: Berri's
- * intro and welcome, the purple celebrations, the advent house, Berri's world,
+ * intro and welcome, the purple daily spark, the advent house, Berri's world,
  * the white buttons on them. Their rules are repeated with the light colours
  * unchanged (to keep the cascade); theme-dark-overrides.css gives them the light tokens.
  */
-export const LIGHT_ISLANDS = [".berri-stage", ".streak-welcome", ".celebrate", ".celebration", ".btn--white", ".berri-video", ".berri-bowl", ".splash-berri", ".world-scene", ".mood-sticker", ".advent-door", ".advent-facade", ".advent-roof", ".advent-berri", ".advent-bow", ".advent-window", ".advent-sparkle"];
-const KEEP_SELECTOR = new RegExp(`(${LIGHT_ISLANDS.map(c => c.replace(".", "\\.")).join("|")})(?![-_a-z0-9])|\\.(celebrate|celebration|streak-welcome|world-scene)-[a-z]`);
+export const LIGHT_ISLANDS = [".berri-stage", ".streak-welcome", ".btn--white", ".berri-video", ".berri-bowl", ".splash-berri", ".world-scene", ".mood-sticker", ".advent-door", ".advent-facade", ".advent-roof", ".advent-berri", ".advent-bow", ".advent-window", ".advent-sparkle"];
+const KEEP_SELECTOR = new RegExp(`(${LIGHT_ISLANDS.map(c => c.replace(".", "\\.")).join("|")})(?![-_a-z0-9])|\\.(streak-welcome|world-scene)-[a-z]`);
 
 const TEXT = new Set(["color", "caret-color", "-webkit-text-fill-color", "text-decoration-color", "column-rule-color"]);
 const SHADOW = new Set(["box-shadow", "text-shadow", "filter", "-webkit-filter"]);

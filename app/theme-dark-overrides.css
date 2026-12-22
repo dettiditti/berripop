@@ -48,8 +48,8 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) body {
   background-image: none;
 }
 
-/* Light islands (see LIGHT_ISLANDS in scripts/build-dark-theme.mjs): the celebrations and Berri's intro keep their day colours. */
-html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.berri-stage, .streak-welcome, .celebrate, .celebration) {
+/* Light islands (see LIGHT_ISLANDS in scripts/build-dark-theme.mjs): the daily spark and Berri's intro keep their day colours. */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.berri-stage, .streak-welcome) {
   color-scheme: light;
   --cream: #fffaf5; --cream-2: #fff1de; --paper: #ffffff;
   --ink: #302943; --ink-2: #514868; --muted: #8a8199; --line: #e9e0f0;
@@ -62,3 +62,13 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.berri-stage, .st
 
 /* The chosen option of a switch (language, theme, chapters): a lifted purple tint, so it reads at a glance. */
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .segmented-option.is-active { background: var(--purple-soft); color: var(--purple-text); }
+
+/* The well-done screens (an answer, a badge, a milestone): night cards, lifted off the dimmed page. */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.celebration, .celebrate) { background: rgba(8, 5, 14, 0.66); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .celebration-card { background: var(--paper); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px rgba(0, 0, 0, 0.5); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.xp-items li, .celebration-progress, .celebration-badges) { background: #2f2740; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .celebration-xp { color: var(--sun-text); }
+
+/* Surfaces painted with the ink colour carry white text: at night the ink is light, so they become a raised plum. */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.toast, .thought-center, .milestones-filter button[aria-pressed="true"]) { background: #453a61; border-color: #5d5080; color: #fff; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .toast { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.5); }
