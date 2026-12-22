@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useClerk } from "@clerk/nextjs";
 import { useI18n } from "@/lib/i18n/client";
+import { returnPath } from "@/lib/returnPath";
 import { nativeAuth } from "@/lib/nativeBridge";
 import { nativeSignInAction } from "@/lib/server/actions";
 
@@ -70,7 +71,7 @@ export default function NativeSignIn() {
       if (!res.ok) throw new Error(res.code);
       const signIn = await clerk.client.signIn.create({ strategy: "ticket", ticket: res.ticket });
       if (signIn.status !== "complete" || !signIn.createdSessionId) throw new Error("incomplete");
-      await clerk.setActive({ session: signIn.createdSessionId, redirectUrl: "/" });
+      await clerk.setActive({ session: signIn.createdSessionId, redirectUrl: returnPath(window.location.href) });
       return;
     } catch (err) {
       if (!(err instanceof Error && /cancel/i.test(err.message))) setError(`${s.failed} (${errorCode(err)})`);
