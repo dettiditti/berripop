@@ -37,3 +37,10 @@ export function joinedAlert(locale: string, name: string, gifted: boolean): { ti
   }
   return { title: `${who || "Valaki"} csatlakozott hozzád 💜`, body: gifted ? "Ajándékba kaptál 3 nap Premiumot. Küldj neki egy első cetlit!" : "Küldj neki egy első cetlit!" };
 }
+
+/** "Bence gave you Premium": the payer's name only. */
+export function sharedAlert(locale: string, name: string): { title: string; body: string } {
+  const who = name.trim().replace(/\s+/g, " ").slice(0, 30);
+  if (locale === "en") return { title: `${who || "Your partner"} gave you Premium 💜`, body: "You have it from their subscription, there is nothing to pay." };
+  return { title: `${who || "A párod"} Premiumot adott neked 💜`, body: "Az előfizetéséből jár, neked nem kell fizetned érte." };
+}

@@ -11,10 +11,12 @@ describe("account deletion rules", () => {
     expect(isDeleteConfirmation(undefined)).toBe(false);
   });
   it("blocks deletion while a subscription would keep renewing", () => {
-    expect(deletionBlock({ plan: "premium", cancelAtPeriodEnd: false })).toBe("active_subscription");
-    expect(deletionBlock({ plan: "premium", cancelAtPeriodEnd: true })).toBeNull();
-    expect(deletionBlock({ plan: "premium_plus", cancelAtPeriodEnd: false })).toBe("active_subscription");
-    expect(deletionBlock({ plan: "premium_plus", cancelAtPeriodEnd: true })).toBeNull();
-    expect(deletionBlock({ plan: "free", cancelAtPeriodEnd: false })).toBeNull();
+    expect(deletionBlock({ plan: "premium", status: "active", cancelAtPeriodEnd: false })).toBe("active_subscription");
+    expect(deletionBlock({ plan: "premium", status: "active", cancelAtPeriodEnd: true })).toBeNull();
+    expect(deletionBlock({ plan: "premium_plus", status: "active", cancelAtPeriodEnd: false })).toBe("active_subscription");
+    expect(deletionBlock({ plan: "premium_plus", status: "active", cancelAtPeriodEnd: true })).toBeNull();
+    // Premium from a partner is not a subscription of their own.
+    expect(deletionBlock({ plan: "premium", status: "shared", cancelAtPeriodEnd: false })).toBeNull();
+    expect(deletionBlock({ plan: "free", status: "none", cancelAtPeriodEnd: false })).toBeNull();
   });
 });

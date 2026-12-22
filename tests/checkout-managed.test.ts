@@ -35,7 +35,7 @@ vi.mock("../lib/billing/stripe", () => ({
   }),
 }));
 let entitlements = entitlementsFrom(null);
-vi.mock("../lib/server/entitlements", () => ({ getUserEntitlements: async () => entitlements }));
+vi.mock("../lib/server/entitlements", () => ({ ownEntitlements: async () => entitlements }));
 vi.mock("../lib/db", () => ({
   getDb: () => ({
     select: () => ({ from: () => ({ where: () => ({ limit: async () => [{ userId: "user_a", stripeCustomerId: "cus_a", stripeSubscriptionId: "sub_1" }] }) }) }),

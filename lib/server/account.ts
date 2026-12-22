@@ -1,5 +1,6 @@
 import "server-only";
 import { exportNotes } from "./notes";
+import { exportShares } from "./share";
 import { clerkClient } from "@clerk/nextjs/server";
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { getDb } from "../db";
@@ -12,7 +13,7 @@ import { exportJournal } from "./journal";
 import { exportThoughts } from "./thought";
 import { exportRelationship } from "./relationship";
 import { liveRenewalCheck, stopRenewal } from "./billing";
-import { getUserEntitlements } from "./entitlements";
+import { ownEntitlements } from "./entitlements";
 import { invoicesForUser } from "./invoicing";
 
 /*
@@ -79,6 +80,7 @@ export async function exportAccount(userId: string) {
   ]);
   const habitHistory = await exportHabits(userId);
   const notes = await exportNotes(userId);
+  const shares = await exportShares(userId);
   return {
     exportedAt: new Date().toISOString(),
     account: { id: userId, displayName: user?.displayName ?? "", ageRange: user?.ageRange ?? null, gender: user?.gender ?? null, createdAt: user?.createdAt ?? null, language: prefs?.locale ?? null },
@@ -102,6 +104,8 @@ export async function exportAccount(userId: string) {
     habits: habitHistory,
     /** Love notes: the ones you sent, and the ones you kept in your note box. */
     loveNotes: notes,
+    /** One subscription for two: Premium you gave to someone, or got from someone. */
+    sharedPremium: shares,
     /** Phones with the daily reminder on (the device token itself is left out). */
     reminderPhones: phones,
     legalRecords: legal,
@@ -147,7 +151,7 @@ export async function deleteAccountAndLogin(userId: string, confirmation: unknow
  * Safe to repeat; an already deleted member is a no-op.
  */
 export async function deleteAccountForRemovedLogin(userId: string): Promise<void> {
-  if (deletionBlock(await getUserEntitlements(userId))) await stopRenewal(userId);
+  if (deletionBlock(await ownEntitlements(userId))) await stopRenewal(userId);
   await purgeAccount(userId);
 }
 

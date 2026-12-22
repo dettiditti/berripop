@@ -9,6 +9,8 @@ import { useI18n } from "@/lib/i18n/client";
 import { openBillingPortalAction } from "@/lib/server/actions";
 import { useNativeApp } from "../useNativeApp";
 import AppStorePaywall from "./AppStorePaywall";
+import PremiumShare from "./PremiumShare";
+import { canShare, isShared } from "@/lib/billing/share";
 
 /**
  * Current plan, status and billing management. Shows only what Stripe or
@@ -24,6 +26,7 @@ export default function SubscriptionCard({ account, notify }: { account: Account
   const inApp = useNativeApp();
   const periodEnd = ent.currentPeriodEnd ? date(ent.currentPeriodEnd.slice(0, 10), "long") : null;
   const statusLabel = s.statuses[ent.status as keyof typeof s.statuses] ?? ent.status;
+  const shared = isShared(ent);
   const paid = isPaidPlan(ent.plan);
   const planName = ent.plan === "premium_plus" ? d.billing.plusName : ent.plan === "premium" ? d.billing.premiumName : d.billing.freeName;
 
@@ -48,6 +51,8 @@ export default function SubscriptionCard({ account, notify }: { account: Account
         <div><dt>{s.status}</dt><dd>{statusLabel}</dd></div>
         {ent.interval && <div><dt>{s.interval}</dt><dd>{s.intervals[ent.interval]}</dd></div>}
       </dl>
+      {shared && <p className="muted">{t(s.sharedFrom, { name: ent.sharedFrom || s.sharedSomeone })}</p>}
+      {canShare(ent) && <PremiumShare notify={notify} />}
       {ent.paymentIssue && <p className="sub-warning" role="status"><AlertTriangle size={15} /> {s.paymentIssue}</p>}
       {paid && periodEnd && <p className="muted">{ent.cancelAtPeriodEnd ? t(s.endsOn, { date: periodEnd }) : t(s.renews, { date: periodEnd })}</p>}
       {ent.ended && <p className="muted">{s.ended}</p>}
@@ -61,11 +66,11 @@ export default function SubscriptionCard({ account, notify }: { account: Account
         <small className="muted">{t(s.aiUsage, { used: account.ai.used, limit: account.ai.limit })} · {t(s.aiResets, { date: date(account.ai.resets) })}</small>
       </div>
 
-      {inApp && <AppStorePaywall account={account} notify={notify} />}
+      {inApp && !shared && <AppStorePaywall account={account} notify={notify} />}
       {!inApp && ent.source === "apple" && <p className="muted">{d.billing.appStore.appleManaged}</p>}
-      {!inApp && ent.source !== "apple" && <div className="row-gap">
+      {!inApp && ent.source !== "apple" && (!shared || account.hasBillingCustomer) && <div className="row-gap">
         {ent.plan === "free" && <Link className="btn btn--primary btn--sm" href="/pricing?from=profile"><Sparkles size={16} /> {s.upgrade}</Link>}
-        {paid && <Link className="btn btn--ghost btn--sm" href="/pricing?from=profile">{s.changePlan}</Link>}
+        {paid && !shared && <Link className="btn btn--ghost btn--sm" href="/pricing?from=profile">{s.changePlan}</Link>}
         {account.hasBillingCustomer && <button className="btn btn--ghost btn--sm" disabled={busy} onClick={portal}>{s.manage}</button>}
       </div>}
     </section>

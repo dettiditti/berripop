@@ -95,7 +95,7 @@ const subs: Record<string, Parameters<typeof entitlementsFrom>[0]> = {
   user_paying: { status: "active", planId: "premium", interval: "month", currentPeriodEnd: new Date("2026-11-27T00:00:00Z"), cancelAtPeriodEnd: false },
   user_ending: { status: "active", planId: "premium", interval: "month", currentPeriodEnd: new Date("2026-11-27T00:00:00Z"), cancelAtPeriodEnd: true },
 };
-vi.mock("../lib/server/entitlements", () => ({ getUserEntitlements: async (id: string) => entitlementsFrom(subs[id] ?? null) }));
+vi.mock("../lib/server/entitlements", () => ({ ownEntitlements: async (id: string) => entitlementsFrom(subs[id] ?? null) }));
 const stopRenewal = vi.fn();
 // Stripe's live answer per member; the mirror above can disagree (user_stale).
 const live: Record<string, "clear" | "renewing" | "unknown"> = { user_paying: "renewing", user_stale: "renewing" };

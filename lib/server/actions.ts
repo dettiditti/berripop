@@ -48,6 +48,7 @@ import { requireUserId } from "./session";
 import { startPremiumTrial } from "./trial";
 import { recordApplePurchase, type AppleResult } from "./apple";
 import { APPLE_PRODUCT_IDS } from "../billing/apple";
+import { setShare, shareState, type ShareResult, type ShareState } from "./share";
 import { appAccountToken } from "../billing/apple-token";
 import { joinWaitlist } from "./waitlist";
 import { nativeSignIn, type NativeSignInResult } from "./nativeSignIn";
@@ -121,6 +122,19 @@ export async function startTrialAction(source?: string) {
   if (isNativeApp((await headers()).get("user-agent"))) return { ok: false as const, error: "in_app" as const };
   if ((await legal.getLegalStatus(userId)).terms !== "granted") return { ok: false as const, error: "terms_required" as const };
   return startPremiumTrial(userId, new Date(), typeof source === "string" && (RELATIONSHIP_CONTEXTS.has(source) || source === "start") ? source : undefined);
+}
+
+/** One subscription for two: who the member's plan also covers (null without a plan of their own). */
+export async function premiumShareAction(): Promise<ShareState | null> {
+  const userId = await requireUserId();
+  return userId ? shareState(userId) : null;
+}
+
+/** Gives Premium to one person from the member's circles, or takes it back (null). */
+export async function setPremiumShareAction(partnerId: string | null): Promise<ShareResult | { ok: false; error: "unauthorized" }> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false, error: "unauthorized" };
+  return setShare(userId, partnerId);
 }
 
 /** Premium ⇄ Premium Plus for a member who already pays (Stripe Customer Portal confirmation). */

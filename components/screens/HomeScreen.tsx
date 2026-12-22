@@ -40,6 +40,8 @@ import BerriHome from "../world/BerriHome";
 import WeeklyRecap from "../WeeklyRecap";
 import XPProgress from "../XPProgress";
 import GiftCard from "../GiftCard";
+import PremiumShare from "../billing/PremiumShare";
+import { canShare } from "@/lib/billing/share";
 import { useNotes } from "../notes/NotesLayer";
 import type { ScreenProps } from "./types";
 
@@ -158,6 +160,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} popup />
       <BerriGrowth growth={view.snapshot.berriGrowth} run={run} notify={notify} />
 
+      {canShare(view.snapshot.account.entitlements) && <PremiumShare nudgeFor={view.me.id} notify={notify} onInvite={onInvite} />}
       <GiftCard account={view.snapshot.account} />
       <TrialEnding account={view.snapshot.account} />
 

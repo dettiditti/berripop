@@ -5,7 +5,7 @@ import { entitlementGrants } from "../db/schema";
 import { COUPLE_GIFT, coupleGiftFrom, PREMIUM_TRIAL, trialEndsAt } from "../billing/entitlements";
 import { isPaidPlan } from "../billing/plans";
 import { track } from "./analytics";
-import { getUserEntitlements } from "./entitlements";
+import { getUserEntitlements, ownEntitlements } from "./entitlements";
 
 /*
  * The one-time 4-day Premium trial. No card and no subscription: the server
@@ -62,7 +62,7 @@ export async function recordEndedTrials(now = new Date()): Promise<number> {
       .where(and(sql`${entitlementGrants.userId} = ${userId}`, sql`${entitlementGrants.kind} = ${PREMIUM_TRIAL}`, isNull(entitlementGrants.completedAt)))
       .returning({ userId: entitlementGrants.userId });
     if (!claimed) continue;
-    const ent = await getUserEntitlements(userId);
+    const ent = await ownEntitlements(userId);
     await track(userId, "trial_completed", { plan: ent.plan, context: isPaidPlan(ent.plan) ? "converted" : "not_converted" });
   }
   return ended.length;

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { Check, Info, Lock, Minus } from "lucide-react";
+import { isShared } from "@/lib/billing/share";
 import { isPaidPlan, PLAN_LIMITS, PLAN_QUOTAS, priceFor, quotaTotal, quotaWindow, type BillingInterval, type PaidPlanId, type PlanId } from "@/lib/billing/plans";
 import type { BuyerRegion, PublicSalesInfo } from "@/lib/billing/sales";
 import type { AccountDTO } from "@/lib/domain/types";
@@ -102,7 +103,9 @@ export default function PricingPage({ from, testMode, sales, thoughtEnabled = fa
     getSnapshotAction().then(r => { if (r.ok) setAccount(r.snapshot.account); });
   }, [isSignedIn]);
 
-  const current: PlanId | null = account?.entitlements.plan ?? null;
+  // Premium from a partner: no plan of their own, so they can still buy one.
+  const shared = !!account && isShared(account.entitlements);
+  const current: PlanId | null = shared ? null : account?.entitlements.plan ?? null;
   const paying = isPaidPlan(current);
   const c = b.compare;
   const names: Record<PlanId, string> = { free: b.freeName, premium: b.premiumName, premium_plus: b.plusName };
@@ -119,6 +122,7 @@ export default function PricingPage({ from, testMode, sales, thoughtEnabled = fa
     const l = PLAN_LIMITS[plan];
     const thought = t(l.thoughtWindow === "once" ? c.thoughtOnce : c.thoughtMonthly, { n: num(l.thoughtSessions) });
     return [
+      { label: c.forTwo, hint: c.forTwoHint, value: isPaidPlan(plan) },
       { label: c.goals, value: num(l.activeGoals) },
       { label: c.ai, hint: c.aiHint, value: num(l.aiPerPeriod) },
       { label: c.journal, value: num(l.journalAiPerPeriod) },
@@ -264,6 +268,7 @@ export default function PricingPage({ from, testMode, sales, thoughtEnabled = fa
         <span className="eyebrow">{b.pricingEyebrow}</span>
         <h1>{b.pricingTitle}</h1>
         <p>{b.pricingIntro}</p>
+        {shared && <p role="status"><strong>{t(b.settings.sharedFrom, { name: account.entitlements.sharedFrom || b.settings.sharedSomeone })}</strong></p>}
       </header>
 
       <div className="segmented pricing-toggle" role="radiogroup" aria-label={b.intervalLabel}>

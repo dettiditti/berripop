@@ -26,6 +26,8 @@ export type Entitlements = {
   trial: TrialState;
   /** The couple gift (3 days, when an invited partner joined): its end while it runs, otherwise null. */
   gift?: string | null;
+  /** Premium from a partner's subscription (lib/billing/share.ts): the partner's display name. */
+  sharedFrom?: string;
   limits: PlanLimits;
   /** Where the paid plan is bought and managed: the website (Stripe) or the App Store. Null on Free. */
   source: "stripe" | "apple" | null;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { HeartHandshake } from "lucide-react";
 import { APPLE_PRODUCTS, isAppleProduct } from "@/lib/billing/apple";
 import { isPaidPlan } from "@/lib/billing/plans";
 import { appleOutcome, type StoreUnavailable } from "@/lib/billing/purchaseOutcome";
@@ -127,6 +128,7 @@ export default function AppStorePaywall({ account, notify }: { account: AccountD
   return (
     <div className="app-store" aria-busy={!products && !failed}>
       <strong className="app-store-title">{c.title}</strong>
+      <p className="for-two"><HeartHandshake size={18} aria-hidden /> <span>{d.billing.share.pitch}</span></p>
       {failed && <p className="field-hint" role="alert">{c.unavailable}</p>}
       {!products && !failed && <p className="muted">{c.loading}</p>}
       {products && (

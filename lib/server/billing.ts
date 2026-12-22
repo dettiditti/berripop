@@ -12,7 +12,7 @@ import { getStripe, isTestMode } from "../billing/stripe";
 import { snapshotFromStripe, type SubscriptionSnapshot } from "../billing/subscription";
 import { processStripeEvent, subscriptionIdFromInvoice } from "../billing/webhook";
 import { track, trackRelationshipConversion } from "./analytics";
-import { getUserEntitlements } from "./entitlements";
+import { ownEntitlements } from "./entitlements";
 import { enqueueInvoice, enqueueReversal } from "./invoicing";
 import { recordCheckoutDisclosure } from "./legal";
 
@@ -74,7 +74,7 @@ export async function createCheckoutSession(
   if (salesProblems(salesConfig(process.env)).length) return { ok: false, error: "sales_unavailable" };
   const managed = opts.region === "abroad";
   if (managed && !managedPaymentsEnabled(process.env)) return { ok: false, error: "sales_unavailable" };
-  const ent = await getUserEntitlements(userId);
+  const ent = await ownEntitlements(userId);
   if (!priceFor(plan, interval)) return { ok: false, error: "invalid" };
   if (isPaidPlan(ent.plan)) return { ok: false, error: "already_premium" };
   const priceId = await findPriceId(stripe, plan, interval);
@@ -151,7 +151,7 @@ export async function storeSubscriptionSnapshot(snap: SubscriptionSnapshot): Pro
       updatedAt: new Date(),
     })
     .where(eq(subscriptions.userId, row.userId));
-  const after = await getUserEntitlements(row.userId);
+  const after = await ownEntitlements(row.userId);
 
   if (before.plan === "free" && isPaidPlan(after.plan)) {
     await track(row.userId, "checkout_completed", { plan: after.plan, interval: after.interval ?? undefined });
@@ -170,17 +170,17 @@ export async function storeSubscriptionSnapshot(snap: SubscriptionSnapshot): Pro
  */
 export async function confirmCheckout(userId: string, sessionId: string): Promise<{ state: "active" | "pending" | "invalid"; entitlements: Entitlements }> {
   const stripe = getStripe();
-  if (!stripe || !/^cs_/.test(sessionId)) return { state: "invalid", entitlements: await getUserEntitlements(userId) };
+  if (!stripe || !/^cs_/.test(sessionId)) return { state: "invalid", entitlements: await ownEntitlements(userId) };
   let session: Stripe.Checkout.Session;
   try {
     session = await stripe.checkout.sessions.retrieve(sessionId);
   } catch {
-    return { state: "invalid", entitlements: await getUserEntitlements(userId) };
+    return { state: "invalid", entitlements: await ownEntitlements(userId) };
   }
-  if (session.client_reference_id !== userId) return { state: "invalid", entitlements: await getUserEntitlements(userId) };
+  if (session.client_reference_id !== userId) return { state: "invalid", entitlements: await ownEntitlements(userId) };
   const subId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
   if (session.status === "complete" && subId) await syncSubscriptionFromStripe(subId);
-  const entitlements = await getUserEntitlements(userId);
+  const entitlements = await ownEntitlements(userId);
   return { state: isPaidPlan(entitlements.plan) ? "active" : "pending", entitlements };
 }
 
@@ -210,7 +210,7 @@ export async function createPortalSession(userId: string, origin: string, locale
 export async function createPlanChangeSession(userId: string, target: PaidPlanId, origin: string, locale: "hu" | "en" = "hu"): Promise<{ ok: true; url: string } | { ok: false; error: BillingError }> {
   const stripe = getStripe();
   if (!stripe) return { ok: false, error: "billing_unavailable" };
-  const ent = await getUserEntitlements(userId);
+  const ent = await ownEntitlements(userId);
   if (!isPaidPlan(ent.plan)) return { ok: false, error: "not_subscribed" };
   // Bought in the App Store: plans are changed there, not through Stripe.
   if (ent.source === "apple") return { ok: false, error: "plan_change_unavailable" };

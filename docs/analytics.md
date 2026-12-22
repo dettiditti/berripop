@@ -13,6 +13,7 @@ sets `user_id` to null, so counts stay but the person is gone.
 | `app_opened` | App shell loads, **at most once per member per day** (Europe/Budapest) | – |
 | `path_chosen` | First run: member starts on their own | `personal` |
 | `partner_invite_shown` / `_sent` / `_dismissed` | The invite sheet: seen, the link sent, put off | `prompt`, `home`; sent: `shared`, `copied` |
+| `premium_shared` | A paying member gave Premium to someone in their circle | |
 | `couple_gift_given` | The 3-day couple gift was given on joining | `inviter`, `invited` |
 | `circle_created` / `circle_joined` | A circle is created / a new member joins | `circle` |
 | `assessment_started` / `assessment_plan_ready` / `path_accepted` / `assessment_skipped` | Assessment funnel | – / `assessment` |

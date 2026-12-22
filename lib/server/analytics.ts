@@ -69,6 +69,8 @@ export const FUNNEL_EVENTS = [
   "partner_invite_sent",
   "partner_invite_dismissed",
   "couple_gift_given",
+  // One subscription for two: a paying member gave Premium to someone in their circle (no names).
+  "premium_shared",
   "goal_journey_built",
   "goal_journey_rebuilt",
   "pricing_viewed",

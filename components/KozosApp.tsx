@@ -33,6 +33,7 @@ import BerripopMascot from "./berripop/BerripopMascot";
 import Splash from "./Splash";
 import { winterLookActive } from "@/lib/advent";
 import { QuestionComposer, Toast } from "./Modals";
+import { canShare } from "@/lib/billing/share";
 import PartnerInvite from "./PartnerInvite";
 import { markPartnerAsk, partnerAskDue, partnerAskSeen } from "@/lib/partnerAsk";
 import Onboarding from "./Onboarding";
@@ -643,7 +644,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
         />
       )}
 
-      {inviteOpen && <PartnerInvite circle={circle ?? null} paying={snapshot.account.entitlements.plan !== "free"} source={inviteOpen} run={run} notify={notify} onClose={() => setInviteOpen(null)} />}
+      {inviteOpen && <PartnerInvite circle={circle ?? null} paying={canShare(snapshot.account.entitlements)} source={inviteOpen} run={run} notify={notify} onClose={() => setInviteOpen(null)} />}
       {composerOpen && circle && (
         <QuestionComposer
           circleId={circle.id}

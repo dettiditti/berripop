@@ -14,7 +14,7 @@ import { apnsConfig, sendAlerts } from "../push/apns";
 import { runPushJob, type PushRunResult, type PushStore } from "../push/job";
 import { isDeviceToken } from "../push/reminder";
 import { cleanPrefs, cleanTimeZone, localClock, type PushPrefs } from "../push/schedule";
-import { joinedAlert, noteAlert, partnerAlert, partnerQuiet } from "../push/partner";
+import { joinedAlert, sharedAlert, noteAlert, partnerAlert, partnerQuiet } from "../push/partner";
 
 /*
  * Privacy rule for this file: the notification job reads only that something
@@ -153,6 +153,11 @@ async function pushFromMember(fromId: string, toId: string, alert: (locale: stri
 /** The invited member joined: one alert to the inviter's phones, with the newcomer's name only. Not at night. */
 export async function pushPartnerJoined(joinedId: string, ownerId: string, gifted: boolean, now = new Date()): Promise<number> {
   return pushFromMember(joinedId, ownerId, (locale, name) => joinedAlert(locale, name, gifted), "berripop-joined", now);
+}
+
+/** A paying member gave Premium to someone in their circle: one alert to that person. Not at night. */
+export async function pushPremiumShared(ownerId: string, partnerId: string, now = new Date()): Promise<number> {
+  return pushFromMember(ownerId, partnerId, sharedAlert, "berripop-shared", now);
 }
 
 /** A check-in this recent still says something about the member's mood this morning. */

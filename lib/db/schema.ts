@@ -771,6 +771,19 @@ export const appWaitlist = pgTable("app_waitlist", {
 });
 
 /**
+ * One subscription for two (lib/billing/share.ts): who a paying member gave
+ * Premium to. One row per payer; kept inactive when taken back, so the
+ * once-in-30-days rule for picking someone else still holds.
+ */
+export const premiumShares = pgTable("premium_shares", {
+  ownerId: text("owner_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  partnerId: text("partner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  circleId: uuid("circle_id").notNull().references(() => circles.id, { onDelete: "cascade" }),
+  active: boolean("active").notNull().default(true),
+  assignedAt: timestamp("assigned_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [index("premium_shares_partner_idx").on(t.partnerId)]);
+
+/**
  * Love notes ("cetli", lib/notes): a short note from one circle member to
  * another. The text is encrypted. A note lives until its reader closes it;
  * only a note they keep (Premium "Megtartom") stays, in their note box.

@@ -14,7 +14,7 @@ import * as schema from "../lib/db/schema";
 const CASCADE = [
   "advent_windows.user_id", "berri_items.user_id", "relationship_records.user_id", "achievements.user_id", "ai_calls.user_id", "apple_subscriptions.user_id", "ai_usage.user_id", "quota_uses.user_id", "entitlement_grants.user_id", "answer_reactions.user_id", "answers.user_id",
   "circle_members.user_id", "circle_questions.added_by", "custom_questions.author_id", "daily_checkins.user_id",
-  "goal_journeys.user_id", "habits.user_id", "habit_checks.user_id", "love_notes.from_id", "love_notes.to_id", "growth_goals.user_id", "growth_insights.user_id", "growth_steps.user_id",
+  "goal_journeys.user_id", "habits.user_id", "habit_checks.user_id", "love_notes.from_id", "love_notes.to_id", "premium_shares.owner_id", "premium_shares.partner_id", "growth_goals.user_id", "growth_insights.user_id", "growth_steps.user_id",
   "journal_entries.user_id", "journal_moods.user_id", "journal_reflections.user_id", "legal_records.user_id", "participations.user_id",
   "path_assessments.user_id", "personal_daily_quests.user_id", "push_devices.user_id", "push_sends.user_id", "question_history.user_id", "saved_questions.user_id",
   "subscriptions.user_id", "thought_sessions.user_id", "user_achievements.user_id", "user_activity.user_id", "user_prefs.user_id",

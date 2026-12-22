@@ -1,5 +1,5 @@
 import type { Entitlements } from "../billing/entitlements";
-import { isPaidPlan } from "../billing/plans";
+import { canShare } from "../billing/share";
 
 /**
  * Account deletion rules (pure, unit-tested).
@@ -12,8 +12,9 @@ import { isPaidPlan } from "../billing/plans";
  */
 export type DeletionBlock = "active_subscription";
 
-export function deletionBlock(ent: Pick<Entitlements, "plan" | "cancelAtPeriodEnd">): DeletionBlock | null {
-  return isPaidPlan(ent.plan) && !ent.cancelAtPeriodEnd ? "active_subscription" : null;
+export function deletionBlock(ent: Pick<Entitlements, "plan" | "status" | "cancelAtPeriodEnd">): DeletionBlock | null {
+  // Premium from a partner is not a subscription of their own.
+  return canShare(ent) && !ent.cancelAtPeriodEnd ? "active_subscription" : null;
 }
 
 /** The member types this word to confirm; both languages are accepted on the server. */

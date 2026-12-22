@@ -79,7 +79,7 @@ let lookupUser = "";
 vi.mock("../lib/server/analytics", () => ({ track: async () => {} }));
 vi.mock("../lib/server/invoicing", () => ({ enqueueInvoice: async () => {}, enqueueReversal: async () => {} }));
 vi.mock("../lib/server/legal", () => ({ recordCheckoutDisclosure: async () => {} }));
-vi.mock("../lib/server/entitlements", () => ({ getUserEntitlements: async () => ({}) }));
+vi.mock("../lib/server/entitlements", () => ({ ownEntitlements: async () => ({}) }));
 
 const { liveRenewalCheck } = await import("../lib/server/billing");
 const check = (userId: string) => ((lookupUser = userId), liveRenewalCheck(userId));

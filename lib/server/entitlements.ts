@@ -1,7 +1,8 @@
 import "server-only";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "../db";
-import { appleSubscriptions, circleMembers, entitlementGrants, growthGoals, subscriptions } from "../db/schema";
+import { appleSubscriptions, circleMembers, entitlementGrants, growthGoals, premiumShares, subscriptions, users } from "../db/schema";
+import { canShare, withShare } from "../billing/share";
 import { combinedEntitlements, type AppleRow } from "../billing/apple";
 import { allowance, COUPLE_GIFT, PREMIUM_TRIAL, testPremiumIds, withGift, withTestPremium, type Entitlements, type TrialGrant } from "../billing/entitlements";
 import { aiPeriodResets, type QuotaKey } from "../billing/plans";
@@ -13,6 +14,33 @@ import { quotaUsage, releaseQuota, reserveQuota, settleQuota } from "./quota";
  * server-side subscription state. UI checks are convenience; these are authority.
  */
 export async function getUserEntitlements(userId: string): Promise<Entitlements> {
+  const own = await ownEntitlements(userId);
+  return own.plan === "free" ? withShare(own, await sharedFrom(userId)) : own;
+}
+
+/**
+ * The display name of a partner whose live subscription covers this member, or
+ * null. Checked on every read: the payer still pays and both are in the circle.
+ */
+async function sharedFrom(userId: string): Promise<string | null> {
+  try {
+    const db = getDb();
+    const rows = await db.select({ ownerId: premiumShares.ownerId, circleId: premiumShares.circleId, name: users.displayName }).from(premiumShares)
+      .innerJoin(users, eq(users.id, premiumShares.ownerId))
+      .innerJoin(circleMembers, and(eq(circleMembers.circleId, premiumShares.circleId), eq(circleMembers.userId, premiumShares.ownerId)))
+      .where(and(eq(premiumShares.partnerId, userId), eq(premiumShares.active, true)));
+    if (!rows.length) return null;
+    const mine = new Set((await db.select({ id: circleMembers.circleId }).from(circleMembers).where(eq(circleMembers.userId, userId))).map(m => m.id));
+    for (const r of rows) if (mine.has(r.circleId) && canShare(await ownEntitlements(r.ownerId))) return r.name ?? "";
+    return null;
+  } catch (err) {
+    if (missingTable(err)) return null;
+    throw err;
+  }
+}
+
+/** What the member has by themselves (subscription, trial, gift), without a partner's: for billing, and for sharing it on. */
+export async function ownEntitlements(userId: string): Promise<Entitlements> {
   const [[row], apple, grants] = await Promise.all([
     getDb().select().from(subscriptions).where(eq(subscriptions.userId, userId)).limit(1),
     appleRows(userId),
