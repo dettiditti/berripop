@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, Check, Copy, RefreshCw, X } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import { categoryTone } from "@/lib/content";
-import type { CircleDTO, QuestionRef } from "@/lib/domain/types";
-import type { View } from "@/lib/domain/view";
+import type { QuestionRef } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
-import { createQuestionAction, regenerateInviteAction } from "@/lib/server/actions";
+import { createQuestionAction } from "@/lib/server/actions";
 import type { CategoryId } from "@/lib/types";
-import BerripopMascot from "./berripop/BerripopMascot";
 import type { Run } from "./screens/types";
 
 export function Sheet({ title, kicker, onClose, children }: { title: string; kicker: string; onClose: () => void; children: ReactNode }) {
@@ -50,48 +48,6 @@ export function Confirm({ label, question, yes, onConfirm, className = "btn btn-
 }
 
 /** Only opened inside a circle. */
-export function InviteModal({ view, run, notify, onClose }: { view: View & { circle: CircleDTO }; run: Run; notify: (m: string) => void; onClose: () => void }) {
-  const { d } = useI18n();
-  const c = d.circle;
-  const [copied, setCopied] = useState(false);
-  const link = typeof window === "undefined" ? `/join/${view.circle.inviteCode}` : `${window.location.origin}/join/${view.circle.inviteCode}`;
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-    } catch {
-      // Clipboard can be blocked; the link stays visible to copy by hand.
-    }
-    setCopied(true);
-    notify(c.copied);
-  }
-
-  return (
-    <Sheet kicker={view.circle.name} title={c.inviteTitle} onClose={onClose}>
-      <div className="invite-art"><BerripopMascot pair mood="happy" size={86} /></div>
-      <p className="muted">{c.inviteBody}</p>
-      <span className="field-label">{c.linkLabel}</span>
-      <div className="invite-link">
-        <code>{link}</code>
-        <button className="icon-btn" onClick={copy} aria-label={c.copy}>{copied ? <Check size={18} /> : <Copy size={18} />}</button>
-      </div>
-      <p className="muted invite-code">{c.codeLabel}: <strong>{view.circle.inviteCode}</strong></p>
-      <button className="btn btn--primary btn--lg btn--block" onClick={copy}>{copied ? <>{c.copied} <Check size={18} /></> : <>{c.copy} <Copy size={18} /></>}</button>
-      {view.circle.role === "owner" && (
-        <Confirm
-          label={c.regenerate}
-          icon={<RefreshCw size={14} />}
-          question={c.regenerateConfirm}
-          yes={c.regenerateYes}
-          onConfirm={async () => {
-            if (await run(regenerateInviteAction(view.circle.id))) { setCopied(false); notify(c.regenerated); }
-          }}
-        />
-      )}
-    </Sheet>
-  );
-}
-
 const pickable: CategoryId[] = ["friendship", "communication", "confidence", "playful", "boundaries", "gratitude", "curiosity", "emotions"];
 const MIN_QUESTION = 5;
 

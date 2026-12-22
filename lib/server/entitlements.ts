@@ -1,9 +1,9 @@
 import "server-only";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "../db";
 import { appleSubscriptions, circleMembers, entitlementGrants, growthGoals, subscriptions } from "../db/schema";
 import { combinedEntitlements, type AppleRow } from "../billing/apple";
-import { allowance, PREMIUM_TRIAL, testPremiumIds, withTestPremium, type Entitlements, type TrialGrant } from "../billing/entitlements";
+import { allowance, COUPLE_GIFT, PREMIUM_TRIAL, testPremiumIds, withGift, withTestPremium, type Entitlements, type TrialGrant } from "../billing/entitlements";
 import { aiPeriodResets, type QuotaKey } from "../billing/plans";
 import { poolPeriod, poolsFor, type ReserveResult } from "../billing/quota";
 import { quotaUsage, releaseQuota, reserveQuota, settleQuota } from "./quota";
@@ -13,12 +13,14 @@ import { quotaUsage, releaseQuota, reserveQuota, settleQuota } from "./quota";
  * server-side subscription state. UI checks are convenience; these are authority.
  */
 export async function getUserEntitlements(userId: string): Promise<Entitlements> {
-  const [[row], apple, trial] = await Promise.all([
+  const [[row], apple, grants] = await Promise.all([
     getDb().select().from(subscriptions).where(eq(subscriptions.userId, userId)).limit(1),
     appleRows(userId),
-    trialGrant(userId),
+    grantsOf(userId),
   ]);
-  return withTestPremium(combinedEntitlements(row ?? null, apple, new Date(), trial), testPremiumIds(process.env.PREMIUM_TEST_USER_IDS).has(userId));
+  const now = new Date();
+  const ent = withGift(combinedEntitlements(row ?? null, apple, now, grants.trial), grants.gift, now);
+  return withTestPremium(ent, testPremiumIds(process.env.PREMIUM_TEST_USER_IDS).has(userId));
 }
 
 /** Before a migration has run its table does not exist (42P01): treated as empty. */
@@ -27,14 +29,15 @@ const missingTable = (err: unknown) => {
   return e?.code === "42P01" || e?.cause?.code === "42P01";
 };
 
-/** The member's 4-day trial, if it was ever started; none before the entitlement_grants migration has run. */
-async function trialGrant(userId: string): Promise<TrialGrant | null> {
+/** The member's 4-day trial and couple gift, if they ever had one; none before the entitlement_grants migration has run. */
+async function grantsOf(userId: string): Promise<{ trial: TrialGrant | null; gift: TrialGrant | null }> {
   try {
-    const [g] = await getDb().select({ startedAt: entitlementGrants.startedAt, endsAt: entitlementGrants.endsAt }).from(entitlementGrants)
-      .where(and(eq(entitlementGrants.userId, userId), eq(entitlementGrants.kind, PREMIUM_TRIAL))).limit(1);
-    return g ?? null;
+    const rows = await getDb().select({ kind: entitlementGrants.kind, startedAt: entitlementGrants.startedAt, endsAt: entitlementGrants.endsAt }).from(entitlementGrants)
+      .where(and(eq(entitlementGrants.userId, userId), inArray(entitlementGrants.kind, [PREMIUM_TRIAL, COUPLE_GIFT])));
+    const of = (kind: string) => rows.find(r => r.kind === kind) ?? null;
+    return { trial: of(PREMIUM_TRIAL), gift: of(COUPLE_GIFT) };
   } catch (err) {
-    if (missingTable(err)) return null;
+    if (missingTable(err)) return { trial: null, gift: null };
     throw err;
   }
 }

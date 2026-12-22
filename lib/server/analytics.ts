@@ -63,6 +63,12 @@ export const FUNNEL_EVENTS = [
   "note_sent",
   "note_replied",
   "note_kept",
+  // Inviting a partner: the sheet seen (context: prompt or home), the link sent (shared or copied), put off;
+  // and the 3-day gift when they join (context: inviter or invited).
+  "partner_invite_shown",
+  "partner_invite_sent",
+  "partner_invite_dismissed",
+  "couple_gift_given",
   "goal_journey_built",
   "goal_journey_rebuilt",
   "pricing_viewed",
@@ -160,6 +166,7 @@ export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
 const CONTEXTS = new Set([
   "goals", "ai", "summary", "circles", "pricing", "profile", "journal", "start", "path",
+  "shared", "copied", "inviter", "invited",
   "personal", "circle", "daily", "journey", "goal", "assessment", "building", "rest", "thought",
   "sandbox", "production", "app", "settings", "converted", "not_converted",
   "google", "apple", "social",

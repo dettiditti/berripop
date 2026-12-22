@@ -1075,6 +1075,11 @@ button.avatar:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ton
 .segmented--4 .segmented-option { font-size: 13px; padding: 8px 4px; min-height: 40px; }
 .question-item-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--ink-2); }
+.invite-gift { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 14px; border-radius: 16px; background: var(--lavender); font-weight: 700; font-size: 14px; text-align: left; }
+.invite-gift svg { flex: none; margin-top: 2px; color: var(--purple); }
+.gift-card h2 { display: flex; gap: 8px; align-items: center; font-size: 18px; }
+.gift-card h2 svg { flex: none; color: var(--purple); }
+.gift-card .btn { justify-self: start; align-self: flex-start; }
 .invite-code { font-size: 14px; }
 .invite-code strong { letter-spacing: 0.14em; color: var(--purple-dark); }
 .composer-toggle { margin-top: 12px; }

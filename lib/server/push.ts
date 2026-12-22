@@ -14,7 +14,7 @@ import { apnsConfig, sendAlerts } from "../push/apns";
 import { runPushJob, type PushRunResult, type PushStore } from "../push/job";
 import { isDeviceToken } from "../push/reminder";
 import { cleanPrefs, cleanTimeZone, localClock, type PushPrefs } from "../push/schedule";
-import { noteAlert, partnerAlert, partnerQuiet } from "../push/partner";
+import { joinedAlert, noteAlert, partnerAlert, partnerQuiet } from "../push/partner";
 
 /*
  * Privacy rule for this file: the notification job reads only that something
@@ -131,6 +131,11 @@ export async function pushPartnerAnswered(circleId: string, authorId: string, qu
  * sender's name only, never the note. Not at night (it waits in the app).
  */
 export async function pushNoteArrived(fromId: string, toId: string, reply: boolean, now = new Date()): Promise<number> {
+  return pushFromMember(fromId, toId, (locale, name) => noteAlert(locale, name, reply), "berripop-note", now);
+}
+
+/** One alert from one member to another's phones with reminders on; nothing at night. */
+async function pushFromMember(fromId: string, toId: string, alert: (locale: string, name: string) => { title: string; body: string }, collapseId: string, now: Date): Promise<number> {
   const config = apnsConfig();
   if (!config) return 0;
   const db = getDb();
@@ -141,8 +146,13 @@ export async function pushNoteArrived(fromId: string, toId: string, reply: boole
     db.select({ name: users.displayName }).from(users).where(eq(users.id, fromId)).limit(1),
   ]);
   if (!devices.length || partnerQuiet(localClock(now, devices[0].timeZone).hour)) return 0;
-  const results = await sendAlerts(config, devices.map(d => d.token), noteAlert(devices[0].locale ?? "hu", author?.name ?? "", reply), { collapseId: "berripop-note", expiresAt: Math.floor(now.getTime() / 1000) + 12 * 3600 });
+  const results = await sendAlerts(config, devices.map(d => d.token), alert(devices[0].locale ?? "hu", author?.name ?? ""), { collapseId, expiresAt: Math.floor(now.getTime() / 1000) + 12 * 3600 });
   return results.filter(r => r.ok).length;
+}
+
+/** The invited member joined: one alert to the inviter's phones, with the newcomer's name only. Not at night. */
+export async function pushPartnerJoined(joinedId: string, ownerId: string, gifted: boolean, now = new Date()): Promise<number> {
+  return pushFromMember(joinedId, ownerId, (locale, name) => joinedAlert(locale, name, gifted), "berripop-joined", now);
 }
 
 /** A check-in this recent still says something about the member's mood this morning. */

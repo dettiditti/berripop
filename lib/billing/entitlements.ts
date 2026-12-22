@@ -24,6 +24,8 @@ export type Entitlements = {
   tier: Tier;
   /** The one-time 4-day trial: not started yet, running (until endsAt), or used. */
   trial: TrialState;
+  /** The couple gift (3 days, when an invited partner joined): its end while it runs, otherwise null. */
+  gift?: string | null;
   limits: PlanLimits;
   /** Where the paid plan is bought and managed: the website (Stripe) or the App Store. Null on Free. */
   source: "stripe" | "apple" | null;
@@ -35,6 +37,26 @@ export type TrialState = { status: "available" | "active" | "used"; endsAt: stri
 export type TrialGrant = { startedAt: Date; endsAt: Date };
 
 export const PREMIUM_TRIAL = "premium_trial";
+
+/** entitlement_grants kind of the couple gift: once per account, for the inviter and the invited alike. */
+export const COUPLE_GIFT = "couple_gift";
+export const GIFT_DAYS = 3;
+
+/**
+ * The gift a member gets now, or null: a paying member already has more than
+ * it gives. During a running trial it is added to the trial's end, so no day is lost.
+ */
+export function coupleGiftFrom(ent: Pick<Entitlements, "plan" | "trial">, now: Date): TrialGrant | null {
+  if (ent.plan !== "free") return null;
+  const startedAt = ent.trial.status === "active" && ent.trial.endsAt ? new Date(ent.trial.endsAt) : now;
+  return { startedAt, endsAt: new Date(startedAt.getTime() + GIFT_DAYS * 24 * 60 * 60 * 1000) };
+}
+
+/** While the gift runs, a Free member has the trial's limits. The one-time trial itself stays unused; billing never changes. */
+export function withGift(ent: Entitlements, gift: TrialGrant | null, now: Date): Entitlements {
+  if (!gift || gift.endsAt.getTime() <= now.getTime() || ent.plan !== "free") return { ...ent, gift: null };
+  return { ...ent, gift: gift.endsAt.toISOString(), tier: "trial", limits: PLAN_LIMITS.trial };
+}
 
 /** When a trial started now would end. */
 export const trialEndsAt = (now: Date) => new Date(now.getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000);

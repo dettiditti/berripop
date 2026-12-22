@@ -165,6 +165,7 @@ export async function recordApplePurchaseAction(signedTransaction: string): Prom
 const CLIENT_EVENTS = new Set<string>([
   "pricing_viewed", "upgrade_prompt_shown", "upgrade_prompt_dismissed", "checkout_canceled", "premium_feature_requested",
   "today_step_started", "weekly_recap_viewed",
+  "partner_invite_shown", "partner_invite_sent", "partner_invite_dismissed",
   "calm_opened", "calm_breath_completed", "calm_sound_started",
   "review_ask_shown", "review_ask_clicked", "review_ask_dismissed",
   "habits_popup_seen", "habits_popup_later", "whats_new_seen", "whats_new_action",

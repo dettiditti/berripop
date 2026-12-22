@@ -28,3 +28,12 @@ export function noteAlert(locale: string, name: string, reply: boolean): { title
   }
   return { title: `${who || "Valaki"} ${reply ? "válaszolt a cetlidre" : "cetlit küldött"} 💌`, body: "Nyisd meg a Berripopot, és bontsd ki." };
 }
+
+/** "Bence joined you": the newcomer's name only, and the gift if the inviter got one. */
+export function joinedAlert(locale: string, name: string, gifted: boolean): { title: string; body: string } {
+  const who = name.trim().replace(/\s+/g, " ").slice(0, 30);
+  if (locale === "en") {
+    return { title: `${who || "Someone"} joined you 💜`, body: gifted ? "Your gift: 3 days of Premium. Send them a first note!" : "Send them a first note!" };
+  }
+  return { title: `${who || "Valaki"} csatlakozott hozzád 💜`, body: gifted ? "Ajándékba kaptál 3 nap Premiumot. Küldj neki egy első cetlit!" : "Küldj neki egy első cetlit!" };
+}

@@ -30,7 +30,7 @@ type LegalSet = {
 
 const hu: LegalSet = {
   back: "Vissza a Berripophoz",
-  updated: "Utolsó módosítás: 2026. december 20.",
+  updated: "Utolsó módosítás: 2026. december 22.",
   version: "Dokumentumverzió: {v}",
   nav: { privacy: "Adatkezelési tájékoztató", terms: "Felhasználási feltételek", cookies: "Cookie-tájékoztató", contact: "Kapcsolat" },
   docs: {
@@ -44,7 +44,7 @@ const hu: LegalSet = {
           "Profil és beállítások: megjelenített név, a választott nyelv, és ha megadod, az életkorod sávja (pl. 25–34) és a nemed. Az életkort és a nemet nem kötelező megadni; csak arra használjuk, hogy az AI-válaszok hangneme és példái illjenek hozzád, és a Beállításokban bármikor módosíthatod vagy törölheted. Ha 16 év alatti korsávot választasz, semmit nem mentünk el.",
           "Az általad létrehozott tartalom: fejlődési célok és lépések, a céljaidból összeállított 21 napos utak, a kezdeti felmérés válaszai és a személyes terv, naplóbejegyzések, AI-reflexiók és az azokra adott visszajelzéseid, mentett gondolatok, a saját utad és a köri válaszaid, a Belső világ pillanatai (választott szavak és jegyzet), a napi check-inek (hogy vagy, mi jár a fejedben, rövid jegyzet, milyen segítséget kértél, és ha kérted, az AI válasza), reakciók és saját kérdések.",
           "Haladás: teljesített utazásnapok és napi kérdések dátuma, XP, jelvények. Ezek nem tartalmaznak szöveget, csak azt, hogy mit és mikor teljesítettél.",
-          "Körök: tagság és szerep, valamint a kör tevékenységnaplója (például ki csatlakozott vagy ki válaszolt), válaszszöveg nélkül. A köri válaszaidat a kör tagjai csak akkor látják, ha megosztod őket.",
+          "Körök: tagság és szerep, valamint a kör tevékenységnaplója (például ki csatlakozott vagy ki válaszolt), válaszszöveg nélkül. A köri válaszaidat a kör tagjai csak akkor látják, ha megosztod őket. A meghívólinkeden a körödet létrehozó tag megjelenített neve bejelentkezés nélkül is látszik annak, akinél a link megvan; új link készítésével a régi megszűnik.",
           "Cetlik: a kör egy másik tagjának küldött rövid üzenet szövege (titkosítva), a választott szín és hangulatjel vagy matrica, a küldő, a címzett és az időpont. A cetli csak a címzettnek látszik; amikor bezárja vagy válaszol rá, töröljük, kivéve ha megtartja a cetlisdobozában. Az értesítés csak a küldő nevét tartalmazza, a cetli szövegét soha.",
           "Előfizetés: csomag, állapot, számlázási időszak vége és a Stripe-ügyfélazonosító. A bankkártya-adatokat kizárólag a Stripe kezeli, mi nem látjuk őket.",
           "App Store-előfizetés (ha az iPhone-appban vásárolsz): a csomag, az Apple tranzakcióazonosítója, a lejárat és a megújulás állapota, valamint hogy éles vagy tesztvásárlás volt. A fizetést az Apple kezeli; a fizetési adataidat és az Apple ID-dat mi nem látjuk. Az appban vásárláskor az Apple-nek egy fiókodhoz kötött, véletlenszerűnek tűnő azonosítót adunk át (nem a neved vagy az e-mail-címed), hogy a vásárlás a te Berripop-fiókodhoz kerüljön.",
@@ -52,7 +52,7 @@ const hu: LegalSet = {
           "Számlázási adatok: a fizetéskor a Stripe-nál megadott neved, számlázási címed és e-mail-címed, amelyekkel a számlát kiállítjuk. A saját adatbázisunkban a számlák azonosítóját, összegét, állapotát és sorszámát tároljuk.",
           "Nyilatkozatok: a Felhasználási feltételek elfogadása és az AI-feldolgozáshoz adott vagy visszavont hozzájárulás, a szöveg verziójával és az időponttal; valamint az, hogy a fizetés előtt melyik tájékoztató-változatot láttad.",
           "AI-használat: funkció, modell, tokenszám, becsült költség és időpont, valamint a keretek felhasználása (melyik keretből, mikor). A kérések és válaszok szövegét ezekben nem tároljuk.",
-          "Próbaidőszak: a 4 napos próba kezdete és vége, hogy fiókonként egyszer legyen elindítható.",
+          "Próbaidőszak: a 4 napos próba kezdete és vége, hogy fiókonként egyszer legyen elindítható. Ugyanígy tároljuk a páros ajándék kezdetét és végét.",
           "Termékesemények: például regisztráció, első cél, az alkalmazás napi megnyitása vagy előfizetés indítása. Az esemény neve és időpontja, és ahol releváns, a csomag és az alkalmazásnak az a része, ahol történt. Tartalmat nem tárolunk benne.",
           "Mobilapp-értesítő: ha a honlapon feliratkozol, hogy szóljunk, amikor megjelenik a mobilapp, az e-mail-címed, a választott nyelv, a feliratkozás időpontja és annak a hozzájárulási szövegnek a verziója, amelyet elfogadtál. Ehhez nem kell fiók, és a címet nem kapcsoljuk fiókhoz.",
           "Telefonos értesítések (iPhone-app, csak ha bekapcsolod): a telefonod értesítési azonosítója (push token) és időzónája (ezt az app indításakor frissítjük, hogy utazás után is helyi idő szerint jöjjenek), hogy melyik értesítést kéred, hány órakor, és hozzád igazítva kéred-e a reggeli gondolatot. Ezen felül egy küldési napló arról, hogy melyik értesítés melyik napon és mikor ment ki neked, hogy egyik se jöjjön kétszer; ezt 3 nap után töröljük. A délutáni emlékeztető előtt csak azt nézzük meg, hogy aznap történt-e valami az alkalmazásban (például naplóbejegyzés, „Hogy vagy?”, napi kérdés vagy lépés), azt nem, hogy mi. A hozzád igazított gondolathoz kizárólag a kiválasztott témáidat (amelyeket a kezdő kérdéseknél vagy az utad tervezésekor jelöltél be) és a legutóbbi „Hogy vagy?” hangulatodat (az elmúlt másfél napból) használjuk. A naplódat, a beírt szövegeidet és az AI-elemzéseket ehhez soha. Ez a beállításokban kikapcsolható. Az értesítéseket az Apple értesítési szolgáltatása (APNs) kézbesíti, és sosem tartalmazzák, amit írtál, vagy a céljaidat. Ha kikapcsolod őket, a telefonod adatait töröljük; a fiókod törlésekor a küldési naplót is.",
@@ -137,6 +137,7 @@ const hu: LegalSet = {
           "Fiókonként egyszer elindíthatsz egy 4 napos próbát. Ilyenkor a Premium funkcióit a próba kereteivel használhatod; ezek az Árak oldalon láthatók, és nem korlátlanok.",
           "A próba ingyenes: nem kell hozzá bankkártya vagy fizetési mód, és nem alakul át magától fizetős előfizetéssé. A 4 nap végén az ingyenes csomagban folytatod; amit közben létrehoztál, megmarad.",
           "A próba alatt egy további Gondolatboncoló-alkalom is jár (amikor a funkció elérhető). A próba nem indítható újra, kijelentkezés vagy az app újratelepítése után sem.",
+          "Páros ajándék: ha valaki a meghívásodra csatlakozik a körödhöz, ő is és te is 3 napig ingyen használhatod a Premium funkcióit a próba kereteivel, a weboldalon és az iPhone-appban is. Fiókonként egyszer jár, élő fizetős előfizetés mellett nem. Nem kell hozzá bankkártya, magától lejár, és nem alakul át fizetős előfizetéssé. A 4 napos próbát nem használja el.",
         ] },
         { heading: "Vásárlás az iPhone-appban (App Store)", list: [
           "Az iPhone-appban ugyanezeket a csomagokat az App Store-on keresztül, az Apple-fiókoddal fizetheted. Az árat az App Store mutatja vásárlás előtt; ez az Apple árszintjei miatt kis mértékben eltérhet a weboldalon látható ártól.",
@@ -215,7 +216,7 @@ const hu: LegalSet = {
 
 const en: LegalSet = {
   back: "Back to Berripop",
-  updated: "Last updated: 20 December 2026",
+  updated: "Last updated: 22 December 2026",
   version: "Document version: {v}",
   nav: { privacy: "Privacy policy", terms: "Terms of service", cookies: "Cookie policy", contact: "Contact" },
   docs: {
@@ -229,7 +230,7 @@ const en: LegalSet = {
           "Profile and settings: display name, chosen language, and if you share them, your age range (e.g. 25–34) and gender. Both are optional; we only use them so the tone and examples of AI answers fit you, and you can change or remove them in Settings at any time. If you choose an age range under 16, nothing is saved.",
           "Content you create: growth goals and steps, the 21-day journeys built from your goals, your initial assessment answers and personal plan, journal entries, AI reflections and your feedback on them, saved thoughts, answers on your own path and in circles, My Inner World moments (chosen words and a note), daily check-ins (how you are, what's on your mind, a short note, the help you asked for and, if you asked, the AI's reply), reactions and your own questions.",
           "Progress: dates of completed journey days and daily questions, XP and badges. These contain no text, only what you completed and when.",
-          "Circles: membership and role, and the circle's activity log (for example who joined or who answered), without answer text. Circle members only see your circle answers if you share them.",
+          "Circles: membership and role, and the circle's activity log (for example who joined or who answered), without answer text. Circle members only see your circle answers if you share them. On an invite link, the display name of the member who created the circle is visible without signing in to anyone who has the link; creating a new link ends the old one.",
           "Notes: the text of a short note sent to another member of your circle (encrypted), the chosen colour and emoji or sticker, the sender, the recipient and the time. Only the recipient sees a note; it is deleted when they close it or reply, unless they keep it in their note box. The notification contains only the sender's name, never the note.",
           "Subscription: plan, status, end of the billing period and your Stripe customer ID. Card details are handled only by Stripe; we never see them.",
           "App Store subscription (if you buy in the iPhone app): the plan, Apple's transaction ID, the expiry and renewal status, and whether it was a live or a test purchase. Apple handles the payment; we never see your payment details or your Apple ID. When you buy in the app we give Apple a random-looking identifier tied to your account (not your name or email address), so the purchase lands on your Berripop account.",
@@ -237,7 +238,7 @@ const en: LegalSet = {
           "Billing details: the name, billing address and email address you give Stripe at checkout, which the invoice is issued with. Our own database stores each invoice's ID, amount, status and number.",
           "Statements: your acceptance of the Terms of Use and the consent to AI processing you gave or withdrew, with the text version and time; and which notice version you saw before paying.",
           "AI usage: feature, model, token counts, estimated cost and time, and how the allowances were used (which allowance, when). These don't store the text of requests or responses.",
-          "Trial: when the 4-day trial started and ends, so it can be started once per account.",
+          "Trial: when the 4-day trial started and ends, so it can be started once per account. We store the start and end of the couple gift in the same way.",
           "Product events: for example sign-up, first goal, opening the app on a given day or starting a subscription. The event name and time and, where relevant, the plan and the part of the app where it happened. No content is stored in them.",
           "Phone-app notice: if you sign up on the website to hear when the phone app launches, your email address, the chosen language, the time you signed up and the version of the consent wording you agreed to. No account is needed, and the address is not linked to an account.",
           "Phone notifications (iPhone app, only if you turn them on): your phone's notification identifier (push token) and time zone (refreshed when the app starts, so they stay on local time after travel), which notifications you want, at what time, and whether the morning thought should be fitted to you. Also a send log of which notification went out to you on which day and when, so none arrives twice; it is deleted after 3 days. Before the afternoon reminder we only check whether something happened in the app that day (for example a journal entry, a \"How are you?\" check-in, the daily question or a step), not what it was. A thought fitted to you uses only the topics you picked (in the first questions or when planning your path) and your latest \"How are you?\" mood (from the last day and a half). Never your journal, anything you typed or AI reflections. You can turn this off in Settings. Notifications are delivered by Apple's notification service (APNs) and never contain what you wrote or your goals. Turning them off deletes your phone's data; deleting your account also deletes the send log.",
@@ -322,6 +323,7 @@ const en: LegalSet = {
           "Once per account you can start a 4-day trial. During it you use Premium features within the trial's allowances; these are shown on the Pricing page and are not unlimited.",
           "The trial is free: it needs no card or payment method, and it never turns into a paid subscription by itself. After the 4 days you continue on Free; everything you created stays.",
           "The trial includes one more Thought Dissector session (when the feature is available). It can't be started again, not after signing out or reinstalling the app either.",
+          "Couple gift: when someone joins your circle through your invitation, you and they can each use Premium features free for 3 days within the trial's allowances, on the website and in the iPhone app. It is given once per account and not alongside a live paid subscription. It needs no card, ends by itself and never turns into a paid subscription. It does not use up the 4-day trial.",
         ] },
         { heading: "Buying in the iPhone app (App Store)", list: [
           "In the iPhone app you can pay for the same plans through the App Store, with your Apple account. The App Store shows the price before you buy; because of Apple's price tiers it can differ slightly from the price on the website.",

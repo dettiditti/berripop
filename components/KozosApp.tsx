@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
+import { UserPlus } from "lucide-react";
 import { journeyNodes, XP_RULES } from "@/lib/content";
 import type { AnswerContext, QuestionRef, RewardDTO, Snapshot } from "@/lib/domain/types";
 import { assessmentOpen } from "@/lib/domain/next";
@@ -31,7 +32,9 @@ import BerripopCelebration, { type NextStep } from "./berripop/BerripopCelebrati
 import BerripopMascot from "./berripop/BerripopMascot";
 import Splash from "./Splash";
 import { winterLookActive } from "@/lib/advent";
-import { InviteModal, QuestionComposer, Toast } from "./Modals";
+import { QuestionComposer, Toast } from "./Modals";
+import PartnerInvite from "./PartnerInvite";
+import { markPartnerAsk, partnerAskDue, partnerAskSeen } from "@/lib/partnerAsk";
 import Onboarding from "./Onboarding";
 import QuestFlow, { type Draft } from "./QuestFlow";
 import QuestionDetail from "./QuestionDetail";
@@ -166,7 +169,8 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   const [detail, setDetail] = useState<QuestionRef | null>(null);
   const [reward, setReward] = useState<RewardDTO | null>(null);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
-  const [inviteOpen, setInviteOpen] = useState(false);
+  // The invite sheet: opened by the member ("home") or offered once after a step is done ("prompt").
+  const [inviteOpen, setInviteOpen] = useState<"prompt" | "home" | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
 
@@ -298,6 +302,21 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
       .catch(() => { if (live) setPhoneReminder("na"); });
     return () => { live = false; };
   }, [inApp, askReminder]);
+  // Once per member: "bring your partner", after a step is done. Never right behind another
+  // question of ours: if a reminder or an offer was shown on this visit's step, it waits for the next visit.
+  const askedElse = useRef(false);
+  useEffect(() => { 
+    const reminderShown = askReminder && phoneReminder !== "done" && phoneReminder !== "na";
+    if (didSomething && (reminderShown || startOffer || showEmailAsk)) askedElse.current = true;
+  }, [didSomething, askReminder, phoneReminder, startOffer, showEmailAsk]);
+  const circleSize = circle?.members.length ?? 0;
+  useEffect(() => {
+    if (askedElse.current || !todayFree || showEmailAsk || streakWelcome || widgetTip || darkTip || !scenePicked) return;
+    if (!partnerAskDue({ didSomething, circleSize }) || partnerAskSeen(meId)) return;
+    if (inApp === null || (inApp && phoneReminder !== "done" && phoneReminder !== "na")) return;
+    markPartnerAsk(meId);
+    setInviteOpen("prompt");
+  }, [didSomething, circleSize, todayFree, showEmailAsk, streakWelcome, widgetTip, darkTip, scenePicked, meId, inApp, phoneReminder]);
   const dayOneReminder: DayOneReminder = inApp === null ? "unknown" : inApp ? phoneReminder
     : emailAsk === "ask" ? "ask" : emailAsk === "done" ? "done" : "unknown";
   const offerReminder = useCallback(() => {
@@ -517,7 +536,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   const writeInJournal = (prompt: string) => { setStarter({ prompt, id: Date.now() }); setTab("journal"); };
   const askFeedback = (entryId: string) => { setReflectRequest({ entryId, id: Date.now() }); setTab("journal"); };
   const screenProps = {
-    view, run, notify, go, startQuest, openQuestion: setDetail, onInvite: () => setInviteOpen(true),
+    view, run, notify, go, startQuest, openQuestion: setDetail, onInvite: () => setInviteOpen("home"),
     journeyMode, openJourney, buildJourney: () => buildJourney(), journeyBuilding, journeyTranslating,
     assessmentStatus: assessment ? assessment.assessment?.status ?? null : undefined, openAssessment,
     writeInJournal, milestoneCounts, relationshipEnabled, berriKnowsOpen, setBerriKnowsOpen,
@@ -552,7 +571,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
 
   return (
     <OfferContext.Provider value={offerRules}>
-    <NotesLayer circle={circle ?? null} account={snapshot.account} notify={notify} hold={askReminder || startOffer || !!quest || !!reward || !!nextCelebration || composerOpen}>
+    <NotesLayer circle={circle ?? null} account={snapshot.account} notify={notify} hold={askReminder || startOffer || !!quest || !!reward || !!nextCelebration || composerOpen || !!inviteOpen}>
     <div className={`app${winter ? " app--winter" : ""}`}>
       <BottomNavigation active={tab} onChange={go} hidden={relationshipEnabled ? [] : ["relationship"]} />
       <div className="app-topbar"><AccountMenu /></div>
@@ -569,7 +588,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
         {tab === "world" && <InnerWorldScreen {...screenProps} />}
         {tab === "relationship" && (relationshipEnabled ? <RelationshipScreen {...screenProps} /> : <HomeScreen {...screenProps} />)}
         {tab === "explore" && <ExploreScreen {...screenProps} onCompose={() => setComposerOpen(true)} />}
-        {tab === "circle" && (circle ? <CircleScreen {...screenProps} /> : <TogetherSetup onSnapshot={s => { setSnapshot(s); setTab("circle"); }} />)}
+        {tab === "circle" && (circle ? <CircleScreen {...screenProps} /> : <TogetherSetup onInvite={() => setInviteOpen("home")} onSnapshot={s => { setSnapshot(s); setTab("circle"); }} />)}
         {tab === "profile" && <ProfileScreen {...screenProps} />}
       </main>
 
@@ -624,7 +643,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
         />
       )}
 
-      {inviteOpen && circle && <InviteModal view={{ ...view, circle }} run={run} notify={notify} onClose={() => setInviteOpen(false)} />}
+      {inviteOpen && <PartnerInvite circle={circle ?? null} paying={snapshot.account.entitlements.plan !== "free"} source={inviteOpen} run={run} notify={notify} onClose={() => setInviteOpen(null)} />}
       {composerOpen && circle && (
         <QuestionComposer
           circleId={circle.id}
@@ -661,7 +680,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
 }
 
 /** Közös út without a circle yet: start one or join with an invite code. Everything personal stays as it is. */
-function TogetherSetup({ onSnapshot }: { onSnapshot: (s: Snapshot) => void }) {
+function TogetherSetup({ onInvite, onSnapshot }: { onInvite: () => void; onSnapshot: (s: Snapshot) => void }) {
   const { d } = useI18n();
   return (
     <div className="stack">
@@ -674,6 +693,8 @@ function TogetherSetup({ onSnapshot }: { onSnapshot: (s: Snapshot) => void }) {
       </header>
       <section className="card stack-sm">
         <BerripopMascot pair mood="curious" size={72} />
+        <button type="button" className="btn btn--coral btn--block" onClick={onInvite}><UserPlus size={18} /> {d.partnerInvite.cta}</button>
+        <p className="muted">{d.partnerInvite.orSetup}</p>
         <CircleSetup onSnapshot={onSnapshot} />
       </section>
     </div>

@@ -51,7 +51,8 @@ export default function SubscriptionCard({ account, notify }: { account: Account
       {ent.paymentIssue && <p className="sub-warning" role="status"><AlertTriangle size={15} /> {s.paymentIssue}</p>}
       {paid && periodEnd && <p className="muted">{ent.cancelAtPeriodEnd ? t(s.endsOn, { date: periodEnd }) : t(s.renews, { date: periodEnd })}</p>}
       {ent.ended && <p className="muted">{s.ended}</p>}
-      {ent.tier === "trial" && ent.trial.endsAt && <p className="sub-trial" role="status">{t(s.trialActive, { date: date(ent.trial.endsAt.slice(0, 10), "long") })}</p>}
+      {ent.gift && <p className="sub-trial" role="status">{t(s.giftActive, { date: date(ent.gift.slice(0, 10), "long") })}</p>}
+      {ent.trial.status === "active" && ent.tier === "trial" && !ent.gift && ent.trial.endsAt && <p className="sub-trial" role="status">{t(s.trialActive, { date: date(ent.trial.endsAt.slice(0, 10), "long") })}</p>}
       {ent.plan === "free" && ent.trial.status === "used" && <p className="muted">{s.trialUsed}</p>}
 
       <div className="ai-meter">

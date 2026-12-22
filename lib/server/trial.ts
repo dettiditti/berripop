@@ -2,7 +2,7 @@ import "server-only";
 import { and, isNull, lte, sql } from "drizzle-orm";
 import { getDb } from "../db";
 import { entitlementGrants } from "../db/schema";
-import { PREMIUM_TRIAL, trialEndsAt } from "../billing/entitlements";
+import { COUPLE_GIFT, coupleGiftFrom, PREMIUM_TRIAL, trialEndsAt } from "../billing/entitlements";
 import { isPaidPlan } from "../billing/plans";
 import { track } from "./analytics";
 import { getUserEntitlements } from "./entitlements";
@@ -25,12 +25,27 @@ export async function startPremiumTrial(userId: string, now = new Date(), source
   if (ent.trial.status !== "available") return { ok: false, error: "already_used" };
   // The primary key (user, kind) makes this a once-per-account insert, also under parallel requests.
   const [row] = await getDb().insert(entitlementGrants)
-    .values({ userId, kind: PREMIUM_TRIAL, startedAt: now, endsAt: trialEndsAt(now) })
+    .values({ userId, kind: PREMIUM_TRIAL, startedAt: now, endsAt: trialEndsAt(ent.gift ? new Date(ent.gift) : now) })
     .onConflictDoNothing()
     .returning({ endsAt: entitlementGrants.endsAt });
   if (!row) return { ok: false, error: "already_used" };
   await track(userId, "trial_started", source ? { context: source } : {});
   return { ok: true, endsAt: row.endsAt.toISOString() };
+}
+
+/**
+ * The couple gift: 3 days of Premium (the trial's limits) for the inviter and
+ * for the invited member when they join. Once per account (primary key), no
+ * card, ends by itself; a paying member gets none. Returns whether it was given.
+ */
+export async function grantCoupleGift(userId: string, role: "inviter" | "invited", now = new Date()): Promise<boolean> {
+  const gift = coupleGiftFrom(await getUserEntitlements(userId), now);
+  if (!gift) return false;
+  const [row] = await getDb().insert(entitlementGrants).values({ userId, kind: COUPLE_GIFT, ...gift })
+    .onConflictDoNothing().returning({ userId: entitlementGrants.userId });
+  if (!row) return false;
+  await track(userId, "couple_gift_given", { context: role });
+  return true;
 }
 
 /**

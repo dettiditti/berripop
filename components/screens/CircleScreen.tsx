@@ -61,7 +61,7 @@ export default function CircleScreen({ view, run, notify, go, openQuestion, onIn
           ))}
         </ul>
         {notes.canSend && <button type="button" className="btn btn--primary btn--block" onClick={() => notes.openComposer()}>💌 {d.notes.sendCta}</button>}
-        <button className="btn btn--coral btn--block" onClick={onInvite}><UserPlus size={18} /> {c.invite}</button>
+        <button className="btn btn--coral btn--block" onClick={onInvite}><UserPlus size={18} /> {circle.members.length > 1 ? c.invite : d.partnerInvite.cta}</button>
       </section>
 
       {isOwner && (

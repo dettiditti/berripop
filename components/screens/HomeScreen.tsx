@@ -39,6 +39,7 @@ import ThemeGlyph from "../world/ThemeGlyph";
 import BerriHome from "../world/BerriHome";
 import WeeklyRecap from "../WeeklyRecap";
 import XPProgress from "../XPProgress";
+import GiftCard from "../GiftCard";
 import { useNotes } from "../notes/NotesLayer";
 import type { ScreenProps } from "./types";
 
@@ -157,6 +158,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} popup />
       <BerriGrowth growth={view.snapshot.berriGrowth} run={run} notify={notify} />
 
+      <GiftCard account={view.snapshot.account} />
       <TrialEnding account={view.snapshot.account} />
 
       <BerriHome view={view} covered={!!covered} onWorld={() => go("world")} onChest={openChest} onFeed={feed} fullMessage={berripopSays(d, key, view.today, { n: view.streak.current })} />
@@ -346,6 +348,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
             </div>
           </div>
           {circle.feed.length > 0 && <Feed view={view} events={circle.feed.slice(0, 3)} onOpen={openQuestion} />}
+          {!together && <button type="button" className="btn btn--coral btn--block" onClick={onInvite}><UserPlus size={16} /> {d.partnerInvite.cta}</button>}
           <div className="sheet-actions">
             {notes.canSend && <button type="button" className="btn btn--primary btn--sm" onClick={() => notes.openComposer()}>💌 {d.notes.sendCta}</button>}
             <button className="btn btn--ghost btn--sm" onClick={() => go("circle")}>{td.togetherOpen} <ArrowRight size={16} /></button>
@@ -357,7 +360,8 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
           <span className="eyebrow"><Users size={13} /> {d.navigation.circle}</span>
           <h2 id="together-title">{td.togetherTitle}</h2>
           <p className="muted">{td.togetherBody}</p>
-          <button className="btn btn--coral btn--sm" onClick={() => go("circle")}><UserPlus size={16} /> {td.togetherCta}</button>
+          <button className="btn btn--coral btn--block" onClick={onInvite}><UserPlus size={16} /> {d.partnerInvite.cta}</button>
+          <button className="btn btn--text btn--sm" onClick={() => go("circle")}>{d.partnerInvite.haveCode}</button>
         </section>
       )}
     </div>

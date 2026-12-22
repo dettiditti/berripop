@@ -3,7 +3,7 @@ import "server-only";
 import { randomBytes } from "crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "../db";
-import { pushPartnerAnswered } from "./push";
+import { pushPartnerAnswered, pushPartnerJoined } from "./push";
 import {
   achievements, answerReactions, answers, circleEvents, circleMembers, circleMilestones, circleQuestions, circles,
   berriItems, customQuestions, participations, savedQuestions, sharedJourneyDays, userPrefs, users, xpEvents,
@@ -27,6 +27,7 @@ import { canBuy, HEAD_ITEMS, inSeason, isHeadItem, isItem, type ItemId } from ".
 import { roleIn } from "./membership";
 import { canOwnAnotherCircle } from "./entitlements";
 import { track } from "./analytics";
+import { grantCoupleGift } from "./trial";
 import { evaluatePersonal, grantPersonalXp, recordActivity } from "./progress";
 
 /*
@@ -194,6 +195,18 @@ export async function createCircle(userId: string, name: string): Promise<Action
   return result(userId, c.id);
 }
 
+/**
+ * What anyone holding the link sees before signing in: the display name of the
+ * circle's owner, nothing else (no circle name, members or ids).
+ */
+export async function inviteFrom(code: string): Promise<{ inviter: string } | null> {
+  const [c] = await getDb().select({ name: users.displayName }).from(circles)
+    .innerJoin(circleMembers, and(eq(circleMembers.circleId, circles.id), eq(circleMembers.role, "owner")))
+    .innerJoin(users, eq(users.id, circleMembers.userId))
+    .where(eq(circles.inviteCode, code.trim().toUpperCase())).limit(1);
+  return c ? { inviter: (c.name ?? "").trim().replace(/\s+/g, " ").slice(0, 30) } : null;
+}
+
 /** Looks up a circle by invite code without revealing anything beyond its name and size. */
 export async function previewInvite(userId: string, code: string): Promise<{ ok: true; name: string; members: number; alreadyMember: boolean } | { ok: false; error: string }> {
   const db = getDb();
@@ -211,6 +224,14 @@ export async function joinCircle(userId: string, code: string): Promise<ActionRe
   if (inserted.length) {
     await event(c.id, userId, "member_joined");
     await track(userId, "circle_joined", { context: "circle" });
+    // The couple gift and the word to the inviter never stand in the way of joining.
+    const [owner] = await db.select({ id: circleMembers.userId }).from(circleMembers)
+      .where(and(eq(circleMembers.circleId, c.id), eq(circleMembers.role, "owner"))).limit(1);
+    await grantCoupleGift(userId, "invited").catch(() => false);
+    if (owner && owner.id !== userId) {
+      const gifted = await grantCoupleGift(owner.id, "inviter").catch(() => false);
+      await pushPartnerJoined(userId, owner.id, gifted).catch(() => 0);
+    }
   }
   await db.insert(userPrefs).values({ userId, lastCircleId: c.id }).onConflictDoUpdate({ target: userPrefs.userId, set: { lastCircleId: c.id } });
   return result(userId, c.id);
