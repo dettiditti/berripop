@@ -35,7 +35,7 @@ export default function TogetherCard({ circle, account, today, run, notify }: { 
   const saveKind = async (patch: { kind: string; label?: string }) => { if (await save(patch)) notify(d.counters.saved); };
 
   return (
-    <section className="card stack-sm together-card" aria-labelledby="together-title">
+    <section className="card stack-sm counters-card" aria-labelledby="together-title">
       <h2 id="together-title"><CalendarHeart size={20} aria-hidden /> {c.title}</h2>
       <p className="muted">{c.body}</p>
       <Counters id="together" dates={details.dates} fixed={sharedCounter(circle)} ideas={c.ideas[kind ?? "other"]} removeQuestion={c.removeConfirm} account={account} today={today} notify={notify} onSave={save} />

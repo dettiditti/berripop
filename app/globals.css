@@ -3762,12 +3762,18 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .journal-gate h1 { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 22px; }
 
 /* Közös út: who the members are to each other, the days they count, and the counter widget's look. */
-.together-card h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
-.together-card h2 svg { flex: none; color: var(--purple); }
-.together-card h3 { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 17px; }
-.together-card p { margin: 0; }
-.together-card .chip:not(.is-active), .partner-invite-who .chip:not(.is-active) { border-color: var(--lavender-line); }
-.together-card .own-word-row { align-items: center; }
+.counters-card h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.counters-card h2 svg { flex: none; color: var(--purple); }
+.counters-card h3 { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 17px; }
+.counters-card p { margin: 0; }
+.counters-card .chip:not(.is-active), .partner-invite-who .chip:not(.is-active) { border-color: var(--lavender-line); }
+.counters-card .own-word-row { align-items: center; }
+/* The phone's own date picker lies invisible over the field: an empty one says nothing on iPhone, and is wider than its card. */
+.date-field { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden; }
+.date-field svg { flex: none; color: var(--purple); }
+.date-field.is-empty { color: var(--muted); }
+.date-field:focus-within { border-color: var(--purple); }
+.date-field input { position: absolute; inset: 0; width: 100%; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 17px; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .counter-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 10px; }
 .counter-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 16px; border-radius: 18px; background: var(--lavender); }
 .counter-list strong { font-family: var(--font-display, inherit); font-size: 32px; line-height: 1; color: var(--purple); }

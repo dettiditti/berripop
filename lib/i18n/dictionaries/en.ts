@@ -969,6 +969,7 @@ export const en = {
     name: "What is it called?",
     namePlaceholder: "E.g. our holiday",
     date: "Which day?",
+    datePick: "Tap to choose a day",
     dateHint: "If it has passed, I count the days since. If it's still ahead, I count down.",
     start: "Start counting",
     addOwn: "My own counter",

@@ -352,11 +352,8 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
           </div>
           {circle.feed.length > 0 && <Feed view={view} events={circle.feed.slice(0, 3)} onOpen={openQuestion} />}
           {!together && <button type="button" className="btn btn--coral btn--block" onClick={onInvite}><UserPlus size={16} /> {d.partnerInvite.cta}</button>}
-          <div className="sheet-actions">
-            {notes.canSend && <button type="button" className="btn btn--primary btn--sm" onClick={() => notes.openComposer()}>💌 {d.notes.sendCta}</button>}
-            <button className="btn btn--ghost btn--sm" onClick={() => go("circle")}>{td.togetherOpen} <ArrowRight size={16} /></button>
-            {goal && <button className="btn btn--text btn--sm" onClick={() => openJourney("shared")}>{d.journey.sharedLink}</button>}
-          </div>
+          {notes.canSend && <button type="button" className="btn btn--primary btn--block" onClick={() => notes.openComposer()}>💌 {d.notes.sendCta}</button>}
+          <button type="button" className="btn btn--text btn--block" onClick={() => go("circle")}>{td.togetherOpen} <ArrowRight size={16} /></button>
         </section>
       ) : (
         <section className="card together-card stack-sm" aria-labelledby="together-title">

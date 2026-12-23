@@ -32,7 +32,7 @@ export default function OwnCountersCard({ own, circle, account, today, run, noti
   }
 
   return (
-    <section className="card stack-sm together-card" aria-labelledby="own-counters-title">
+    <section className="card stack-sm counters-card" aria-labelledby="own-counters-title">
       <h2 id="own-counters-title"><CalendarHeart size={20} aria-hidden /> {c.title}</h2>
       <p className="muted">{c.body}</p>
       <Counters id="own" dates={own} ideas={c.ideas} removeQuestion={c.removeConfirm} account={account} today={today} notify={notify} onSave={async p => !!(await run(setOwnCounterAction(p, circle?.id)))} />

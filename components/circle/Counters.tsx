@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Lock, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Lock, Plus, Trash2 } from "lucide-react";
 import { EARLIEST_DAY, FREE_DATES, isCounterDay, LATEST_DAY, MAX_DATE_TITLE, MAX_DATES } from "@/lib/circle/details";
 import { counterWords, type Counter } from "@/lib/device/counterWidget";
 import type { AccountDTO } from "@/lib/domain/types";
@@ -37,7 +37,7 @@ export default function Counters({ id, dates, fixed = [], ideas, removeQuestion,
   id: string; dates: Counter[]; fixed?: Counter[]; ideas: readonly string[]; removeQuestion: string;
   account: AccountDTO; today: string; notify: (m: string) => void; onSave: (patch: CounterPatch) => Promise<boolean>;
 }) {
-  const { d, num } = useI18n();
+  const { d, num, locale } = useI18n();
   const c = d.counters;
   const premium = account.entitlements.tier !== "free";
   const [title, setTitle] = useState("");
@@ -76,7 +76,12 @@ export default function Counters({ id, dates, fixed = [], ideas, removeQuestion,
           <label className="field-label" htmlFor={`${id}-name`}>{c.name}</label>
           <input id={`${id}-name`} className="input" value={title} maxLength={MAX_DATE_TITLE} placeholder={c.namePlaceholder} onChange={e => setTitle(e.target.value)} />
           <label className="field-label" htmlFor={`${id}-date`}>{c.date}</label>
-          <input id={`${id}-date`} type="date" className="input" value={date} min={EARLIEST_DAY} max={LATEST_DAY} onChange={e => setDate(e.target.value)} />
+          <div className={`input date-field ${date ? "" : "is-empty"}`}>
+            <CalendarDays size={20} aria-hidden />
+            <span aria-hidden>{isCounterDay(date) ? new Date(`${date}T12:00:00Z`).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }) : c.datePick}</span>
+            <input id={`${id}-date`} type="date" value={date} min={EARLIEST_DAY} max={LATEST_DAY} onChange={e => setDate(e.target.value)}
+              onClick={e => { try { e.currentTarget.showPicker?.(); } catch { /* the browser opens it by itself */ } }} />
+          </div>
           <p className="muted">{c.dateHint}</p>
           <div className="own-word-row">
             <button type="button" className="btn btn--primary btn--sm" disabled={busy || !title.trim() || !isCounterDay(date)}

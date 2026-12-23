@@ -1054,8 +1054,12 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .icon-option.is-activ
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .icon-picture img { border-radius: 15px }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .icon-picture i { border-radius: 50%; background: var(--purple); color: #ffffff }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .icon-picture i.is-lock { background: var(--ink); color: var(--card-bg) }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .together-card h2 svg { color: var(--purple-text) }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .together-card .chip:not(.is-active), html[data-theme="dark"]:has(.app, .splash, .settings-page) .partner-invite-who .chip:not(.is-active) { border-color: var(--lavender-line) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counters-card h2 svg { color: var(--purple-text) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counters-card .chip:not(.is-active), html[data-theme="dark"]:has(.app, .splash, .settings-page) .partner-invite-who .chip:not(.is-active) { border-color: var(--lavender-line) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .date-field svg { color: var(--purple-text) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .date-field.is-empty { color: var(--muted) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .date-field:focus-within { border-color: var(--purple) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .date-field input { border: 0 }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-list li { border-radius: 18px; background: var(--lavender) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-list strong { color: var(--purple-text) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-tone { border-radius: 50%; border: 2px solid var(--lavender-line); color: #ebe0ff; background: var(--counter-tone) }

@@ -963,6 +963,7 @@ export const hu: Dictionary = {
     name: "Mi legyen a neve?",
     namePlaceholder: "Pl. nyaralás",
     date: "Melyik nap?",
+    datePick: "Koppints, és válassz napot",
     dateHint: "Ha már elmúlt, az eltelt napokat számolom. Ha még előtted van, visszaszámolok.",
     start: "Számold!",
     addOwn: "Saját számláló",
