@@ -1,3 +1,4 @@
+import type { CircleDetails, CounterDate } from "../circle/details";
 import type { CheckinNeed, CheckinState, CheckinTopic } from "../checkin/checkin";
 import type { WardrobeDTO } from "../wardrobe";
 import type { BerriGrowthDTO } from "../berriGrowth";
@@ -80,6 +81,8 @@ export type CircleDTO = {
   inviteCode: string;
   createdAt: string;
   members: MemberDTO[];
+  /** What the circle is and what it counts; missing until its table exists. */
+  details?: CircleDetails;
   /** Circle-local date (Europe/Budapest), "YYYY-MM-DD". */
   today: string;
   daily: { questionRef: QuestionRef; completedBy: string[] };
@@ -201,6 +204,8 @@ export type Snapshot = {
   me: { id: string; name: string; locale: string | null; personalPath: boolean; /** Berri's world backdrop (lib/world SCENES). */ scene: string; /** Chose a backdrop or closed the "new" popup. */ scenePicked: boolean };
   circles: { id: string; name: string; role: "owner" | "member" }[];
   circle: CircleDTO | null;
+  /** The days the member counts for themselves; missing until its table exists. */
+  counters?: CounterDate[];
   saved: QuestionRef[];
   account: AccountDTO;
   progress: ProgressDTO;

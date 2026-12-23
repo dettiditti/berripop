@@ -17,7 +17,7 @@ import { termsPrompt, type LegalStatus } from "@/lib/legal/records";
 import type { AssessmentState } from "@/lib/assessment/types";
 import type { JournalState } from "@/lib/journal/types";
 import {
-  aiFollowUpAction, appOpenedAction, trackDeviceStateAction, buildGoalJourneyAction, translateGoalJourneyAction, getAssessmentAction, getJournalAction, getLegalStatusAction, getMilestonesAction, getSnapshotAction, importMomentsAction, saveAnswerAction,
+  aiFollowUpAction, appOpenedAction, trackAction, trackDeviceStateAction, buildGoalJourneyAction, translateGoalJourneyAction, getAssessmentAction, getJournalAction, getLegalStatusAction, getMilestonesAction, getSnapshotAction, importMomentsAction, saveAnswerAction,
   savePersonalAnswerAction, setAsideDailyAction, shareAnswerAction,
   getEmailReminderAction,
 } from "@/lib/server/actions";
@@ -30,7 +30,7 @@ import NotesLayer from "./notes/NotesLayer";
 import BottomNavigation, { TABS, type Tab } from "./BottomNavigation";
 import BerripopCelebration, { type NextStep } from "./berripop/BerripopCelebration";
 import BerripopMascot from "./berripop/BerripopMascot";
-import Splash from "./Splash";
+import Splash, { SplashBerri } from "./Splash";
 import { winterLookActive } from "@/lib/advent";
 import { QuestionComposer, Toast } from "./Modals";
 import { canShare } from "@/lib/billing/share";
@@ -54,6 +54,12 @@ import HomeScreen from "./screens/HomeScreen";
 import InnerWorldScreen from "./screens/InnerWorldScreen";
 import RelationshipScreen from "./relationship/RelationshipScreen";
 import JournalScreen from "./journal/JournalScreen";
+import JournalGate from "./device/JournalGate";
+import DraftSync from "./device/DraftSync";
+import CounterWidgetSync from "./circle/CounterWidgetSync";
+import { claimRounds, roundsToday } from "@/lib/circle/roundSeen";
+import CalmSheet from "./calm/CalmSheet";
+import { openPlace } from "@/lib/device/open";
 import JourneyScreen from "./screens/JourneyScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import CircleSetup from "./CircleSetup";
@@ -66,7 +72,7 @@ import WidgetTip from "./WidgetTip";
 import DarkTip from "./DarkTip";
 import { darkTipDue, darkTipSeen } from "@/lib/darkTip";
 import { useAppetite } from "./world/BerriHome";
-import { hasWidget, pushPermission } from "@/lib/nativeBridge";
+import { deviceLock, hasWidget, homeScreen, pushPermission } from "@/lib/nativeBridge";
 import { readThemePref } from "@/lib/theme";
 import { widgetTipDone, widgetTipDue, widgetTipLater } from "@/lib/widgetTip";
 import { wornHeadItem } from "@/lib/wardrobe";
@@ -133,7 +139,7 @@ function SignedInApp({ relationshipEnabled }: { relationshipEnabled: boolean }) 
   if (failed) {
     return (
       <div className="splash">
-        <BerripopMascot size={88} mood="comforting" />
+        <SplashBerri />
         <p className="muted splash-msg">{d.auth.loadError}</p>
         <button className="btn btn--primary" onClick={load}>{d.auth.retry}</button>
       </div>
@@ -233,6 +239,12 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     ];
     if (fresh.length) setCelebrations(q => [...q, ...fresh]);
   }, [meId, badgeIds, reachedMilestones]);
+  // A counter's round day (100 days, an anniversary, the awaited day): celebrated once on the day, on each phone.
+  const ownCounters = snapshot.counters;
+  useEffect(() => {
+    const fresh = claimRounds(roundsToday(circle ?? null, ownCounters ?? [], view.today), view.today);
+    if (fresh.length) setCelebrations(q => [...q, ...fresh.map(r => ({ kind: "round" as const, ...r }))]);
+  }, [circle, ownCounters, view.today]);
   // Badges the answer celebration already shows are not shown a second time.
   useEffect(() => { reward?.newAchievements.forEach(id => rewardBadges.current.add(id)); }, [reward]);
   const nextCelebration = celebrations.find(c => !(c.kind === "badge" && rewardBadges.current.has(c.id)));
@@ -248,7 +260,10 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
 
   // Once a day, the first time Today is free: Berri greets the member with their spark (or a welcome back).
   const [streakWelcome, setStreakWelcome] = useState<StreakWelcomeKind | null>(null);
-  const todayFree = tab === "home" && !askReminder && !startOffer && !quest && !reward && !detail && !nextCelebration && !inviteOpen && !composerOpen;
+  // Opened from a shortcut on the app icon or the note widget.
+  const [calmOpen, setCalmOpen] = useState(false);
+  const [noteRequest, setNoteRequest] = useState<number | null>(null);
+  const todayFree = tab === "home" && !calmOpen && !askReminder && !startOffer && !quest && !reward && !detail && !nextCelebration && !inviteOpen && !composerOpen;
   // In the iPhone app, on a later visit (never right after the greeting): Berri can live on the Home Screen too.
   const [widgetTip, setWidgetTip] = useState(false);
   // Once per device, also on a later visit: the dark theme is here (before the widget tip).
@@ -329,6 +344,43 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   const tipLater = useCallback(() => { widgetTipLater(meId, view.today); setWidgetTip(false); }, [meId, view.today]);
   const appetite = useAppetite(view);
 
+  // iPhone app 1.2+: long press on the icon ("Napló írása", "Cetli a páromnak", "Légzés Berrivel") and the note widget.
+  const tabNow = useRef(tab);
+  useEffect(() => { tabNow.current = tab; }, [tab]);
+  const inCircleNow = useRef(!!circle);
+  useEffect(() => { inCircleNow.current = !!circle; }, [circle]);
+  const assessingNow = useRef(assessing);
+  useEffect(() => { assessingNow.current = assessing; }, [assessing]);
+  useEffect(() => {
+    const handle = homeScreen()?.addListener("open", r => {
+      const place = openPlace(r, Date.now());
+      if (!place || assessingNow.current) return;
+      void trackAction("shortcut_opened", place).catch(() => {});
+      tipChecked.current = true;
+      setStreakWelcome(null);
+      setQuest(null); // the draft is kept
+      setDetail(null);
+      setCalmOpen(false);
+      if (place === "journal") {
+        // An entry already open in the journal stays as it is.
+        if (tabNow.current !== "journal") { setStarter({ prompt: "", id: r.at }); setTab("journal"); window.scrollTo({ top: 0 }); }
+      } else {
+        if (place === "circle") { if (tabNow.current !== "journal") { setTab(inCircleNow.current ? "circle" : "profile"); window.scrollTo({ top: 0 }); } return; }
+        if (tabNow.current !== "journal") setTab("home");
+        if (place === "calm") setCalmOpen(true);
+        else setNoteRequest(r.at);
+      }
+    });
+    return () => removeListener(handle);
+  }, []);
+  // The phone's lock speaks the member's language, and once a day which lock is in use is counted.
+  useEffect(() => {
+    const c = d.deviceLock;
+    deviceLock()?.state({ text: { title: c.coverTitle, button: c.unlock, reason: c.reason } })
+      .then(s => trackDeviceStateAction("app_lock", s.mode)).catch(() => {});
+  }, [d.deviceLock]);
+  const openInvite = useCallback(() => setInviteOpen("home"), []);
+
   const refresh = useCallback(async () => {
     const r = await getSnapshotAction().catch(() => null);
     if (r?.ok) setSnapshot(r.snapshot);
@@ -351,6 +403,10 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
       removeListener(handle);
     };
   }, [refresh]);
+
+  // Texts written without internet arrived: an open journal loads again.
+  const [journalRound, setJournalRound] = useState(0);
+  const onDraftsSent = useCallback((s: JournalState) => { setJournal(s); setJournalRound(n => n + 1); }, []);
 
   // First steps need the journal (entries, reflections) even before the journal is opened.
   useEffect(() => {
@@ -572,7 +628,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
 
   return (
     <OfferContext.Provider value={offerRules}>
-    <NotesLayer circle={circle ?? null} account={snapshot.account} notify={notify} hold={askReminder || startOffer || !!quest || !!reward || !!nextCelebration || composerOpen || !!inviteOpen}>
+    <NotesLayer openRequest={noteRequest} onAlone={openInvite} circle={circle ?? null} account={snapshot.account} notify={notify} hold={askReminder || startOffer || !!quest || !!reward || !!nextCelebration || composerOpen || !!inviteOpen}>
     <div className={`app${winter ? " app--winter" : ""}`}>
       <BottomNavigation active={tab} onChange={go} hidden={relationshipEnabled ? [] : ["relationship"]} />
       <div className="app-topbar"><AccountMenu /></div>
@@ -584,7 +640,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
             journal={journal} run={run} notify={notify} onWrite={writeInJournal} onFeedback={askFeedback} onTogether={() => go("circle")}
           />
         )}
-        {tab === "journal" && <JournalScreen account={snapshot.account} today={view.today} notify={notify} starter={starter} reflectRequest={reflectRequest} onJournalState={setJournal} onOpenBerriKnows={() => { setBerriKnowsOpen(true); setTab("profile"); window.scrollTo({ top: 0 }); }} />}
+        {tab === "journal" && <JournalGate><JournalScreen reload={journalRound} account={snapshot.account} today={view.today} notify={notify} starter={starter} reflectRequest={reflectRequest} onJournalState={setJournal} onOpenBerriKnows={() => { setBerriKnowsOpen(true); setTab("profile"); window.scrollTo({ top: 0 }); }} /></JournalGate>}
         {tab === "journey" && <JourneyScreen {...screenProps} />}
         {tab === "world" && <InnerWorldScreen {...screenProps} />}
         {tab === "relationship" && (relationshipEnabled ? <RelationshipScreen {...screenProps} /> : <HomeScreen {...screenProps} />)}
@@ -657,7 +713,10 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
           }}
         />
       )}
+      {calmOpen && <CalmSheet from="shortcut" onClose={() => setCalmOpen(false)} />}
       <PushTimeZoneSync />
+      <CounterWidgetSync circle={circle ?? null} own={ownCounters} premium={snapshot.account.entitlements.tier !== "free"} today={view.today} />
+      <DraftSync userId={view.me.id} notify={notify} onJournal={onDraftsSent} />
       {askReminder && <ReminderPrompt notify={notify} onClose={() => setAskReminder(false)} />}
       {startOffer && !askReminder && <StartOffer account={snapshot.account} notify={notify} onClose={() => setStartOffer(false)} />}
       {/* Once per account: "New: Berri can move!", on Today when nothing else is open. */}

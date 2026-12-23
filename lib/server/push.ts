@@ -146,7 +146,7 @@ async function pushFromMember(fromId: string, toId: string, alert: (locale: stri
     db.select({ name: users.displayName }).from(users).where(eq(users.id, fromId)).limit(1),
   ]);
   if (!devices.length || partnerQuiet(localClock(now, devices[0].timeZone).hour)) return 0;
-  const results = await sendAlerts(config, devices.map(d => d.token), alert(devices[0].locale ?? "hu", author?.name ?? ""), { collapseId, expiresAt: Math.floor(now.getTime() / 1000) + 12 * 3600 });
+  const results = await sendAlerts(config, devices.map(d => d.token), alert(devices[0].locale ?? "hu", author?.name ?? ""), { collapseId, expiresAt: Math.floor(now.getTime() / 1000) + 12 * 3600, note: collapseId === "berripop-note" });
   return results.filter(r => r.ok).length;
 }
 

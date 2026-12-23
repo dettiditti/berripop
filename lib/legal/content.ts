@@ -30,7 +30,7 @@ type LegalSet = {
 
 const hu: LegalSet = {
   back: "Vissza a Berripophoz",
-  updated: "Utolsó módosítás: 2026. december 22.",
+  updated: "Utolsó módosítás: 2026. december 23.",
   version: "Dokumentumverzió: {v}",
   nav: { privacy: "Adatkezelési tájékoztató", terms: "Felhasználási feltételek", cookies: "Cookie-tájékoztató", contact: "Kapcsolat" },
   docs: {
@@ -46,6 +46,8 @@ const hu: LegalSet = {
           "Haladás: teljesített utazásnapok és napi kérdések dátuma, XP, jelvények. Ezek nem tartalmaznak szöveget, csak azt, hogy mit és mikor teljesítettél.",
           "Körök: tagság és szerep, valamint a kör tevékenységnaplója (például ki csatlakozott vagy ki válaszolt), válaszszöveg nélkül. A köri válaszaidat a kör tagjai csak akkor látják, ha megosztod őket. A meghívólinkeden a körödet létrehozó tag megjelenített neve bejelentkezés nélkül is látszik annak, akinél a link megvan; új link készítésével a régi megszűnik.",
           "Cetlik: a kör egy másik tagjának küldött rövid üzenet szövege (titkosítva), a választott szín és hangulatjel vagy matrica, a küldő, a címzett és az időpont. A cetli csak a címzettnek látszik; amikor bezárja vagy válaszol rá, töröljük, kivéve ha megtartja a cetlisdobozában. Az értesítés csak a küldő nevét tartalmazza, a cetli szövegét soha.",
+          "Számlálók: a számláló neve (titkosítva) és a napja, valamint hogy a kör tagjai kik egymásnak, ha megadjátok. A kör számlálóit a kör minden tagja látja és átírhatja, a saját számlálóidat csak te. Az értesítésben a számláló neve nem szerepel. Az iPhone-appban a widget a telefonodon tárolja a megjelenített számlálókat.",
+          "Internet nélkül írt napló (iPhone-app): amit internet nélkül írsz, azt a telefonod titkosított tárhelyén őrizzük, amíg fel nem töltődik a naplódba; utána a telefonról töröljük.",
           "Előfizetés: csomag, állapot, számlázási időszak vége és a Stripe-ügyfélazonosító. A bankkártya-adatokat kizárólag a Stripe kezeli, mi nem látjuk őket.",
           "App Store-előfizetés (ha az iPhone-appban vásárolsz): a csomag, az Apple tranzakcióazonosítója, a lejárat és a megújulás állapota, valamint hogy éles vagy tesztvásárlás volt. A fizetést az Apple kezeli; a fizetési adataidat és az Apple ID-dat mi nem látjuk. Az appban vásárláskor az Apple-nek egy fiókodhoz kötött, véletlenszerűnek tűnő azonosítót adunk át (nem a neved vagy az e-mail-címed), hogy a vásárlás a te Berripop-fiókodhoz kerüljön.",
           "Regisztráció helye: hogy a fiókodat a weboldalon vagy az iPhone-appban hoztad létre.",
@@ -217,7 +219,7 @@ const hu: LegalSet = {
 
 const en: LegalSet = {
   back: "Back to Berripop",
-  updated: "Last updated: 22 December 2026",
+  updated: "Last updated: 23 December 2026",
   version: "Document version: {v}",
   nav: { privacy: "Privacy policy", terms: "Terms of service", cookies: "Cookie policy", contact: "Contact" },
   docs: {
@@ -233,6 +235,8 @@ const en: LegalSet = {
           "Progress: dates of completed journey days and daily questions, XP and badges. These contain no text, only what you completed and when.",
           "Circles: membership and role, and the circle's activity log (for example who joined or who answered), without answer text. Circle members only see your circle answers if you share them. On an invite link, the display name of the member who created the circle is visible without signing in to anyone who has the link; creating a new link ends the old one.",
           "Notes: the text of a short note sent to another member of your circle (encrypted), the chosen colour and emoji or sticker, the sender, the recipient and the time. Only the recipient sees a note; it is deleted when they close it or reply, unless they keep it in their note box. The notification contains only the sender's name, never the note.",
+          "Counters: a counter's name (encrypted) and its day, and what the members of a circle are to each other if you tell us. Everyone in the circle can see and change the circle's counters; only you can see your own. Notifications never contain a counter's name. In the iPhone app, the widget keeps the counters it shows on your phone.",
+          "Journal texts written offline (iPhone app): what you write without internet is kept in your phone's encrypted storage until it has been uploaded to your journal, and is then deleted from the phone.",
           "Subscription: plan, status, end of the billing period and your Stripe customer ID. Card details are handled only by Stripe; we never see them.",
           "App Store subscription (if you buy in the iPhone app): the plan, Apple's transaction ID, the expiry and renewal status, and whether it was a live or a test purchase. Apple handles the payment; we never see your payment details or your Apple ID. When you buy in the app we give Apple a random-looking identifier tied to your account (not your name or email address), so the purchase lands on your Berripop account.",
           "Where you signed up: whether you created your account on the website or in the iPhone app.",

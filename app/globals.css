@@ -215,6 +215,7 @@ button.avatar:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ton
   min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--purple);
 }
+.splash-berri { display: block; width: 150px; height: auto; filter: drop-shadow(0 10px 14px rgba(90, 60, 184, 0.18)); }
 .splash-berri-xmas { display: block; width: 136px; aspect-ratio: 408 / 480; filter: drop-shadow(0 10px 14px rgba(90, 60, 184, 0.18)); }
 .splash-berri-xmas video, .splash-berri-xmas img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .splash-berri-xmas img { display: none; }
@@ -3739,3 +3740,48 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .note-box-body { flex: 1; display: grid; gap: 2px; }
 .note-box-body small { opacity: 0.7; }
 .note-box .btn--text { color: inherit; }
+
+/* iPhone app 1.2+: the lock and the app icon in Profile, and the journal's door. */
+.device-card { display: grid; gap: 12px; }
+.device-card h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 19px; }
+.device-card h2 svg { flex: none; color: var(--purple); }
+.device-card p { margin: 0; }
+.lock-options { display: grid; gap: 8px; }
+.lock-option { display: grid; gap: 2px; padding: 12px 14px; text-align: left; border: 2px solid var(--lavender-line); border-radius: 16px; background: var(--card-bg); color: inherit; }
+.lock-option.is-active { border-color: var(--purple); background: var(--lavender); }
+.lock-option strong { font-size: 15.5px; }
+.lock-option small { font-size: 13.5px; opacity: 0.8; }
+.icon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 8px; }
+.icon-option { display: grid; justify-items: center; gap: 6px; padding: 4px; border: 0; background: none; color: inherit; }
+.icon-option small { font-size: 13.5px; font-weight: 700; }
+.icon-picture { position: relative; display: block; padding: 3px; border: 3px solid transparent; border-radius: 21px; }
+.icon-option.is-active .icon-picture { border-color: var(--purple); }
+.icon-picture img { display: block; border-radius: 15px; }
+.icon-picture i { position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; background: var(--purple); color: #fff; }
+.icon-picture i.is-lock { background: var(--ink); color: var(--card-bg); }
+.journal-gate h1 { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 22px; }
+
+/* Közös út: who the members are to each other, the days they count, and the counter widget's look. */
+.together-card h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.together-card h2 svg { flex: none; color: var(--purple); }
+.together-card h3 { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 17px; }
+.together-card p { margin: 0; }
+.together-card .chip:not(.is-active), .partner-invite-who .chip:not(.is-active) { border-color: var(--lavender-line); }
+.together-card .own-word-row { align-items: center; }
+.counter-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 10px; }
+.counter-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 16px; border-radius: 18px; background: var(--lavender); }
+.counter-list strong { font-family: var(--font-display, inherit); font-size: 32px; line-height: 1; color: var(--purple); }
+.counter-list li > span:nth-child(2) { flex: 1; min-width: 110px; font-weight: 700; }
+.counter-list li > .btn { align-self: center; margin: 0; }
+.counter-list li > .confirm { flex-basis: 100%; }
+.counter-add .tag { margin-left: 4px; }
+.counter-list small { display: block; font-weight: 500; opacity: 0.8; }
+.counter-tones { display: flex; flex-wrap: wrap; gap: 12px; }
+.counter-tone { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--lavender-line); display: grid; place-items: center; padding: 0; color: #2b2140; background: var(--counter-tone); }
+.counter-tone.is-active { outline: 3px solid var(--purple); outline-offset: 2px; }
+.counter-tone--lavender { --counter-tone: linear-gradient(#f3edff, #e2d6ff); }
+.counter-tone--rose { --counter-tone: linear-gradient(#ffe9ee, #ffcfdb); }
+.counter-tone--mint { --counter-tone: linear-gradient(#e6f9ef, #c3ecd7); }
+.counter-tone--sky { --counter-tone: linear-gradient(#e6f3ff, #c5e0fb); }
+.counter-tone--night { --counter-tone: linear-gradient(#3b2f63, #1f1838); }
+.counter-tone--night.counter-tone { color: #fff; }

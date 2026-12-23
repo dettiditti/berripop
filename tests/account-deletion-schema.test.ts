@@ -17,7 +17,7 @@ const CASCADE = [
   "goal_journeys.user_id", "habits.user_id", "habit_checks.user_id", "love_notes.from_id", "love_notes.to_id", "premium_shares.owner_id", "premium_shares.partner_id", "growth_goals.user_id", "growth_insights.user_id", "growth_steps.user_id",
   "journal_entries.user_id", "journal_moods.user_id", "journal_reflections.user_id", "legal_records.user_id", "participations.user_id",
   "path_assessments.user_id", "personal_daily_quests.user_id", "push_devices.user_id", "push_sends.user_id", "question_history.user_id", "saved_questions.user_id",
-  "subscriptions.user_id", "thought_sessions.user_id", "user_achievements.user_id", "user_activity.user_id", "user_prefs.user_id",
+  "subscriptions.user_id", "thought_sessions.user_id", "user_achievements.user_id", "user_counters.user_id", "user_activity.user_id", "user_prefs.user_id",
   "user_xp_events.user_id", "world_moments.user_id", "xp_events.user_id",
 ];
 /** Kept without the link: no content (funnel and circle events) or kept for accounting (invoices). */

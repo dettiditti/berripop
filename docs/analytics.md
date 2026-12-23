@@ -46,6 +46,14 @@ sets `user_id` to null, so counts stay but the person is gone.
 | `reminder_prompt_answered` | The member's answer on that sheet (a tap outside counts as no) | `yes` or `no` |
 | `push_permission_result` | After a yes on the sheet, or switching reminders on in Settings: what iOS and saving the token did | `saved`, `denied` (iOS refused), `no_token` (iOS gave no token), `save_failed`, `error`; `settings_` prefix from Settings |
 | `push_state` | Once a day per member, in the iPhone app: this phone's notification permission | `granted`, `denied`, `prompt` (never asked), `unavailable` |
+| `app_lock` | iPhone app 1.2+, once a day per member (and with the first change that day): what this phone locks | `off`, `journal`, `app` |
+| `shortcut_opened` | iPhone app 1.2+: a shortcut on the app icon or the note widget was tapped | `journal`, `note`, `calm`, `circle` |
+| `app_icon_chosen` | iPhone app 1.2+: an app icon was picked in Profile | |
+| `circle_kind_set` | A member said what their circle is | `partner`, `parent`, `siblings`, `friends`, `family`, `other` (never what they wrote) |
+| `counter_added` | A counter was added (never its name or day) | `circle` (shared) or `own` |
+| `counter_widget_set` | iPhone app 1.2+: the counter widget's counter or colour was changed | |
+| `review_native_asked` | iPhone app 1.2+: Apple's own rating window was asked for (iOS decides whether it shows) | |
+| `offline_entry_saved` | iPhone app 1.2+: a journal entry written without internet arrived | |
 | `theme_chosen` | A theme picked in Settings, with the toggle on Today, or on the dark-theme tip | `light`, `dark` or `system` |
 | `theme_in_use` | Once a day per member: the theme the app is drawn in | `light` / `dark` (chosen), `system_light` / `system_dark` (following the device) |
 | `signup_error_field` | Sign-up page, with each error shown: which part of the form it belongs to, from Clerk's class names only (never the message or what was typed); once per field per browser tab | `password`, `email`, `code` (email code), `form` (an alert above the form), `other`; with an `app_` prefix in the iPhone app |

@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy, Gift, RefreshCw, Send } from "lucide-react";
+import { CIRCLE_KINDS, type CircleKind } from "@/lib/circle/details";
 import type { CircleDTO } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
-import { createCircleAction, regenerateInviteAction, trackAction } from "@/lib/server/actions";
+import { createCircleAction, regenerateInviteAction, setCircleDetailsAction, trackAction } from "@/lib/server/actions";
 import BerripopMascot from "./berripop/BerripopMascot";
 import { Confirm, Sheet } from "./Modals";
 import type { Run } from "./screens/types";
@@ -27,6 +28,10 @@ export default function PartnerInvite({ circle, paying, source, run, notify, onC
   const [copied, setCopied] = useState(false);
   const linkFor = (code: string) => `${window.location.origin}/join/${code}`;
   const together = (circle?.members.length ?? 0) > 1;
+  // Who it is for (optional): the circle's words and counter follow it.
+  const [kind, setKind] = useState<CircleKind | null>(circle?.details?.kind ?? null);
+  // It never stands in the way of the invite.
+  const saveKind = (made: CircleDTO, k: CircleKind) => { if (made.details && made.details.kind !== k) void run(setCircleDetailsAction(made.id, { kind: k })); };
 
   useEffect(() => log("partner_invite_shown", source), [source]);
 
@@ -50,8 +55,10 @@ export default function PartnerInvite({ circle, paying, source, run, notify, onC
   async function send() {
     setBusy(true);
     try {
-      const code = circle?.inviteCode ?? (await run(createCircleAction(p.circleName)))?.snapshot.circle?.inviteCode;
-      if (!code) return;
+      const target = circle ?? (await run(createCircleAction(p.circleName)))?.snapshot.circle;
+      if (!target) return;
+      if (!circle && kind) saveKind(target, kind);
+      const code = target.inviteCode;
       if (typeof navigator.share !== "function") return await copy(code);
       try {
         await navigator.share({ text: t(p.message, { code }), url: linkFor(code) });
@@ -73,6 +80,16 @@ export default function PartnerInvite({ circle, paying, source, run, notify, onC
         <div className="invite-art"><BerripopMascot pair mood="happy" size={86} /></div>
         <p>{together ? c.inviteBody : p.body}</p>
         {!together && <p className="invite-gift"><Gift size={18} aria-hidden /> <span>{paying ? p.giftPartner : p.gift}</span></p>}
+        {!together && (!circle || circle.details) && (
+          <>
+            <span className="field-label" id="invite-who">{d.together.inviteWho}</span>
+            <div className="chip-row partner-invite-who" role="radiogroup" aria-labelledby="invite-who">
+              {CIRCLE_KINDS.map(k => (
+                <button key={k} type="button" role="radio" aria-checked={kind === k} className={`chip ${kind === k ? "is-active" : ""}`} onClick={() => { setKind(k); if (circle) saveKind(circle, k); }}>{d.together.inviteKinds[k]}</button>
+              ))}
+            </div>
+          </>
+        )}
         <button type="button" className="btn btn--primary btn--lg btn--block" disabled={busy} onClick={() => void send()}><Send size={18} aria-hidden /> {together ? p.sendAgain : p.send}</button>
         {circle ? (
           <>

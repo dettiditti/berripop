@@ -6,6 +6,8 @@ import type { JournalEntryDTO, JournalState } from "@/lib/journal/types";
 import { createEntrySaver, MIN_ENTRY_CHARS, saveStatusText, type SaveStatus } from "@/lib/journal/editor-save";
 import { useI18n } from "@/lib/i18n/client";
 import type { Mood } from "@/lib/journal/moods";
+import { dateKey } from "@/lib/dates";
+import { phoneDrafts } from "@/lib/nativeBridge";
 import { saveJournalEntryAction, setEntryMoodAction, trackAction } from "@/lib/server/actions";
 import { MoodChoice } from "./MoodSticker";
 
@@ -51,14 +53,34 @@ export default function JournalEditor({
   useEffect(() => {
     onStateRef.current = onState;
   }, [onState]);
-  const [saver] = useState(() => createEntrySaver({
+  // iPhone app 1.2+: a save that could not reach the server is kept on the phone and sent later (DraftSync).
+  const [kept, setKept] = useState<"no" | "draft" | "done">("no");
+  const [saver] = useState(() => {
+    const newId = crypto.randomUUID();
+    let onPhone = false;
+    return createEntrySaver({
     entry,
-    save: saveJournalEntryAction,
+    save: async input => {
+      const id = input.id ?? newId;
+      try {
+        const r = await saveJournalEntryAction({ ...input, newId });
+        if (r.ok && onPhone) { onPhone = false; setKept("no"); void phoneDrafts()?.remove({ id }).catch(() => {}); }
+        return r;
+      } catch (err) {
+        const done = input.status === "saved";
+        await phoneDrafts()?.save({ id, text: input.body, date: dateKey(new Date()), done }).then(() => { onPhone = true; setKept(done ? "done" : "draft"); }).catch(() => {});
+        throw err;
+      }
+    },
     track: event => void trackAction(event),
     onStatus: setStatus,
     onState: s => onStateRef.current(s),
-  }));
+    });
+  });
   const done = status === "final_saved";
+  const failed = status === "error" || status === "close_error";
+  const onPhoneNow = useRef(false);
+  useEffect(() => { onPhoneNow.current = kept !== "no"; }, [kept]);
 
   // The feeling sticker: chosen while writing, sent once the entry has an id, and again whenever it changes.
   const [mood, setMood] = useState<Mood | null>(entry?.mood ?? null);
@@ -118,9 +140,11 @@ export default function JournalEditor({
 
   async function close() {
     if (closing.current) return;
+    if (kept === "done") return onClose(false);
     closing.current = true;
     const outcome = await saver.close(body);
     closing.current = false;
+    if (outcome === "kept_open" && onPhoneNow.current) return onClose(false);
     if (outcome !== "kept_open") onClose(outcome === "kept_draft");
   }
 
@@ -132,11 +156,17 @@ export default function JournalEditor({
     <div ref={rootRef} className="overlay journal-editor" data-keyboard={keyboard || undefined} role="dialog" aria-modal="true" aria-label={j.editorLabel}>
       <header className="quest-flow-top">
         <button className="icon-btn" onClick={close} aria-label={j.close}><X size={22} /></button>
-        <span className={`journal-status ${status === "error" || status === "close_error" ? "is-error" : ""}`} aria-live="polite">{saveStatusText(status, j)}</span>
+        <span className={`journal-status ${failed && kept === "no" ? "is-error" : ""}`} aria-live="polite">{failed && kept !== "no" ? d.offlineJournal.kept : saveStatusText(status, j)}</span>
         <span className="tag"><Lock size={12} /> {j.privateBadge}</span>
       </header>
 
-      {!done ? (
+      {failed && kept === "done" ? (
+        <div className="journal-editor-body journal-after" role="status">
+          <h2>{d.offlineJournal.keptTitle}</h2>
+          <p className="muted">{d.offlineJournal.keptBody}</p>
+          <button className="btn btn--primary btn--block" onClick={() => onClose(false)}>{j.backToJournal}</button>
+        </div>
+      ) : !done ? (
         <>
           <div className="journal-editor-body">
             <label className="sr-only" htmlFor="journal-body">{j.editorLabel}</label>

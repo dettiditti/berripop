@@ -29,13 +29,14 @@ vi.mock("../lib/db", () => ({
     }),
     update: () => ({ set: (v: Partial<Row>) => ({ where: async () => void Object.assign(rows[0], v) }) }),
     insert: () => ({
-      values: (v: Omit<Row, "id" | "createdAt" | "updatedAt">) => ({
-        returning: async () => {
-          const r = { ...v, id: `entry_${rows.length + 1}`, createdAt: new Date(), updatedAt: new Date() };
+      values: (v: Omit<Row, "id" | "createdAt" | "updatedAt"> & { id?: string }) => {
+        const returning = async () => {
+          const r = { ...v, id: v.id ?? `entry_${rows.length + 1}`, createdAt: new Date(), updatedAt: new Date() };
           rows.push(r);
           return [{ id: r.id }];
-        },
-      }),
+        };
+        return { returning, onConflictDoNothing: () => ({ returning }) };
+      },
     }),
   }),
 }));
@@ -48,7 +49,7 @@ vi.mock("../lib/server/entitlements", () => ({
 }));
 vi.mock("../lib/server/ai", () => ({ aiConfigured: () => true, runMeteredAi: async () => ({ ok: false, error: "ai_unavailable" }) }));
 
-const { entrySaveEvents, saveEntry } = await import("../lib/server/journal");
+const { entrySaveEvents, saveEntry, syncPhoneEntry } = await import("../lib/server/journal");
 const events = () => tracked.map(t => t[1]);
 
 beforeEach(() => {
@@ -111,5 +112,29 @@ describe("saveEntry", () => {
       expect(t).toHaveLength(2);
       expect(JSON.stringify(t)).not.toMatch(/személyes/);
     }
+  });
+});
+
+describe("a text written on the phone without internet", () => {
+  const id = "7b0f4b7e-2f0a-4c55-9b57-0d6c1a2b3c4d";
+  const phone = { id, text: "A vonaton írtam", date: "2020-05-04", done: true, at: Date.now() };
+  it("becomes one entry on the day it was written, however many times it is sent", async () => {
+    expect(await syncPhoneEntry("user_a", phone)).toMatchObject({ ok: true, data: id });
+    expect(await syncPhoneEntry("user_a", phone)).toMatchObject({ ok: true, data: id });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ id, entryDate: "2020-05-04", status: "saved" });
+    expect(events().filter(e => e === "offline_entry_saved")).toHaveLength(1);
+    expect(JSON.stringify(tracked)).not.toContain("vonaton");
+  });
+  it("continues an older draft, and never turns a saved entry back into a draft", async () => {
+    rows = [{ id, userId: "user_a", body: "A vonaton", status: "saved", entryDate: "2020-05-04", createdAt: new Date(0), updatedAt: new Date(0) }];
+    await syncPhoneEntry("user_a", { ...phone, done: false });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ body: "A vonaton írtam", status: "saved" });
+  });
+  it("refuses a made-up id, and a future day becomes today", async () => {
+    expect(await syncPhoneEntry("user_a", { ...phone, id: "1" })).toEqual({ ok: false, error: "invalid" });
+    await syncPhoneEntry("user_a", { ...phone, date: "2999-01-01" });
+    expect(rows[0].entryDate < "2999").toBe(true);
   });
 });

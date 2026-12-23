@@ -21,6 +21,7 @@ import { baseRef } from "../questions/bank";
 import { REACTIONS, type ActionResult, type AnswerContext, type QuestionRef, type RewardDTO } from "../domain/types";
 import type { CategoryId, QuestTheme } from "../types";
 import { loadSnapshot } from "./snapshot";
+import { saveCircleDetails, saveOwnCounter, type CounterPatch, type DetailsPatch } from "./circleDetails";
 import { loadWardrobe } from "./wardrobe";
 import { todayKey } from "../dates";
 import { canBuy, HEAD_ITEMS, inSeason, isHeadItem, isItem, type ItemId } from "../wardrobe";
@@ -248,6 +249,20 @@ export async function renameCircle(userId: string, circleId: string, name: strin
   const clean = name.trim().slice(0, 60);
   if (clean.length < 2) return fail("invalid");
   await getDb().update(circles).set({ name: clean }).where(eq(circles.id, circleId));
+  return result(userId, circleId);
+}
+
+/** A counter of the member's own, added or removed. `circleId`: the circle they are looking at. */
+export async function setOwnCounter(userId: string, patch: CounterPatch, circleId?: string): Promise<ActionResult> {
+  const error = await saveOwnCounter(userId, patch);
+  if (error) return fail(error === "premium" ? "premium_required" : error);
+  return result(userId, circleId);
+}
+
+/** What the circle is, and what it counts. Any member may set them. */
+export async function setCircleDetails(userId: string, circleId: string, patch: DetailsPatch): Promise<ActionResult> {
+  const error = await saveCircleDetails(userId, circleId, patch);
+  if (error) return fail(error === "premium" ? "premium_required" : error);
   return result(userId, circleId);
 }
 

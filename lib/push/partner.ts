@@ -1,3 +1,5 @@
+import type { RoundDay } from "../circle/details";
+
 /**
  * "Your partner answered" notification: when a circle member shares an answer
  * to a question another member has not answered yet. At most one a day per
@@ -43,4 +45,21 @@ export function sharedAlert(locale: string, name: string): { title: string; body
   const who = name.trim().replace(/\s+/g, " ").slice(0, 30);
   if (locale === "en") return { title: `${who || "Your partner"} gave you Premium 💜`, body: "You have it from their subscription, there is nothing to pay." };
   return { title: `${who || "A párod"} Premiumot adott neked 💜`, body: "Az előfizetéséből jár, neked nem kell fizetned érte." };
+}
+
+/** Morning hours (local) when a round day is announced. */
+export const roundHour = (hour: number) => hour >= 9 && hour < 14;
+
+/** "100 days today": a number only, never the counter's name. `from`: the circle's counter, the member's own, or the days they share the app. */
+export function roundAlert(locale: string, round: RoundDay, from: "circle" | "own" | "shared"): { title: string; body: string } {
+  const { n, unit } = round;
+  const en = locale === "en";
+  if (unit === "today") return en
+    ? { title: "The big day is here 🎉", body: "Berri has been counting down with you." }
+    : { title: "Eljött a nagy nap 🎉", body: "Berri is veled számolt vissza." };
+  const span = en ? `${n} ${unit === "years" ? (n === 1 ? "year" : "years") : "days"}` : `${n} ${unit === "years" ? "éve" : "napja"}`;
+  const note = en ? "A kind note means twice as much today." : "Egy kedves cetli ma duplán jólesik.";
+  if (from === "shared") return { title: en ? `${span} of Berripop together today 🎉` : `Ma ${span} használjátok együtt a Berripopot 🎉`, body: note };
+  if (from === "circle") return { title: en ? `${span} today: a round day on your counter 🎉` : `Ma ${span}: kerek nap a közös számlálótokon 🎉`, body: note };
+  return { title: en ? `${span} today: a round day on your counter 🎉` : `Ma ${span}: kerek nap a számlálódon 🎉`, body: en ? "Open it and celebrate with Berri." : "Nyisd meg, és ünnepelj Berrivel." };
 }

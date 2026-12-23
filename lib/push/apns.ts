@@ -59,9 +59,10 @@ export function isRetryable(r: SendResult): boolean {
 /**
  * collapseId: the phone shows only the latest notification with the same id,
  * so even a repeated delivery appears once. expiresAt (Unix seconds): Apple
- * drops it if the phone is unreachable until then.
+ * drops it if the phone is unreachable until then. note: a love note arrived,
+ * so the app's BerriNotify extension (1.2+) can update the note widget.
  */
-export type SendOptions = { collapseId?: string; expiresAt?: number };
+export type SendOptions = { collapseId?: string; expiresAt?: number; note?: boolean };
 
 function sendOne(session: ClientHttp2Session, c: ApnsConfig, jwt: string, token: string, payload: string, opts: SendOptions): Promise<SendResult> {
   return new Promise(resolve => {
@@ -100,7 +101,7 @@ export async function sendAlerts(c: ApnsConfig, tokens: string[], alert: { title
   session.on("error", () => { /* each request reports its own failure */ });
   try {
     const jwt = providerToken(c);
-    const payload = JSON.stringify({ aps: { alert, sound: "default" } });
+    const payload = JSON.stringify(opts.note ? { aps: { alert, sound: "default", "mutable-content": 1 }, berri: "note" } : { aps: { alert, sound: "default" } });
     const results: SendResult[] = [];
     // A few at a time: plenty for a daily reminder, gentle on the connection.
     for (let i = 0; i < tokens.length; i += 20) {

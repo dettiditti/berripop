@@ -177,6 +177,7 @@ export async function recordApplePurchaseAction(signedTransaction: string): Prom
 
 /** Client-side funnel events: a fixed allowlist, no free text. */
 const CLIENT_EVENTS = new Set<string>([
+  "shortcut_opened", "app_icon_chosen", "counter_widget_set", "review_native_asked",
   "pricing_viewed", "upgrade_prompt_shown", "upgrade_prompt_dismissed", "checkout_canceled", "premium_feature_requested",
   "today_step_started", "weekly_recap_viewed",
   "partner_invite_shown", "partner_invite_sent", "partner_invite_dismissed",
@@ -223,8 +224,8 @@ export async function appOpenedAction(): Promise<void> {
 }
 
 /** Once per member per local day: this device's push permission (iPhone app) or theme in use. */
-export async function trackDeviceStateAction(event: "push_state" | "theme_in_use", context: string): Promise<void> {
-  if (event !== "push_state" && event !== "theme_in_use") return;
+export async function trackDeviceStateAction(event: "push_state" | "theme_in_use" | "app_lock", context: string): Promise<void> {
+  if (event !== "push_state" && event !== "theme_in_use" && event !== "app_lock") return;
   const userId = await requireUserId();
   if (userId) await trackDaily(userId, event, { context });
 }
@@ -303,6 +304,18 @@ export async function renameCircleAction(circleId: string, name: string): Promis
   const userId = await requireUserId();
   if (!userId) return { ok: false, error: "unauthorized" } as const;
   return service.renameCircle(userId, circleId, name);
+}
+
+export async function setOwnCounterAction(patch: { addDate?: { title: string; date: string }; removeDate?: string }, circleId?: string): Promise<ActionResult> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false, error: "unauthorized" } as const;
+  return service.setOwnCounter(userId, patch, circleId);
+}
+
+export async function setCircleDetailsAction(circleId: string, patch: { kind?: string | null; label?: string; addDate?: { title: string; date: string }; removeDate?: string }): Promise<ActionResult> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false, error: "unauthorized" } as const;
+  return service.setCircleDetails(userId, circleId, patch);
 }
 
 export async function regenerateInviteAction(circleId: string): Promise<ActionResult> {
@@ -557,10 +570,17 @@ export async function getJournalAction(): Promise<JournalResult> {
   return { ok: true, state: await journal.loadJournal(userId) };
 }
 
-export async function saveJournalEntryAction(input: { id?: string | null; body: string; status: "draft" | "saved" }): Promise<JournalResult<string>> {
+export async function saveJournalEntryAction(input: { id?: string | null; newId?: string; body: string; status: "draft" | "saved" }): Promise<JournalResult<string>> {
   const userId = await requireUserId();
   if (!userId) return noUser;
-  return journal.saveEntry(userId, input);
+  return journal.saveEntry(userId, { id: input.id, newId: input.newId, body: input.body, status: input.status });
+}
+
+/** A journal text written in the iPhone app without internet. */
+export async function syncPhoneEntryAction(draft: { id: string; text: string; date: string; done: boolean; at: number }): Promise<JournalResult<string>> {
+  const userId = await requireUserId();
+  if (!userId) return noUser;
+  return journal.syncPhoneEntry(userId, draft);
 }
 
 /** Counts for the member's own milestones on Profile (numbers only). */

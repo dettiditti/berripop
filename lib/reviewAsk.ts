@@ -19,7 +19,7 @@ export const REVIEW_SNOOZE_DAYS = 30;
 export const REVIEW_MAX_DISMISSALS = 2;
 
 /** What this device remembers: tapped the link, or how many times and when it was put off. */
-export type ReviewState = { done?: boolean; dismissals?: number; last?: string };
+export type ReviewState = { /** Apple's own window was asked for here (app 1.2+). */ native?: boolean; done?: boolean; dismissals?: number; last?: string };
 
 export function readReviewState(raw: string | null): ReviewState {
   if (!raw) return {};

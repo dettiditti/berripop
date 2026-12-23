@@ -110,7 +110,9 @@ function ReflectionCard({ r, goals, onResult, notify }: { r: JournalReflectionDT
 }
 
 /** The journal needs only the account (goals, plan) and today's date, so it works with or without a circle. */
-export default function JournalScreen({ account, today, notify, starter, onJournalState, reflectRequest, onOpenBerriKnows }: {
+export default function JournalScreen({ account, today, notify, starter, onJournalState, reflectRequest, onOpenBerriKnows, reload = 0 }: {
+  /** A new number loads the entries again (an editor being used stays as it is). */
+  reload?: number;
   account: AccountDTO;
   today: string;
   notify: (m: string) => void;
@@ -155,7 +157,7 @@ export default function JournalScreen({ account, today, notify, starter, onJourn
 
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, reload]);
 
   useEffect(() => {
     if (!starter) return;

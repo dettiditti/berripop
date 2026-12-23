@@ -72,3 +72,11 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .celebration-xp { col
 /* Surfaces painted with the ink colour carry white text: at night the ink is light, so they become a raised plum. */
 html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.toast, .thought-center, .milestones-filter button[aria-pressed="true"]) { background: #453a61; border-color: #5d5080; color: #fff; }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .toast { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.5); }
+
+/* The counter widget's colours are shown as they will be on the phone. */
+html[data-theme="dark"]:has(.app) .counter-tone { color: #2b2140; background: var(--counter-tone); }
+html[data-theme="dark"]:has(.app) .counter-tone--lavender { --counter-tone: linear-gradient(#f3edff, #e2d6ff); }
+html[data-theme="dark"]:has(.app) .counter-tone--rose { --counter-tone: linear-gradient(#ffe9ee, #ffcfdb); }
+html[data-theme="dark"]:has(.app) .counter-tone--mint { --counter-tone: linear-gradient(#e6f9ef, #c3ecd7); }
+html[data-theme="dark"]:has(.app) .counter-tone--sky { --counter-tone: linear-gradient(#e6f3ff, #c5e0fb); }
+html[data-theme="dark"]:has(.app) .counter-tone--night { --counter-tone: linear-gradient(#3b2f63, #1f1838); color: #fff; }

@@ -68,7 +68,13 @@ export function JoinCard({ code, inviter, step, gift = false, busy = false, fail
           </>
         )}
         {step === "loading" && <p className="muted">{t(d.common.loading)}</p>}
-        {step === "gone" && <p className="muted">{c.notFound}</p>}
+        {step === "gone" && (
+          <>
+            <p className="muted">{c.notFound}</p>
+            {/* The app has no address bar or back button, so there must be a way on. */}
+            <Link className="btn btn--primary btn--block" href="/">{c.open}</Link>
+          </>
+        )}
         {step === "signed_out" && (
           <>
             <Link className="btn btn--primary btn--block" href={`/sign-up?redirect_url=${back}`}>{d.auth.signUp}</Link>

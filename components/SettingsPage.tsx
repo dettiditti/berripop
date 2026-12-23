@@ -7,6 +7,7 @@ import { ArrowLeft, Download, FileText, LogOut, Mail, Trash2 } from "lucide-reac
 import { deletionBlock } from "@/lib/account/policy";
 import type { Snapshot } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
+import { journalAllowed } from "@/lib/nativeBridge";
 import { deleteAccountAction, exportAccountAction, getSnapshotAction, setDisplayNameAction } from "@/lib/server/actions";
 import BerripopMascot from "./berripop/BerripopMascot";
 import ReminderCard from "./ReminderCard";
@@ -57,6 +58,8 @@ export default function SettingsPage() {
   }
 
   async function download() {
+    // The file has the journal in it: a locked journal asks first.
+    if (!(await journalAllowed())) return;
     const data = await exportAccountAction();
     if (!data) return notify(d.auth.error);
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });

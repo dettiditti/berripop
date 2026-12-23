@@ -13,6 +13,7 @@ import UpgradePrompt from "../billing/UpgradePrompt";
 import Feed from "../Feed";
 import { Confirm } from "../Modals";
 import { useNotes } from "../notes/NotesLayer";
+import TogetherCard from "../circle/TogetherCard";
 import type { ScreenProps } from "./types";
 
 export default function CircleScreen({ view, run, notify, go, openQuestion, onInvite, openJourney }: ScreenProps) {
@@ -63,6 +64,8 @@ export default function CircleScreen({ view, run, notify, go, openQuestion, onIn
         {notes.canSend && <button type="button" className="btn btn--primary btn--block" onClick={() => notes.openComposer()}>💌 {d.notes.sendCta}</button>}
         <button className="btn btn--coral btn--block" onClick={onInvite}><UserPlus size={18} /> {circle.members.length > 1 ? c.invite : d.partnerInvite.cta}</button>
       </section>
+
+      <TogetherCard key={circle.id} circle={circle} account={view.snapshot.account} today={view.today} run={run} notify={notify} />
 
       {isOwner && (
         <section className="card stack-sm">

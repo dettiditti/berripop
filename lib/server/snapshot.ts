@@ -10,6 +10,7 @@ import { getAiUsage, getUserEntitlements } from "./entitlements";
 import { loadProgress } from "./progress";
 import { loadWardrobe } from "./wardrobe";
 import { loadBerriGrowth } from "./berriGrowth";
+import { loadCircleDetails, loadOwnCounters } from "./circleDetails";
 import { circleToday, dateOf } from "../domain/rules";
 import { ensureCircleDaily } from "./dailyQuestion";
 import { REACTIONS, type AccountDTO, type CircleDTO, type FeedEventType, type Reaction, type ReactionSummary, type Snapshot } from "../domain/types";
@@ -36,17 +37,19 @@ export async function loadSnapshot(userId: string, requestedCircleId?: string | 
     myCircles.find(c => c.id === prefs?.lastCircleId) ??
     myCircles[0];
 
-  const [circle, account, progress, wardrobe, berriGrowth] = await Promise.all([
+  const [circle, account, progress, wardrobe, berriGrowth, counters] = await Promise.all([
     pick ? loadCircle(userId, pick.id) : Promise.resolve(null),
     loadAccount(userId, myCircles.filter(c => c.role === "owner").length),
     loadProgress(userId, myCircles.length > 0),
     loadWardrobe(userId),
     loadBerriGrowth(userId),
+    loadOwnCounters(userId),
   ]);
   return {
     me: { id: userId, name: meRow?.displayName ?? "", locale: prefs?.locale ?? null, personalPath: prefs?.onboarded ?? false, scene: prefs?.scene ?? "meadow", scenePicked: prefs?.scenePicked ?? false },
     circles: myCircles.map(c => ({ id: c.id, name: c.name, role: c.role })),
     circle,
+    counters,
     saved: saved.map(s => s.ref),
     account,
     progress,
@@ -79,7 +82,7 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
   const db = getDb();
   const today = circleToday();
 
-  const [[circle], memberRows, dailyRef, cqRows, myAnswerRows, partRows, sharedDayRows, myXp, circleXp, myEventRows, achRows, msRows, eventRows] =
+  const [[circle], memberRows, dailyRef, cqRows, myAnswerRows, partRows, sharedDayRows, myXp, circleXp, myEventRows, achRows, msRows, eventRows, details] =
     await Promise.all([
       db.select().from(circles).where(eq(circles.id, circleId)).limit(1),
       db
@@ -99,6 +102,7 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
       db.select({ id: achievements.achievementId, unlockedAt: achievements.unlockedAt }).from(achievements).where(and(eq(achievements.circleId, circleId), eq(achievements.userId, userId))),
       db.select({ id: circleMilestones.milestoneId, unlockedAt: circleMilestones.unlockedAt }).from(circleMilestones).where(eq(circleMilestones.circleId, circleId)),
       db.select().from(circleEvents).where(eq(circleEvents.circleId, circleId)).orderBy(desc(circleEvents.createdAt)).limit(40),
+      loadCircleDetails(circleId),
     ]);
 
   const memberIds = memberRows.map(m => m.id);
@@ -152,6 +156,7 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
     inviteCode: circle.inviteCode,
     createdAt: circle.createdAt.toISOString(),
     members: memberRows.map(m => ({ id: m.id, name: m.name, role: m.role, joinedAt: m.joinedAt.toISOString(), isMe: m.id === userId })),
+    details,
     today,
     daily: { questionRef: dailyRef, completedBy: memberIds.filter(id => (daily[id] ?? []).includes(today)) },
     circleQuestions: cqRows,

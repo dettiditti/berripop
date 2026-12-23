@@ -3,6 +3,7 @@ import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, u
 import { encryptedJson, encryptedText } from "./encryption";
 import type { ThoughtMap, ThoughtMessage, ThoughtSummary, ViewpointId } from "../thought/types";
 import type { RelationshipRecordData, RelationshipRecordInsight } from "../relationship/records";
+import type { CircleKind, CounterDate } from "../circle/details";
 
 /**
  * Berripop data model. Privacy rule: answer text is only ever read by its author,
@@ -38,6 +39,27 @@ export const circleMembers = pgTable("circle_members", {
   role: text("role", { enum: ["owner", "member"] }).notNull().default("member"),
   joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
 }, t => [primaryKey({ columns: [t.circleId, t.userId] }), index("circle_members_user_idx").on(t.userId)]);
+
+/**
+ * What a circle is to its members, and the days it counts (lib/circle/details).
+ * Any member can set them, everyone in the circle sees them. The titles are
+ * theirs, so those are encrypted.
+ */
+export const circleDetails = pgTable("circle_details", {
+  circleId: uuid("circle_id").primaryKey().references(() => circles.id, { onDelete: "cascade" }),
+  kind: text("kind").$type<CircleKind>(),
+  /** Their own words for the kind "other". */
+  label: encryptedText("label"),
+  dates: encryptedJson<CounterDate[]>()("dates").notNull().default([]),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** The days a member counts for themselves; nobody else sees them. */
+export const userCounters = pgTable("user_counters", {
+  userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  dates: encryptedJson<CounterDate[]>()("dates").notNull().default([]),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 /** Questions people write themselves. Built-in questions live in code + dictionaries. */
 export const customQuestions = pgTable("custom_questions", {
@@ -752,7 +774,7 @@ export const pushDevices = pgTable("push_devices", {
  */
 export const pushSends = pgTable("push_sends", {
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  kind: text("kind", { enum: ["thought", "remind", "email", "trial", "partner", "note"] }).notNull(),
+  kind: text("kind", { enum: ["thought", "remind", "email", "trial", "partner", "note", "round"] }).notNull(),
   date: text("date").notNull(),
   sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
 }, t => [primaryKey({ columns: [t.userId, t.kind, t.date] })]);

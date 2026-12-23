@@ -9,7 +9,7 @@ import { BERRI_GROWTH_COPY } from "@/lib/berriGrowthCopy";
 import { AREAS, areasOf, MAX_AREAS, OBSTACLES, SUPPORTS, TIMES, toggleArea } from "@/lib/assessment/model";
 import { circleToday } from "@/lib/domain/rules";
 import { useI18n } from "@/lib/i18n/client";
-import { hapticSuccess, hapticTap } from "@/lib/nativeBridge";
+import { hapticSuccess, counterWidgetUpdate, hapticTap, noteWidgetUpdate, phoneDrafts } from "@/lib/nativeBridge";
 import { clearStart, readStart, saveStart, type StartAnswers } from "@/lib/onboarding/start";
 import { AGE_CHOICES, GENDERS, type AgeChoice, type MemberProfile } from "@/lib/profile/model";
 import type { SceneId } from "@/lib/world";
@@ -46,6 +46,13 @@ export default function AppStart() {
   const [profile, setProfile] = useState<MemberProfile>({});
   const [age, setAge] = useState<AgeChoice | undefined>(undefined);
   const [scene, setScene] = useState<SceneId | undefined>(undefined);
+
+  // Signed out: the widgets forget whose note and days they showed, and the phone keeps journal texts for nobody.
+  useEffect(() => {
+    noteWidgetUpdate({});
+    counterWidgetUpdate({ empty: d.counters.widgetEmpty, party: "", today: "", counters: [] });
+    phoneDrafts()?.owner({ id: null }).catch(() => {});
+  }, [d.counters.widgetEmpty]);
 
   // Coming back to the app before signing up picks up the answers already given.
   useEffect(() => {

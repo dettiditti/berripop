@@ -1,0 +1,102 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Lock, Plus, Trash2 } from "lucide-react";
+import { EARLIEST_DAY, FREE_DATES, isCounterDay, LATEST_DAY, MAX_DATE_TITLE, MAX_DATES } from "@/lib/circle/details";
+import { counterWords, type Counter } from "@/lib/device/counterWidget";
+import type { AccountDTO } from "@/lib/domain/types";
+import { useI18n } from "@/lib/i18n/client";
+import AppStorePaywall from "../billing/AppStorePaywall";
+import { Confirm, Sheet } from "../Modals";
+import { useNativeApp } from "../useNativeApp";
+
+export type CounterPatch = { addDate?: { title: string; date: string }; removeDate?: string };
+
+/** The Premium offer behind a second counter and the widget's other colours. */
+export function CounterUpgrade({ account, notify, onClose }: { account: AccountDTO; notify: (m: string) => void; onClose: () => void }) {
+  const { d } = useI18n();
+  const c = d.counters;
+  const inApp = useNativeApp();
+  return (
+    <Sheet title={c.upgradeTitle} kicker={c.premium} onClose={onClose}>
+      <div className="stack-sm">
+        <p>{c.upgradeBody}</p>
+        {inApp ? <AppStorePaywall account={account} notify={notify} /> : <Link className="btn btn--primary btn--block" href="/pricing">{c.upgradeCta}</Link>}
+      </div>
+    </Sheet>
+  );
+}
+
+/**
+ * "Mit számoljunk?": the counters, and adding one with a name and a day, past
+ * ("214 napja") or coming ("12 nap múlva"). Used for the circle's shared ones
+ * and the member's own. `fixed`: counted by itself, cannot be removed.
+ */
+export default function Counters({ id, dates, fixed = [], ideas, removeQuestion, account, today, notify, onSave }: {
+  id: string; dates: Counter[]; fixed?: Counter[]; ideas: readonly string[]; removeQuestion: string;
+  account: AccountDTO; today: string; notify: (m: string) => void; onSave: (patch: CounterPatch) => Promise<boolean>;
+}) {
+  const { d, num } = useI18n();
+  const c = d.counters;
+  const premium = account.entitlements.tier !== "free";
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [upgrade, setUpgrade] = useState(false);
+  const locked = !premium && dates.length >= FREE_DATES;
+  const open = (name: string) => { if (locked) return setUpgrade(true); setTitle(name); setAdding(true); };
+
+  async function save(patch: CounterPatch) {
+    setBusy(true);
+    const ok = await onSave(patch);
+    setBusy(false);
+    return ok;
+  }
+
+  return (
+    <>
+      {dates.length + fixed.length > 0 && (
+        <ul className="counter-list">
+          {[...dates, ...fixed].map(x => {
+            const w = counterWords(x, today, c);
+            return (
+              <li key={x.id}>
+                <strong className="tabular">{w.n === null ? c.today : num(w.n)}</strong>
+                <span>{x.title ? <>{w.unit && <small>{w.unit}</small>}{x.title}</> : w.unit}</span>
+                {x.title && <Confirm label="" ariaLabel={`${c.remove}: ${x.title}`} icon={<Trash2 size={18} aria-hidden />} question={removeQuestion} yes={c.remove} onConfirm={() => void save({ removeDate: x.id })} />}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {adding ? (
+        <div className="stack-sm">
+          <label className="field-label" htmlFor={`${id}-name`}>{c.name}</label>
+          <input id={`${id}-name`} className="input" value={title} maxLength={MAX_DATE_TITLE} placeholder={c.namePlaceholder} onChange={e => setTitle(e.target.value)} />
+          <label className="field-label" htmlFor={`${id}-date`}>{c.date}</label>
+          <input id={`${id}-date`} type="date" className="input" value={date} min={EARLIEST_DAY} max={LATEST_DAY} onChange={e => setDate(e.target.value)} />
+          <p className="muted">{c.dateHint}</p>
+          <div className="own-word-row">
+            <button type="button" className="btn btn--primary btn--sm" disabled={busy || !title.trim() || !isCounterDay(date)}
+              onClick={async () => { if (await save({ addDate: { title, date } })) { setTitle(""); setDate(""); setAdding(false); notify(c.saved); } }}>{c.start}</button>
+            <button type="button" className="btn btn--text btn--sm" onClick={() => setAdding(false)}>{d.common.cancel}</button>
+          </div>
+        </div>
+      ) : dates.length < MAX_DATES && (
+        <>
+          {dates.length === 0 && (
+            <div className="chip-row">
+              {ideas.map(x => <button key={x} type="button" className="chip" onClick={() => open(x)}>{x}</button>)}
+            </div>
+          )}
+          <button type="button" className="btn btn--ghost btn--sm counter-add" onClick={() => open("")}>
+            {locked ? <Lock size={16} aria-hidden /> : <Plus size={16} aria-hidden />} {dates.length ? c.addAnother : c.addOwn}{locked && <span className="tag">{c.premium}</span>}
+          </button>
+        </>
+      )}
+      {upgrade && <CounterUpgrade account={account} notify={notify} onClose={() => setUpgrade(false)} />}
+    </>
+  );
+}

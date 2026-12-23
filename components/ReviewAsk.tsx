@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { isNativeApp } from "@/lib/native";
+import { homeScreen } from "@/lib/nativeBridge";
 import { readReviewState, REVIEW_COPY, REVIEW_KEY, REVIEW_URL, reviewAskDue, reviewDismissed, reviewDone, type ReviewState } from "@/lib/reviewAsk";
 import { trackAction } from "@/lib/server/actions";
 
@@ -18,6 +19,15 @@ export default function ReviewAsk({ activeDates, doneToday, today }: { activeDat
     try { raw = window.localStorage.getItem(REVIEW_KEY); } catch { /* private mode */ }
     const s = readReviewState(raw);
     if (!reviewAskDue({ inApp: isNativeApp(navigator.userAgent), activeDates, doneToday, today, state: s })) return;
+    // App 1.2+: the first time Apple's own stars, right in the app. The card with the link stays for a later time,
+    // as iOS may decide not to show its window.
+    const review = homeScreen()?.review;
+    if (review && !s.native) {
+      try { window.localStorage.setItem(REVIEW_KEY, JSON.stringify({ ...s, native: true, last: today })); } catch { return; }
+      void review().catch(() => {});
+      void trackAction("review_native_asked").catch(() => {});
+      return;
+    }
     setState(s);
     void trackAction("review_ask_shown").catch(() => {});
     // Decided once per visit and day.

@@ -54,6 +54,17 @@ export const FUNNEL_EVENTS = [
   // Light or dark: a choice made (context: the choice), and once a day the theme in use on this device.
   "theme_chosen",
   "theme_in_use",
+  // iPhone app 1.2+: the lock in use (once a day), a shortcut or the note widget tapped, an app icon picked.
+  "app_lock",
+  "shortcut_opened",
+  "app_icon_chosen",
+  // The circle: which kind it is (context), a counter added (never its name or day; context: the circle's or their own); the counter widget set up; Apple's rating window asked for;
+  // journal entries written without internet that arrived later.
+  "circle_kind_set",
+  "counter_added",
+  "counter_widget_set",
+  "review_native_asked",
+  "offline_entry_saved",
   "first_goal_created",
   "first_entry_saved",
   "first_reflection_received",
@@ -192,6 +203,10 @@ const CONTEXTS = new Set([
   "settings_saved", "settings_denied", "settings_no_token", "settings_save_failed", "settings_error",
   // Sources (signup_ref, heard_from, mini_test_*): lib/attribution.ts. "other" is listed above.
   "tiktok", "instagram", "facebook", "friend", "appstore", "google", "skipped", "direct",
+  // What a circle is (circle_kind_set; "partner" also serves other events, "other" is listed above).
+  "partner", "parent", "siblings", "friends", "family",
+  // App lock (app_lock) and shortcuts (shortcut_opened, calm_opened).
+  "own", "off", "app", "note", "calm", "shortcut", "circle",
   // Theme (theme_chosen, theme_in_use).
   "light", "dark", "system", "system_light", "system_dark",
   // App Store purchase outcomes and server rejections (apple_purchase_result, apple_store_unavailable, apple_purchase_failed).

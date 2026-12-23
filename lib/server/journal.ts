@@ -7,6 +7,7 @@ import { isMood, type Mood } from "../journal/moods";
 import { checkinWeekLine, summarizeCheckins } from "../checkin/checkin";
 import { grantGrowthXp } from "./progress";
 import { circleToday } from "../domain/rules";
+import { isPastDay } from "../circle/details";
 import { dictionaries } from "../i18n/dictionaries";
 import { isLocale, type Locale } from "../i18n/config";
 import { INSIGHT_KINDS, isSupportMode, parseReflection, parseWeekly, type InsightKind, type SupportMode } from "../journal/reflection";
@@ -107,8 +108,14 @@ export function entrySaveEvents(previous: "draft" | "saved" | null, next: "draft
   return previous !== "saved" && next === "saved" ? ["journal_final_save_succeeded"] : [];
 }
 
-/** Creates or updates the owner's entry. Drafts autosave; "saved" marks it complete. */
-export async function saveEntry(userId: string, input: { id?: string | null; body: string; status: "draft" | "saved" }): Promise<JournalResult<string>> {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Creates or updates the owner's entry. Drafts autosave; "saved" marks it
+ * complete. `newId`: the id a new entry gets, so the same text sent again
+ * (after a lost answer) updates it instead of making a second one.
+ */
+export async function saveEntry(userId: string, input: { id?: string | null; newId?: string; body: string; status: "draft" | "saved"; entryDate?: string }): Promise<JournalResult<string>> {
   const body = input.body.slice(0, MAX_BODY);
   const status = input.status === "saved" ? "saved" : "draft";
   if (status === "saved" && body.trim().length < 3) return fail("invalid");
@@ -116,9 +123,10 @@ export async function saveEntry(userId: string, input: { id?: string | null; bod
   // Funnel: the first completed entry is the first exercise (event name only, never text).
   const firstSaved = status === "saved"
     && (await db.select({ id: journalEntries.id }).from(journalEntries).where(and(eq(journalEntries.userId, userId), eq(journalEntries.status, "saved"))).limit(1)).length === 0;
-  if (input.id) {
-    const existing = await ownEntry(userId, input.id);
-    if (!existing) return fail("not_found");
+  const newId = !input.id && typeof input.newId === "string" && UUID.test(input.newId) ? input.newId : null;
+  const existing = input.id ? await ownEntry(userId, input.id) : newId ? await ownEntry(userId, newId) : null;
+  if (input.id && !existing) return fail("not_found");
+  if (existing) {
     const previous = existing.status;
     await db.update(journalEntries).set({ body, status, updatedAt: new Date() }).where(eq(journalEntries.id, existing.id));
     if (firstSaved) await track(userId, "first_entry_saved");
@@ -126,12 +134,33 @@ export async function saveEntry(userId: string, input: { id?: string | null; bod
     if (status === "saved") await grantGrowthXp(userId, "journal", existing.id);
     return ok(userId, existing.id);
   }
-  const [row] = await db.insert(journalEntries).values({ userId, body, status, entryDate: circleToday() }).returning({ id: journalEntries.id });
+  const today = circleToday();
+  const entryDate = isPastDay(input.entryDate, today) ? input.entryDate : today;
+  const values = { userId, body, status, entryDate } as const;
+  const [row] = newId
+    ? await db.insert(journalEntries).values({ ...values, id: newId }).onConflictDoNothing().returning({ id: journalEntries.id })
+    : await db.insert(journalEntries).values(values).returning({ id: journalEntries.id });
+  if (!row) return fail("invalid");
   if (firstSaved) await track(userId, "first_entry_saved");
   for (const e of entrySaveEvents(null, status)) await track(userId, e);
   // XP for saving (once per entry, within the daily cap). The text is never read for it.
   if (status === "saved") await grantGrowthXp(userId, "journal", row.id);
   return ok(userId, row.id);
+}
+
+/**
+ * A text written on the phone without internet. If the entry was changed
+ * elsewhere since then, both are kept: the phone's text becomes its own entry.
+ */
+export async function syncPhoneEntry(userId: string, d: { id: string; text: string; date: string; done: boolean; at: number }): Promise<JournalResult<string>> {
+  if (typeof d?.text !== "string" || typeof d.id !== "string" || !UUID.test(d.id)) return fail("invalid");
+  const existing = await ownEntry(userId, d.id);
+  if (existing?.body === d.text.slice(0, MAX_BODY) && (existing.status === "saved" || !d.done)) return ok(userId, existing.id);
+  const newer = !!existing && existing.updatedAt.getTime() > Number(d.at);
+  const status = d.done || existing?.status === "saved" ? "saved" : "draft";
+  const r = await saveEntry(userId, { newId: newer ? crypto.randomUUID() : d.id, body: d.text, status, entryDate: d.date });
+  if (r.ok) await track(userId, "offline_entry_saved");
+  return r;
 }
 
 /** Pins (or with null removes) a feeling sticker on the owner's entry. Never sent to AI or analytics. */

@@ -1,4 +1,5 @@
 import "server-only";
+import { loadCircleDetails, loadOwnCounters } from "./circleDetails";
 import { exportNotes } from "./notes";
 import { exportShares } from "./share";
 import { clerkClient } from "@clerk/nextjs/server";
@@ -52,7 +53,7 @@ export async function exportAccount(userId: string) {
     db.select().from(users).where(eq(users.id, userId)).limit(1),
     db.select().from(userPrefs).where(eq(userPrefs.userId, userId)).limit(1),
     db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).limit(1),
-    db.select({ circle: circles.name, role: circleMembers.role, joinedAt: circleMembers.joinedAt })
+    db.select({ id: circles.id, circle: circles.name, role: circleMembers.role, joinedAt: circleMembers.joinedAt })
       .from(circleMembers).innerJoin(circles, eq(circles.id, circleMembers.circleId)).where(eq(circleMembers.userId, userId)),
     db.select({ circle: circles.name, question: answers.questionRef, text: answers.text, reflection: answers.reflection, sharedAt: answers.sharedAt, createdAt: answers.createdAt, updatedAt: answers.updatedAt })
       .from(answers).leftJoin(circles, eq(circles.id, answers.circleId)).where(eq(answers.userId, userId)).orderBy(desc(answers.createdAt)),
@@ -81,11 +82,15 @@ export async function exportAccount(userId: string) {
   const habitHistory = await exportHabits(userId);
   const notes = await exportNotes(userId);
   const shares = await exportShares(userId);
+  const ownCounters = (await loadOwnCounters(userId)) ?? [];
+  const myCircles = await Promise.all(memberships.map(async ({ id, ...m }) => ({ ...m, details: (await loadCircleDetails(id)) ?? null })));
   return {
     exportedAt: new Date().toISOString(),
     account: { id: userId, displayName: user?.displayName ?? "", ageRange: user?.ageRange ?? null, gender: user?.gender ?? null, createdAt: user?.createdAt ?? null, language: prefs?.locale ?? null },
     subscription: sub ? { plan: sub.planId, status: sub.status, interval: sub.interval, currentPeriodEnd: sub.currentPeriodEnd, cancelAtPeriodEnd: sub.cancelAtPeriodEnd } : null,
-    circles: memberships,
+    /** With what the circle is and the counters its members added. */
+    circles: myCircles,
+    counters: ownCounters,
     answers: myAnswers,
     customQuestions: myQuestions,
     goals,
