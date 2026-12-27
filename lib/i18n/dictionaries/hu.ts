@@ -1482,6 +1482,7 @@ export const hu: Dictionary = {
       helloTitle: "Szia! Én Berri vagyok!",
       helloBody: "Én kísérlek az utadon: napi pár perc, egy kérdés, egy apró lépés.",
       helloCta: "Szia, Berri!",
+      otherAccount: "Belépés másik fiókkal",
       nameTitle: "Hogy szólíthatlak?",
       nameLabel: "A neved",
       namePlaceholder: "pl. Anna",

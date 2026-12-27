@@ -6,6 +6,7 @@ import { useClerk, useUser } from "@clerk/nextjs";
 import { ArrowLeft, Download, FileText, LogOut, Mail, Trash2 } from "lucide-react";
 import { deletionBlock } from "@/lib/account/policy";
 import type { Snapshot } from "@/lib/domain/types";
+import { forgetMember } from "@/lib/onboarding/returning";
 import { useI18n } from "@/lib/i18n/client";
 import { journalAllowed } from "@/lib/nativeBridge";
 import { deleteAccountAction, exportAccountAction, getSnapshotAction, setDisplayNameAction } from "@/lib/server/actions";
@@ -78,6 +79,7 @@ export default function SettingsPage() {
       const r = await deleteAccountAction(confirm);
       if (r.ok) {
         if (!r.loginDeleted) window.alert(a.deleteLoginFail);
+        forgetMember();
         await signOut({ redirectUrl: "/" });
         return;
       }

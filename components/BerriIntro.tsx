@@ -1,24 +1,27 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useClerk } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import type { Snapshot } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
 import { setDisplayNameAction } from "@/lib/server/actions";
-import { BerriStill, type BerriPose } from "./berripop/BerriVideo";
+import { BerriStill } from "./berripop/BerriVideo";
+import { WAVE_SRC } from "./berripop/BerriWave";
 
 type Step = "hello" | "name" | "nice";
-const POSE: Record<Step, BerriPose> = { hello: "hi", name: "wonder", nice: "joy" };
 const MAX_NAME = 40;
 
 /**
  * Berri's first hello for a new member: who Berri is, what to call you, and a
  * happy "nice to meet you" before choosing a path. The name is saved as the
  * display name (the same field as on the profile) and is used only to greet
- * the member; it never goes to analytics.
+ * the member; it never goes to analytics. Someone who meant to use another
+ * account can go back to the sign-in page from the first screen.
  */
 export default function BerriIntro({ name: initial, onSnapshot, onDone }: { name: string; onSnapshot: (s: Snapshot) => void; onDone: () => void }) {
   const { d, t } = useI18n();
+  const { signOut } = useClerk();
   const c = d.onboarding.intro;
   const [step, setStep] = useState<Step>("hello");
   const [name, setName] = useState(initial);
@@ -48,7 +51,7 @@ export default function BerriIntro({ name: initial, onSnapshot, onDone }: { name
 
   return (
     <main className="berri-stage berri-intro">
-      <BerriStill pose={POSE[step]} className="berri-intro-berri" />
+      <BerriStill art={WAVE_SRC} className="berri-intro-berri" />
       {step === "hello" && (
         <section className="berri-intro-card" aria-labelledby="bi-title">
           <h1 id="bi-title">{c.helloTitle}</h1>
@@ -56,6 +59,7 @@ export default function BerriIntro({ name: initial, onSnapshot, onDone }: { name
           <button type="button" className="btn btn--primary btn--lg btn--block" onClick={() => setStep("name")}>
             {c.helloCta} <ArrowRight size={18} aria-hidden />
           </button>
+          <button type="button" className="btn btn--ghost btn--block" onClick={() => void signOut({ redirectUrl: "/sign-in" })}>{c.otherAccount}</button>
         </section>
       )}
       {step === "name" && (

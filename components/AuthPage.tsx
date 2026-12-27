@@ -5,7 +5,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import { defaultLocale, isLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { APP_HOME, isNativeApp } from "@/lib/native";
-import BerripopMascot from "./berripop/BerripopMascot";
+import BerriWave from "./berripop/BerriWave";
 
 /**
  * Two-column page for Clerk's sign-in and sign-up forms. Clerk renders the
@@ -22,7 +22,7 @@ export default async function AuthPage({ children }: { children: ReactNode }) {
     <main className="auth-page">
       <aside className="auth-panel">
         <Link className="auth-brand" href={home}>
-          <BerripopMascot mood="happy" size={44} motion="none" />
+          <BerriWave size={44} />
           <span>berripop</span>
         </Link>
         <div className="auth-panel-copy">
@@ -30,7 +30,7 @@ export default async function AuthPage({ children }: { children: ReactNode }) {
           <h1>{a.panelTitle}</h1>
           <ul>{a.panelPoints.map(p => <li key={p}><Check size={18} strokeWidth={3} aria-hidden /> {p}</li>)}</ul>
         </div>
-        <div className="auth-panel-art" aria-hidden><BerripopMascot pair mood="happy" size={120} motion="subtle" /></div>
+        <div className="auth-panel-art" aria-hidden><BerriWave size={180} /></div>
       </aside>
       <section className="auth-form">
         <Link className="auth-back" href={home}><ArrowLeft size={16} aria-hidden /> {a.backHome}</Link>

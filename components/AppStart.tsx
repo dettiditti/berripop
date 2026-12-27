@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Lock } from "lucide-react";
 import { winterLookActive } from "@/lib/advent";
 import { growthLive } from "@/lib/berriGrowth";
@@ -10,12 +11,14 @@ import { AREAS, areasOf, MAX_AREAS, OBSTACLES, SUPPORTS, TIMES, toggleArea } fro
 import { circleToday } from "@/lib/domain/rules";
 import { useI18n } from "@/lib/i18n/client";
 import { hapticSuccess, counterWidgetUpdate, hapticTap, noteWidgetUpdate, phoneDrafts } from "@/lib/nativeBridge";
+import { goesToSignIn } from "@/lib/onboarding/returning";
 import { clearStart, readStart, saveStart, type StartAnswers } from "@/lib/onboarding/start";
 import { AGE_CHOICES, GENDERS, type AgeChoice, type MemberProfile } from "@/lib/profile/model";
 import type { SceneId } from "@/lib/world";
 import ScenePicker from "./world/ScenePicker";
 import { Confetti } from "./berripop/BerripopCelebration";
 import { BerriStill } from "./berripop/BerriVideo";
+import { WAVE_SRC } from "./berripop/BerriWave";
 
 type Question = "name" | "age" | "gender" | "scene" | "area" | "obstacles" | "time" | "support";
 type Step = "hello" | Question | "ready" | "young";
@@ -53,6 +56,10 @@ export default function AppStart() {
     counterWidgetUpdate({ empty: d.counters.widgetEmpty, party: "", today: "", counters: [] });
     phoneDrafts()?.owner({ id: null }).catch(() => {});
   }, [d.counters.widgetEmpty]);
+
+  // Someone who already had an account here gets the sign-in page (Apple, Google, email) straight away.
+  const router = useRouter();
+  useEffect(() => { if (goesToSignIn()) router.replace("/sign-in"); }, [router]);
 
   // Coming back to the app before signing up picks up the answers already given.
   useEffect(() => {
@@ -122,7 +129,7 @@ export default function AppStart() {
     const y = d.aboutYou;
     return (
       <main className="berri-stage app-start app-start--ready">
-        <BerriStill pose="care" className="app-start-berri" />
+        <BerriStill art={WAVE_SRC} className="app-start-berri" />
         <section className="berri-intro-card" aria-labelledby="as-young">
           <h1 id="as-young">{y.under16Title}</h1>
           <p>{y.under16Body}</p>
@@ -138,7 +145,7 @@ export default function AppStart() {
     return (
       <main className="berri-stage app-start app-start--ready">
         <Confetti pieces={40} />
-        {seed ? <BerriStill art={SEED_ART} className="app-start-berri berri-seed-wake" /> : <BerriStill pose="celebrate" className="app-start-berri" />}
+        {seed ? <BerriStill art={SEED_ART} className="app-start-berri berri-seed-wake" /> : <BerriStill art={WAVE_SRC} className="app-start-berri" />}
         <section className="berri-intro-card" aria-labelledby="as-ready">
           <div className="app-start-progress is-full" aria-hidden><span style={{ width: "100%" }} /></div>
           <h1 id="as-ready">{t(s.readyTitle, { name: clean })}</h1>
@@ -161,7 +168,7 @@ export default function AppStart() {
 
   return (
     <main className="berri-stage app-start">
-      {seed ? <BerriStill art={SEED_ART} className="app-start-berri berri-seed-sleep" /> : <BerriStill pose={q === "name" ? "hi" : "wonder"} className="app-start-berri" />}
+      {seed ? <BerriStill art={SEED_ART} className="app-start-berri berri-seed-sleep" /> : <BerriStill art={WAVE_SRC} className="app-start-berri" />}
       <form className="berri-intro-card app-start-card" aria-labelledby="as-title" onSubmit={e => { e.preventDefault(); if (q === "name") submitName(e); else if (done(q)) next(); }}>
         <div className="app-start-top">
           <button type="button" className="app-start-back" onClick={back} aria-label={s.back}><ArrowLeft size={20} aria-hidden /></button>

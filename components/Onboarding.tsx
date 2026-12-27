@@ -8,8 +8,8 @@ import { clearSource, readSource } from "@/lib/attribution";
 import { clearStart, readStart, resumeStep, type StartData } from "@/lib/onboarding/start";
 import { saveAssessmentAnswersAction, signupRefAction, setDisplayNameAction, setProfileAction, setSceneAction, startAssessmentAction, startPersonalPathAction } from "@/lib/server/actions";
 import BerriIntro from "./BerriIntro";
-import BerripopMascot from "./berripop/BerripopMascot";
 import { BerriStill } from "./berripop/BerriVideo";
+import BerriWave, { WAVE_SRC } from "./berripop/BerriWave";
 import CircleSetup from "./CircleSetup";
 import TermsGate from "./TermsGate";
 
@@ -80,7 +80,7 @@ function ContinueFromStart({ name, onSnapshot, terms, start, onRestart }: Props 
     return (
       <main className="onboarding-choice">
         <header className="onboarding-head">
-          <BerripopMascot mood="excited" size={92} />
+          <BerriWave size={104} />
           <h1>{s.termsTitle}</h1>
           <p>{s.termsBody}</p>
         </header>
@@ -91,7 +91,7 @@ function ContinueFromStart({ name, onSnapshot, terms, start, onRestart }: Props 
 
   return (
     <main className="berri-stage app-start app-start--ready">
-      <BerriStill pose="joy" className="app-start-berri" />
+      <BerriStill art={WAVE_SRC} className="app-start-berri" />
       <section className="berri-intro-card" aria-live="polite">
         {failed ? (
           <>
@@ -130,7 +130,7 @@ function FirstRun({ name, onSnapshot, terms }: Props) {
   return (
     <main className="onboarding-choice">
       <header className="onboarding-head">
-        <BerripopMascot mood="excited" size={92} />
+        <BerriWave size={104} />
         <h1>{o.title}</h1>
         <p>{o.body}</p>
       </header>

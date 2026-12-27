@@ -83,6 +83,7 @@ import { appStore, removeListener } from "@/lib/nativeBridge";
 import { celebratedKey, freshlyReached, readCelebrated, writeCelebrated, type CelebrationKind } from "@/lib/celebrate";
 import { achievementDefs } from "@/lib/domain/rules";
 import { milestonesFrom, type MilestoneCounts, type MilestoneId } from "@/lib/milestones";
+import { rememberMember } from "@/lib/onboarding/returning";
 import type { BadgeId } from "@/lib/progress";
 
 
@@ -126,6 +127,9 @@ function SignedInApp({ relationshipEnabled }: { relationshipEnabled: boolean }) 
   useEffect(() => {
     load();
   }, [load]);
+
+  // The phone app's next signed-out start opens the sign-in page (components/AppStart).
+  useEffect(() => { if (isNativeApp(navigator.userAgent)) rememberMember(); }, []);
 
   // A signed-in member's saved language wins over this device's setting (applied once per load).
   useEffect(() => {

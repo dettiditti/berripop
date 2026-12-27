@@ -8,7 +8,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { APP_STORE_URL, isNativeApp } from "@/lib/native";
 import { joinCircleAction, previewInviteAction } from "@/lib/server/actions";
 import AuthShell from "./AuthShell";
-import BerripopMascot from "./berripop/BerripopMascot";
+import BerriWave from "./berripop/BerriWave";
 
 type Preview = { name: string; members: number; alreadyMember: boolean } | "not_found" | null;
 export type JoinStep = "loading" | "signed_out" | "gone" | "already" | "ready" | "joined";
@@ -59,7 +59,7 @@ export function JoinCard({ code, inviter, step, gift = false, busy = false, fail
   return (
     <AuthShell>
       <section className="card join-card">
-        <BerripopMascot pair mood="excited" size={80} />
+        <BerriWave size={104} />
         <h1>{step === "joined" ? c.joined : inviter ? t(c.titleFrom, { name: inviter }) : c.title}</h1>
         {inviting && (
           <>

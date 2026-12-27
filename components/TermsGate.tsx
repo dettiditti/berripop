@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { acceptTermsAction } from "@/lib/server/actions";
-import BerripopMascot from "./berripop/BerripopMascot";
+import BerriWave from "./berripop/BerriWave";
 
 /**
  * Asks for acceptance of the current Terms (unchecked by default, nothing is
@@ -44,7 +44,7 @@ export default function TermsGate({ version, context, onAccepted, onCancel }: { 
   const body = (
     <div className="terms-consent">
       <div className="terms-consent-head">
-        {context !== "onboarding" && <BerripopMascot size={60} mood="happy" />}
+        {context !== "onboarding" && <BerriWave size={64} />}
         <div>
           <h2 id="terms-title">{copy.title}</h2>
           <p>{copy.body}</p>

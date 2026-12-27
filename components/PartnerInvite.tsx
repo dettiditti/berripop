@@ -6,7 +6,7 @@ import { CIRCLE_KINDS, type CircleKind } from "@/lib/circle/details";
 import type { CircleDTO } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
 import { createCircleAction, regenerateInviteAction, setCircleDetailsAction, trackAction } from "@/lib/server/actions";
-import BerripopMascot from "./berripop/BerripopMascot";
+import BerriWave from "./berripop/BerriWave";
 import { Confirm, Sheet } from "./Modals";
 import type { Run } from "./screens/types";
 
@@ -77,7 +77,7 @@ export default function PartnerInvite({ circle, paying, source, run, notify, onC
   return (
     <Sheet kicker={together && circle ? circle.name : p.kicker} title={together ? c.inviteTitle : p.title} onClose={close}>
       <div className="stack-sm">
-        <div className="invite-art"><BerripopMascot pair mood="happy" size={86} /></div>
+        <div className="invite-art"><BerriWave size={110} /></div>
         <p>{together ? c.inviteBody : p.body}</p>
         {!together && <p className="invite-gift"><Gift size={18} aria-hidden /> <span>{paying ? p.giftPartner : p.gift}</span></p>}
         {!together && (!circle || circle.details) && (

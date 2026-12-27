@@ -1489,6 +1489,7 @@ export const en = {
       helloTitle: "Hi! I'm Berri!",
       helloBody: "I'll keep you company on your way: a few minutes a day, one question, one small step.",
       helloCta: "Hi, Berri!",
+      otherAccount: "Sign in with another account",
       nameTitle: "What should I call you?",
       nameLabel: "Your name",
       namePlaceholder: "e.g. Anna",
