@@ -8,3 +8,13 @@
 export const inAppAuthAppearance = {
   elements: { socialButtonsRoot: "in-app-social", dividerRow: "in-app-divider" },
 };
+
+/*
+ * In TikTok's, Instagram's or Facebook's built-in browser (lib/inAppBrowser):
+ * the email form comes first and the Google button is left out, since Google
+ * refuses sign-in there. AuthPage shows a tip for members who want Google.
+ */
+export const embeddedAuthAppearance = {
+  options: { socialButtonsPlacement: "bottom" as const },
+  elements: { socialButtonsBlockButton__google: { display: "none" } },
+};

@@ -1,12 +1,18 @@
-import { headers } from "next/headers";
 import { SignUp } from "@clerk/nextjs";
 import AuthPage from "@/components/AuthPage";
+import AuthSkeleton from "@/components/auth/AuthSkeleton";
 import NativeSignIn from "@/components/auth/NativeSignIn";
 import SignUpTracker from "@/components/auth/SignUpTracker";
-import { inAppAuthAppearance } from "@/lib/auth-appearance";
-import { isNativeApp } from "@/lib/native";
+import { authContext } from "@/lib/server/authContext";
 
 export default async function SignUpPage() {
-  const inApp = isNativeApp((await headers()).get("user-agent"));
-  return <AuthPage><SignUpTracker inApp={inApp}><SignUp appearance={inApp ? inAppAuthAppearance : undefined} /></SignUpTracker>{inApp && <NativeSignIn />}</AuthPage>;
+  const { inApp, browser, appearance, auth } = await authContext();
+  return (
+    <AuthPage browser={browser}>
+      <SignUpTracker context={inApp ? "app" : browser ?? undefined}>
+        <SignUp appearance={appearance} fallback={<AuthSkeleton title={auth.signUpTitle} subtitle={auth.signUpSubtitle} loading={auth.loadingForm} social={!inApp && !browser} />} />
+      </SignUpTracker>
+      {inApp && <NativeSignIn />}
+    </AuthPage>
+  );
 }

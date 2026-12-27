@@ -7,11 +7,14 @@ import type { WorldItemId } from "./wardrobe";
  * dictionaries: advent.windows). Opening a window gives a star; a few days
  * also bring a thing for Berri's world, and three are star days (a few
  * stars, no question). A window missed on its day stays openable until
- * 31 December, so nobody is punished for a day away.
+ * 25 December; from the 26th the calendar is gone until next December. What
+ * it gave (stars, things for Berri's world) stays the member's.
  * Shared by the server (which decides) and the app (which shows).
  */
 
 export const ADVENT_DAYS = 24;
+/** The last December day the calendar is shown and windows can be opened. */
+export const ADVENT_LAST_DAY = 25;
 /** Stars for opening a window, and instead of a gift the member already has. */
 export const ADVENT_STARS = 1;
 export const GIFT_BONUS_STARS = 5;
@@ -28,14 +31,14 @@ export const windowStars = (day: number) => ADVENT_STAR_DAYS[day] ?? ADVENT_STAR
 export type AdventOpened = { day: number; gift: string | null };
 export type WindowState = "opened" | "open" | "missed" | "locked";
 
-/** The calendar's year and today's December day, or null outside 1–31 December. `today` is "YYYY-MM-DD" (Budapest). */
+/** The calendar's year and today's December day, or null outside 1–25 December. `today` is "YYYY-MM-DD" (Budapest). */
 export function adventDay(today: string): { year: number; day: number } | null {
   const [y, m, d] = today.split("-").map(Number);
-  if (m !== 12 || !d) return null;
+  if (m !== 12 || !d || d > ADVENT_LAST_DAY) return null;
   return { year: y, day: d };
 }
 
-/** Shown from 1 to 31 December: after the 24th, missed windows can still be opened. */
+/** Shown from 1 to 25 December: on the 25th, missed windows can still be opened. */
 export const adventActive = (today: string) => adventDay(today) !== null;
 
 /** The winter look (snow, Berri in a hat and scarf) starts before the calendar: from 20 November to 31 December. */

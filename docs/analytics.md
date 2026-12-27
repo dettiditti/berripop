@@ -40,7 +40,7 @@ sets `user_id` to null, so counts stay but the person is gone.
 | `thought_dissector_saved_to_journal` | The member saved the result into the journal | `thought` |
 | `thought_dissector_quota_exhausted` | A start was refused because the monthly sessions were used up | `thought` |
 | `thought_dissector_premium_clicked` | The Premium button in the Gondolatboncoló was pressed | `thought` |
-| `signup_page_viewed` / `signup_form_started` / `signup_submitted` / `signup_verify_viewed` / `signup_error_shown` | Sign-up page, **before an account exists, so without a member id**; each once per browser tab (`components/auth/SignUpTracker.tsx`) | `app` in the iPhone app, else – |
+| `signup_page_viewed` / `signup_form_started` / `signup_submitted` / `signup_verify_viewed` / `signup_error_shown` | Sign-up page, **before an account exists, so without a member id**; each once per browser tab (`components/auth/SignUpTracker.tsx`) | `app` in the iPhone app; `tiktok`, `instagram` or `facebook` in that app's built-in browser (`lib/inAppBrowser.ts`); else – |
 | `app_store_clicked` | A tap on an App Store link on the landing page, **without a member id or cookie**; once per link per browser tab (`components/landing/AppDownload.tsx`) | `landing_strip` (the strip under the hero buttons) or `landing_phone` (the tag on the phone picture) |
 | `reminder_prompt_checked` | iPhone app, right after the path is accepted: whether the "Shall I remind you tomorrow?" sheet could show (`components/ReminderPrompt.tsx`) | `prompt` (shown), `granted` / `denied` (iOS already answered, not shown), `unavailable` (no push plugin), `asked_before` (this phone was asked already) |
 | `reminder_prompt_answered` | The member's answer on that sheet (a tap outside counts as no) | `yes` or `no` |

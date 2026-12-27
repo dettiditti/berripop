@@ -8,11 +8,13 @@ import { starsSpent, wardrobeOf, inSeason } from "../lib/wardrobe";
 const none = new Set<number>();
 
 describe("advent calendar days", () => {
-  it("is on only in December (Budapest date)", () => {
+  it("is on only from 1 to 25 December (Budapest date)", () => {
     expect(adventDay("2026-12-07")).toEqual({ year: 2026, day: 7 });
     expect(adventDay("2026-11-30")).toBeNull();
     expect(adventDay("2027-01-01")).toBeNull();
-    expect(adventActive("2026-12-31")).toBe(true);
+    expect(adventActive("2026-12-25")).toBe(true);
+    expect(adventActive("2026-12-26")).toBe(false);
+    expect(adventActive("2027-12-01")).toBe(true);
   });
 
   it("today's window is open, earlier ones missed, later ones locked", () => {
@@ -27,21 +29,23 @@ describe("advent calendar days", () => {
     expect(canOpen(1, "2026-12-07", none)).toBe(true);
     expect(canOpen(8, "2026-12-07", none)).toBe(false);
     expect(canOpen(7, "2026-12-07", new Set([7]))).toBe(false);
-    expect(canOpen(25, "2026-12-28", none)).toBe(false);
+    expect(canOpen(25, "2026-12-25", none)).toBe(false);
     expect(canOpen(1.5, "2026-12-07", none)).toBe(false);
     expect(canOpen(5, "2026-11-30", none)).toBe(false);
   });
 
-  it("missed windows stay openable until 31 December", () => {
-    expect(canOpen(10, "2026-12-31", none)).toBe(true);
-    expect(nextWindow("2026-12-31", new Set([1, 2]))).toBe(3);
+  it("missed windows stay openable until 25 December, then the calendar is gone", () => {
+    expect(canOpen(10, "2026-12-25", none)).toBe(true);
+    expect(canOpen(10, "2026-12-26", none)).toBe(false);
+    expect(nextWindow("2026-12-26", none)).toBeNull();
+    expect(nextWindow("2026-12-25", new Set([1, 2]))).toBe(3);
   });
 
   it("the card offers today's window first, then the earliest missed one", () => {
     expect(nextWindow("2026-12-07", none)).toBe(7);
     expect(nextWindow("2026-12-07", new Set([7]))).toBe(1);
     const all = new Set(Array.from({ length: ADVENT_DAYS }, (_, i) => i + 1));
-    expect(nextWindow("2026-12-26", all)).toBeNull();
+    expect(nextWindow("2026-12-25", all)).toBeNull();
     expect(nextWindow("2026-11-20", none)).toBeNull();
   });
 });

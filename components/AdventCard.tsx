@@ -13,7 +13,7 @@ import type { Run } from "./screens/types";
 type Opened = { day: number; gift: string | null; fresh: boolean };
 
 /**
- * The advent calendar on Today (1–31 December): a card offering today's window
+ * The advent calendar on Today (1–25 December): a card offering today's window
  * (or a missed one), and the 24-window calendar in a sheet. What a window asks
  * is the same for everyone; anything the member writes about it goes to their
  * journal, only if they choose. With `popup`, the calendar opens by itself on

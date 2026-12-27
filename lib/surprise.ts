@@ -3,7 +3,7 @@ import { adventActive } from "./advent";
 /*
  * Berri's daily surprise: a little box on Today that opens after the day's
  * first feeding (any food: a question, a check-in or a moment). It runs every
- * day from SURPRISE_FROM, except in December, when the advent calendar is the
+ * day from SURPRISE_FROM, except on 1–25 December, when the advent calendar is the
  * daily surprise. Nothing is stored: a day's surprise is earned by having fed
  * Berri that day, so it is counted from the same dates as the stars, and a
  * missed day is simply a day without one (nothing is taken away).

@@ -413,6 +413,11 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-panel-copy svg 
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-back { border-radius: 12px; color: var(--ink-2) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-back:hover { background: rgba(123, 77, 255, 0.08); color: var(--purple-text) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-clerk-card { box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.18); border-radius: 24px }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-skeleton { border-radius: 24px; background: #26212e; box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.18) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-skeleton-sub { color: var(--muted) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-skeleton-bar { border-radius: 14px; background: #1f1a2a }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-skeleton-bar.is-primary { background: var(--purple) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-browser-tip { border-radius: 16px; background: var(--lavender); color: var(--ink-2) }
 @media (max-width: 900px) {
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-panel { background: transparent } }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .onboarding-head p { color: var(--ink-2) }

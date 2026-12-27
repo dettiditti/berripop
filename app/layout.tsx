@@ -33,6 +33,8 @@ function clerkLocalization(locale: Locale) {
     // Full labels on the Apple and Google buttons, also when several are shown.
     socialButtonsBlockButton: a.socialContinue,
     socialButtonsBlockButtonManyInView: a.socialContinue,
+    // The rule is in the empty field, before anyone runs into it (minimum set in the Clerk dashboard).
+    formFieldInputPlaceholder__signUpPassword: a.passwordPlaceholder,
     unstable__errors: {
       ...base.unstable__errors,
       form_param_format_invalid: a.errors.invalidFormat,
@@ -43,6 +45,8 @@ function clerkLocalization(locale: Locale) {
       form_password_incorrect: a.errors.passwordIncorrect,
       form_code_incorrect: a.errors.codeIncorrect,
       form_password_length_too_short: a.errors.passwordTooShort,
+      form_password_pwned: a.errors.passwordLeaked,
+      passwordComplexity: { ...base.unstable__errors?.passwordComplexity, sentencePrefix: a.errors.passwordRulePrefix, minimumLength: a.errors.passwordRuleLength },
     },
   };
 }

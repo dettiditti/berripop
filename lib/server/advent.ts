@@ -26,7 +26,7 @@ export async function loadAdvent(userId: string, today = circleToday()): Promise
 export type OpenResult = { ok: true; state: AdventState; gift: string | null; fresh: boolean } | { ok: false; error: "invalid" };
 
 /**
- * Opens a window: today's, or a missed one until 31 December; later days stay
+ * Opens a window: today's, or a missed one until 25 December; later days stay
  * shut. Opening it again changes nothing. A gift day puts its thing in Berri's
  * world (out right away, like a bought one); if the member already has it,
  * they get bonus stars instead.

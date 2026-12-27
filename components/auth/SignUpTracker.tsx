@@ -15,6 +15,9 @@ import { errorField } from "@/lib/signupErrors";
  * An error also records which part of the form it belongs to
  * (signup_error_field: password, email, code, form or other), from Clerk's
  * class names only, never the message text.
+ *
+ * `context` is "app" in the iPhone app, or the app whose built-in browser shows
+ * the page ("tiktok", "instagram", "facebook"; lib/inAppBrowser).
  */
 type Step =
   | "signup_page_viewed" | "signup_form_started" | "signup_submitted"
@@ -46,10 +49,9 @@ function socialProvider(target: EventTarget | null): string | null {
   return "social";
 }
 
-export default function SignUpTracker({ inApp, children }: { inApp: boolean; children: ReactNode }) {
+export default function SignUpTracker({ context, children }: { context?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const context = inApp ? "app" : undefined;
 
   useEffect(() => { once("signup_page_viewed", context); }, [context]);
 
@@ -76,7 +78,7 @@ export default function SignUpTracker({ inApp, children }: { inApp: boolean; chi
       once("signup_error_shown", context);
       for (const el of errors) {
         const field = errorField(el);
-        once("signup_error_field", inApp ? `app_${field}` : field);
+        once("signup_error_field", context === "app" ? `app_${field}` : field);
       }
     };
     const observer = new MutationObserver(checkErrors);
@@ -90,7 +92,7 @@ export default function SignUpTracker({ inApp, children }: { inApp: boolean; chi
       root.removeEventListener("click", onClick, true);
       observer.disconnect();
     };
-  }, [context, inApp]);
+  }, [context]);
 
   return <div ref={ref} style={{ display: "contents" }}>{children}</div>;
 }
