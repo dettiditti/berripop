@@ -66,7 +66,7 @@ describe("Berri's stage pictures", () => {
     const { stageArt, stageScene } = await import("@/lib/berriGrowth");
     expect(stageArt("seed", "hungry", { seed: true })).toBeNull();
     expect(stageScene("seed", "hungry", "meadow", { seed: true })).toBeNull();
-    expect(stageArt("seed", "hungry", { seed: true, sprout: true })).toBe("/berri/stage/mag-alszik.png");
+    expect(stageArt("seed", "hungry", { seed: true, sprout: true })).toBe("/berri/stage/mag-alszik-large.webp");
     expect(stageScene("seed", "calm", "city", { seed: true, sprout: true })).toEqual({ video: "/berri/stage/mag-alszik-city.mp4", poster: "/berri/stage/mag-alszik-city.jpg" });
     expect(stageScene("sprout", "calm", "city", { seed: true, sprout: true })).toEqual({ video: "/berri/stage/pici-vidam-city.mp4", poster: "/berri/stage/pici-vidam-city.jpg" });
     expect(stageScene("sprout", "missed", "meadow", { seed: true, sprout: true })?.video).toBe("/berri/stage/pici-hianyzol-meadow.mp4");

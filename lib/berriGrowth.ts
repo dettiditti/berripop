@@ -104,7 +104,7 @@ export const SPROUT_EAT_MS = 6200;
  */
 export function stageArt(stage: BerriStage, pose: Pose, ready = STAGE_ART_READY): string | null {
   if (!growthLive(ready) || !ready[stage]) return null;
-  if (stage === "seed") return `/berri/stage/${seedAwake(pose) ? "mag-mocorog" : "mag-alszik"}.png`;
+  if (stage === "seed") return `/berri/stage/${seedAwake(pose) ? "mag-mocorog.png" : "mag-alszik-large.webp"}`;
   return null;
 }
 

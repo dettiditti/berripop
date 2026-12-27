@@ -26,7 +26,7 @@ const QUESTIONS: readonly Question[] = ["name", "age", "gender", "scene", "area"
 const ORDER: readonly Step[] = ["hello", ...QUESTIONS, "ready"];
 const MAX_NAME = 40;
 /** New members begin with Berri asleep in a seed (lib/berriGrowth), so the start flow shows the seed. */
-const SEED_ART = "/berri/stage/mag-alszik.png";
+const SEED_ART = "/berri/stage/mag-alszik-large.webp";
 
 /**
  * The phone app's first screen, before any account: Berri says hello, asks
