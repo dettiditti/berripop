@@ -93,7 +93,7 @@ export default function AdventCard({ today, run, notify, writeInJournal, onWorld
     <>
       <section className="card advent-card" aria-labelledby="advent-title">
         {/* eslint-disable-next-line @next/next/no-img-element -- transparent still, like public/berri/pose */}
-        <img className="advent-card-berri" src="/berri/berri-xmas.png" alt="" width={611} height={720} />
+        <img className="advent-card-berri" src="/berri/berri-xmas-still.webp" alt="" width={611} height={720} />
         <div className="advent-card-text">
           <span className="eyebrow">{a.eyebrow}</span>
           <h2 id="advent-title">{title}</h2>
@@ -115,7 +115,7 @@ export default function AdventCard({ today, run, notify, writeInJournal, onWorld
                   <span>{shown.day}</span>
                 </div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="advent-window-berri" src="/berri/berri-xmas.png" alt="" width={611} height={720} />
+                <img className="advent-window-berri" src="/berri/berri-xmas-still.webp" alt="" width={611} height={720} />
               </div>
               {starDay ? (
                 <div className="advent-starday">
@@ -141,7 +141,7 @@ export default function AdventCard({ today, run, notify, writeInJournal, onWorld
               {next && <button className="btn btn--primary btn--block advent-house-open" disabled={busy} onClick={() => open(next)}><Gift size={16} /> {a.open} · {t(a.windowLabel, { n: next })}</button>}
               <div className="advent-roof" aria-hidden>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="advent-berri" src="/berri/berri-xmas.png" alt="" width={611} height={720} />
+                <img className="advent-berri" src="/berri/berri-xmas-still.webp" alt="" width={611} height={720} />
                 <Roof />
               </div>
               <div className="advent-facade">

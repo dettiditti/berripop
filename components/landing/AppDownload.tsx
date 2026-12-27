@@ -34,7 +34,7 @@ export function PhoneMock({ winter = false }: { winter?: boolean }) {
         </div>
         <div className="lp-phone-app">
           {/* eslint-disable-next-line @next/next/no-img-element -- transparent still from public/berri/pose, same as BerriStill */}
-          <img className="lp-phone-berri" src={winter ? "/berri/berri-xmas.png" : "/berri/pose/peckish.png"} alt="" width={winter ? 611 : 720} height={winter ? 720 : 796} />
+          <img className="lp-phone-berri" src={winter ? "/berri/berri-xmas-still.webp" : "/berri/pose/peckish.png"} alt="" width={winter ? 611 : 720} height={winter ? 720 : 796} />
           <p className="lp-phone-says">{w.phoneSays}</p>
           <div className="lp-phone-bowl"><span className="berri-bowl-dots"><i className="is-on" /><i /><i /></span> {b.bowl.replace("{n}", "1").replace("{total}", "3")}</div>
           <div className="lp-phone-meals">

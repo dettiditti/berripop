@@ -127,7 +127,7 @@ export function BerriStill({ pose = "hi", wear, className, xmas, art }: { pose?:
       <div className={`berri-video berri-video--clear berri-video--still${className ? ` ${className}` : ""}`} aria-hidden>
         <span className="berri-pose" style={{ ["--r" as string]: 611 / 720 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- transparent still */}
-          <img src="/berri/berri-xmas.png" alt="" width={611} height={720} decoding="async" fetchPriority="high" />
+          <img src="/berri/berri-xmas-still.webp" alt="" width={611} height={720} decoding="async" fetchPriority="high" />
         </span>
       </div>
     );
