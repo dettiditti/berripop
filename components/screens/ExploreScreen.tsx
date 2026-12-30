@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bookmark, Check, Lock, Plus, Users } from "lucide-react";
-import { categoryTone, libraryQuestions, questThemes } from "@/lib/content";
+import { categoryTone, coupleQuestions, libraryQuestions, questThemes } from "@/lib/content";
 import type { QuestionRef } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
 import { questionText } from "@/lib/i18n/content";
@@ -12,6 +12,9 @@ import BerripopMascot from "../berripop/BerripopMascot";
 import ThemeGlyph from "../world/ThemeGlyph";
 import type { ScreenProps } from "./types";
 
+type Filter = QuestTheme | "all" | "couple";
+const coupleIds = new Set(coupleQuestions.map(x => x.id));
+
 type TabId = "browse" | "circle" | "saved" | "mine";
 
 export default function ExploreScreen({ view, run, openQuestion, onCompose }: ScreenProps & { onCompose: () => void }) {
@@ -19,14 +22,14 @@ export default function ExploreScreen({ view, run, openQuestion, onCompose }: Sc
   const e = d.questions.explore;
   const q = d.qa;
   const [tab, setTab] = useState<TabId>("browse");
-  const [theme, setTheme] = useState<QuestTheme | "all">("all");
+  const [theme, setTheme] = useState<Filter>("all");
   const { circle } = view;
 
   const customRefs = circle?.customQuestions.map(c => c.ref) ?? [];
   const inCircle = new Set(circle?.circleQuestions.map(c => c.ref) ?? []);
-  const browse: QuestionRef[] = [...customRefs, ...libraryQuestions.map(x => x.id)];
+  const browse: QuestionRef[] = [...customRefs, ...libraryQuestions.map(x => x.id), ...coupleIds];
   const refs: QuestionRef[] =
-    tab === "browse" ? browse.filter(r => theme === "all" || view.question(r)?.theme === theme)
+    tab === "browse" ? browse.filter(r => theme === "all" || (theme === "couple" ? coupleIds.has(r) : view.question(r)?.theme === theme))
       : tab === "circle" ? circle?.circleQuestions.map(c => c.ref) ?? []
         : tab === "saved" ? view.snapshot.saved
           : [];
@@ -55,9 +58,9 @@ export default function ExploreScreen({ view, run, openQuestion, onCompose }: Sc
 
       {tab === "browse" && (
         <div className="chip-row chip-row--scroll" role="group" aria-label={e.filterLabel}>
-          {(["all", ...questThemes] as const).map(id => (
+          {(["all", "couple", ...questThemes] as const).map(id => (
             <button key={id} className={`chip ${theme === id ? "is-active" : ""}`} aria-pressed={theme === id} onClick={() => setTheme(id)}>
-              {id === "all" ? e.all : d.themes[id].name}
+              {id === "all" ? e.all : id === "couple" ? e.couple : d.themes[id].name}
             </button>
           ))}
         </div>
@@ -104,7 +107,7 @@ export default function ExploreScreen({ view, run, openQuestion, onCompose }: Sc
               <li key={ref} className={`question-item tone-${categoryTone[question.category]} lift`}>
                 <button className="question-item-main" onClick={() => openQuestion(ref)}>
                   <span className="question-item-topic">
-                    <ThemeGlyph theme={question.theme} size={13} /> {d.themes[question.theme].name}
+                    <ThemeGlyph theme={question.theme} size={13} /> {coupleIds.has(ref) ? e.couple : d.themes[question.theme].name}
                     {question.source === "custom" && ` · ${e.yours}`}
                   </span>
                   <span className="question-item-text">{questionText(question, d)}</span>

@@ -106,6 +106,25 @@ export const libraryQuestions: Question[] = [
   l("l12", "confidence", "discover"),
 ];
 
+/** Questions for couples in the question library, with their own filter. */
+export const coupleQuestions: Question[] = [
+  l("p01", "gratitude", "connect"),
+  l("p02", "needs", "feel"),
+  l("p03", "friendship", "discover"),
+  l("p04", "gratitude", "connect"),
+  l("p05", "needs", "recharge"),
+  l("p06", "listening", "connect"),
+  l("p07", "communication", "connect"),
+  l("p08", "communication", "feel"),
+  l("p09", "playful", "recharge"),
+  l("p10", "playful", "recharge"),
+  l("p11", "understanding", "discover"),
+  l("p12", "boundaries", "recharge"),
+  l("p13", "strengths", "grow"),
+  l("p14", "intentions", "grow"),
+  l("p15", "intentions", "grow"),
+];
+
 /** The built-in journey comes in chapters of 21 days (3 weeks of 7). */
 export const CHAPTER_DAYS = 21;
 const WEEK_TONES = ["coral", "sky", "mint", "sun", "purple", "coral", "sky", "mint", "sun"] as const;
@@ -131,6 +150,7 @@ export const builtInQuestions: Question[] = [
   ...legacyJourneyQuestions.filter(q => !journeyPlan.includes(q.id)),
   ...otherBankQuestions,
   ...libraryQuestions,
+  ...coupleQuestions,
 ];
 
 /** The old journey question of a day (for members who answered it before the new journey). */

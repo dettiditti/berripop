@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { builtInQuestions, journeyNodes, journeyQuestions, legacyJourneyId, legacyJourneyQuestions } from "../lib/content";
+import { builtInQuestions, coupleQuestions, journeyNodes, journeyQuestions, legacyJourneyId, legacyJourneyQuestions } from "../lib/content";
 import { bankQuestion, bankQuestions, CHALLENGE_ALT_DAYS, journeyPlan } from "../lib/questions/bank";
 import { companionDays, resolveQuestion } from "../lib/domain/rules";
 import { en } from "../lib/i18n/dictionaries/en";
@@ -56,6 +56,17 @@ describe("question bank", () => {
     expect(legacyJourneyId(1)).toBe("j01");
     expect(new Set(builtInQuestions.map(q => q.id)).size).toBe(builtInQuestions.length);
     expect(journeyQuestions[41].id).toBe("k42");
+  });
+
+  it("has couple questions with text and two follow-ups in both languages", () => {
+    expect(coupleQuestions).toHaveLength(15);
+    for (const q of coupleQuestions) {
+      expect(resolveQuestion(q.id, null), q.id).toBeTruthy();
+      for (const d of [hu, en]) {
+        expect(qs(d)[q.id]?.text, q.id).toBeTruthy();
+        expect(qs(d)[q.id].prompts, q.id).toHaveLength(2);
+      }
+    }
   });
 
   it("offers a thinking-it-through version on the five action challenges", () => {
