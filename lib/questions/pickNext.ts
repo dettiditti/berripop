@@ -41,6 +41,8 @@ export type CirclePickInput = PickInput & {
   customRefs: string[];
   /** Questions any member of the circle already answered there. */
   answeredInCircle: Iterable<string>;
+  /** Questions about what the members are to each other, by depth (lib/content kindLevels); every other day one of these. */
+  kindLevels?: string[][];
 };
 
 const FAMILY_DAYS = 45;
@@ -49,6 +51,8 @@ const THEME_DAYS = 7;
 const THEME_MAX = 2;
 const LIGHT_DAYS = 6;
 const LIGHT_MIN = 3;
+/** A deeper level of the circle-kind questions opens after this many answers on the level before it. */
+export const KIND_LEVEL_ANSWERS = 2;
 
 /** Bank questions that may come as the member's own daily question. */
 export const personalDailyPool: BankQuestion[] = bankQuestions.filter(b =>
@@ -143,6 +147,22 @@ export function pickCircleQuestion(input: CirclePickInput): string {
   const seen = toSeen(input.seen);
   const answeredBase = new Set([...input.answeredInCircle].map(baseRef));
   const askedBase = new Set(seen.map(s => s.base));
+  const levels = input.kindLevels ?? [];
+  const kindRefs = levels.flat();
+  const repeat = (ref: string) => answeredBase.has(ref) ? nextRepeat(ref, [...seen.map(s => s.ref), ...input.answeredInCircle]) : ref;
+
+  // Every other day a question about the two of them: new ones first, level by level, and a deeper level
+  // only once the one before it was really answered. When none is open, a general one comes.
+  const last = seen.filter(s => s.date < input.date).sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (kindRefs.length && !(last && kindRefs.includes(last.base))) {
+    const closed = levels.findIndex(level => level.filter(r => answeredBase.has(r)).length < KIND_LEVEL_ANSWERS);
+    const open = (closed < 0 ? levels : levels.slice(0, closed + 1))
+      .map(level => level.filter(r => !seen.some(s => s.base === r && within(s.date, input.date, FAMILY_DAYS))));
+    const fresh = open.map(level => level.filter(r => !answeredBase.has(r) && !askedBase.has(r))).find(level => level.length);
+    if (fresh) return pickOne(fresh, input.seed, input.date);
+    if (open.flat().length) return repeat(oldest(open.flat(), seen)!);
+  }
+
   const customFree = input.customRefs.filter(r => !seen.some(s => s.base === r && within(s.date, input.date, FAMILY_DAYS)));
   const bankFree = circleDailyPool.filter(b => !waits(b, seen, input.date)).map(b => b.id);
   const free = [...bankFree, ...customFree];
@@ -154,5 +174,5 @@ export function pickCircleQuestion(input: CirclePickInput): string {
 
   const all = [...circleDailyPool.map(b => b.id), ...input.customRefs];
   const ref = oldest(free.length ? free : all, seen) ?? all[0];
-  return answeredBase.has(ref) ? nextRepeat(ref, [...seen.map(s => s.ref), ...input.answeredInCircle]) : ref;
+  return repeat(ref);
 }

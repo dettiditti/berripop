@@ -50,6 +50,8 @@ sets `user_id` to null, so counts stay but the person is gone.
 | `shortcut_opened` | iPhone app 1.2+: a shortcut on the app icon or the note widget was tapped | `journal`, `note`, `calm`, `circle` |
 | `app_icon_chosen` | iPhone app 1.2+: an app icon was picked in Profile | |
 | `circle_kind_set` | A member said what their circle is | `partner`, `parent`, `siblings`, `friends`, `family`, `other` (never what they wrote) |
+| `circle_kind_kept` | On Today's "Kik vagytok egymásnak?" card a member chose to leave it as it is | none |
+| `partner_answer_opened` | On Today's "… is válaszolt" card a member opened the other's shared answer | none |
 | `counter_added` | A counter was added (never its name or day) | `circle` (shared) or `own` |
 | `counter_widget_set` | iPhone app 1.2+: the counter widget's counter or colour was changed | |
 | `review_native_asked` | iPhone app 1.2+: Apple's own rating window was asked for (iOS decides whether it shows) | |

@@ -1,8 +1,8 @@
 import type { RoundDay } from "../circle/details";
 
 /**
- * "Your partner answered" notification: when a circle member shares an answer
- * to a question another member has not answered yet. At most one a day per
+ * "Your partner answered" notification: when a circle member shares an answer,
+ * the others hear about it, whether or not they answered already. At most one a day per
  * member, never at night, and only to phones with reminders switched on.
  */
 
@@ -13,13 +13,16 @@ export function partnerQuiet(hour: number): boolean {
   return hour >= PARTNER_QUIET.from || hour < PARTNER_QUIET.to;
 }
 
-/** The alert in the member's language; only the partner's display name, never what they wrote. */
-export function partnerAlert(locale: string, name: string): { title: string; body: string } {
+/**
+ * The alert in the member's language; only the partner's display name, never what they wrote.
+ * `canRead`: this member answered the question too, so the answer is open to them.
+ */
+export function partnerAlert(locale: string, name: string, canRead = false): { title: string; body: string } {
   const first = name.trim().replace(/\s+/g, " ").slice(0, 30);
   if (locale === "en") {
-    return { title: first ? `${first} answered 💜` : "Your circle answered 💜", body: "Answer the shared question too, and you'll see what they wrote." };
+    return { title: first ? `${first} answered${canRead ? " too" : ""} 💜` : "Your circle answered 💜", body: canRead ? "You both answered. See what they wrote." : "Answer the shared question too, and you'll see what they wrote." };
   }
-  return { title: first ? `${first} válaszolt 💜` : "Válaszoltak a körödben 💜", body: "Válaszolj te is a közös kérdésre, és megnézheted, mit írt." };
+  return { title: first ? `${first} ${canRead ? "is " : ""}válaszolt 💜` : "Válaszoltak a körödben 💜", body: canRead ? "Nézd meg, mit írt a közös kérdésre." : "Válaszolj te is a közös kérdésre, és megnézheted, mit írt." };
 }
 
 /** "Bence sent you a note": the sender's name only; the note itself stays a surprise in the app. */

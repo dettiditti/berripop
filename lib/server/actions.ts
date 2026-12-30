@@ -203,6 +203,9 @@ const CLIENT_EVENTS = new Set<string>([
   "chest_opened", "starter_gift_shown", "surprise_opened",
   // A new member's first-day list on Today.
   "day_one_step", "day_one_completed",
+  // "Kik vagytok egymásnak?" on Today: rather leave it as it is (circle_kind_set is recorded by the server only).
+  "circle_kind_kept",
+  "partner_answer_opened",
 ]);
 export async function trackAction(event: string, context?: string): Promise<void> {
   if (!CLIENT_EVENTS.has(event)) return;

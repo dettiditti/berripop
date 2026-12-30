@@ -195,7 +195,7 @@ export function HabitsPopup({ habits, account, today, run, name, holdIntro = fal
       <Sheet title={c.popupTitle(name)} kicker={c.kicker} onClose={() => close(true)}>
         <div className="habit-popup">
           {/* eslint-disable-next-line @next/next/no-img-element -- transparent still from public/berri */}
-          <img className="habit-popup-berri" src="/berri/pose/hi.png" alt="" />
+          <img className="habit-popup-berri" src="/berri/pose/hi.webp" alt="" />
           <p>{c.empty}</p>
           <button type="button" className="btn btn--primary btn--block" onClick={() => { setOpen(false); setPicking(true); }}><Plus size={16} /> {c.pick}</button>
           <button type="button" className="btn btn--ghost btn--block" onClick={() => close(true)}>{c.later}</button>
@@ -211,7 +211,7 @@ export function HabitsPopup({ habits, account, today, run, name, holdIntro = fal
     <Sheet title={c.popupTitle(name)} kicker={c.kicker} onClose={() => close(true)}>
       <div className="habit-popup">
         {/* eslint-disable-next-line @next/next/no-img-element -- transparent still from public/berri */}
-        <img className="habit-popup-berri" src={all ? "/berri/pose/celebrate.png" : "/berri/pose/hi.png"} alt="" />
+        <img className="habit-popup-berri" src={all ? "/berri/pose/celebrate.webp" : "/berri/pose/hi.webp"} alt="" />
         <p className="muted">{all ? c.allDoneBody : c.popupBody}</p>
         <HabitRows list={list} onToggle={h => void toggle(h, "popup")} />
         {all && <p className="habits-all"><strong>{c.allDone}</strong></p>}

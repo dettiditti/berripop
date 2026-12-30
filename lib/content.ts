@@ -1,4 +1,5 @@
-import { bankQuestion, bankQuestions, journeyPlan, type BankQuestion, type BankTheme } from "./questions/bank";
+import type { CircleKind } from "./circle/details";
+import { baseRef, bankQuestion, bankQuestions, journeyPlan, type BankQuestion, type BankTheme } from "./questions/bank";
 import type { CategoryId, JourneyNode, QuestTheme, Question, Tone, Week } from "./types";
 
 /**
@@ -125,6 +126,53 @@ export const coupleQuestions: Question[] = [
   l("p15", "intentions", "grow"),
 ];
 
+/**
+ * What a circle's shared daily question can be about once its members said what they are to each
+ * other (circle_details.kind), in three depths that open one after the other (lib/questions/pickNext):
+ * connecting (memories, likeness, appreciation), understanding (other views, roles, things unsaid)
+ * and going deeper (needs, what to keep or change). Without a kind, or with "other", only the
+ * general questions come. These are exercises for talking, not a validated instrument.
+ */
+const levels3 = (prefix: string, rows: [CategoryId, QuestTheme][]): Question[][] =>
+  [0, 5, 10].map(from => rows.slice(from, from + 5).map(([category, theme], i) => l(`${prefix}${String(from + i + 1).padStart(2, "0")}`, category, theme)));
+const couple = (...ids: string[]) => ids.map(id => coupleQuestions.find(q => q.id === id)!);
+
+export const kindLevels: Partial<Record<CircleKind, Question[][]>> = {
+  partner: [
+    couple("p01", "p03", "p04", "p09", "p10"),
+    couple("p02", "p06", "p11", "p13", "p14"),
+    couple("p05", "p07", "p08", "p12", "p15"),
+  ],
+  parent: levels3("kp", [
+    ["understanding", "discover"], ["gratitude", "connect"], ["friendship", "feel"], ["listening", "feel"], ["playful", "recharge"],
+    ["understanding", "discover"], ["strengths", "grow"], ["curiosity", "discover"], ["curiosity", "discover"], ["understanding", "connect"],
+    ["needs", "feel"], ["emotions", "feel"], ["self-compassion", "grow"], ["understanding", "feel"], ["intentions", "grow"],
+  ]),
+  siblings: levels3("ks", [
+    ["playful", "feel"], ["friendship", "connect"], ["strengths", "grow"], ["curiosity", "discover"], ["friendship", "feel"],
+    ["understanding", "discover"], ["understanding", "feel"], ["understanding", "grow"], ["understanding", "discover"], ["gratitude", "connect"],
+    ["needs", "recharge"], ["needs", "feel"], ["communication", "connect"], ["understanding", "discover"], ["intentions", "grow"],
+  ]),
+  friends: levels3("kb", [
+    ["friendship", "discover"], ["friendship", "feel"], ["strengths", "grow"], ["playful", "connect"], ["understanding", "discover"],
+    ["curiosity", "discover"], ["needs", "recharge"], ["gratitude", "feel"], ["friendship", "grow"], ["confidence", "feel"],
+    ["needs", "feel"], ["boundaries", "recharge"], ["intentions", "grow"], ["communication", "connect"], ["needs", "connect"],
+  ]),
+  family: levels3("kf", [
+    ["gratitude", "grow"], ["friendship", "feel"], ["strengths", "connect"], ["curiosity", "discover"], ["gratitude", "connect"],
+    ["needs", "feel"], ["understanding", "grow"], ["understanding", "discover"], ["playful", "recharge"], ["strengths", "connect"],
+    ["listening", "connect"], ["needs", "feel"], ["boundaries", "grow"], ["emotions", "feel"], ["intentions", "grow"],
+  ]),
+};
+export const kindQuestions: Question[] = Object.values(kindLevels).flat(2);
+
+const kindIds = new Set(kindQuestions.map(q => q.id));
+const deepIds = new Set(Object.values(kindLevels).flatMap(x => x[2]).map(q => q.id));
+/** A question about what the members are to each other (also as a repeat, `p01:r2`). */
+export const isKindQuestion = (ref: string) => kindIds.has(baseRef(ref));
+/** One of the deepest of them: the member is reminded that sharing is up to them. */
+export const isDeepKindQuestion = (ref: string) => deepIds.has(baseRef(ref));
+
 /** The built-in journey comes in chapters of 21 days (3 weeks of 7). */
 export const CHAPTER_DAYS = 21;
 const WEEK_TONES = ["coral", "sky", "mint", "sun", "purple", "coral", "sky", "mint", "sun"] as const;
@@ -150,7 +198,7 @@ export const builtInQuestions: Question[] = [
   ...legacyJourneyQuestions.filter(q => !journeyPlan.includes(q.id)),
   ...otherBankQuestions,
   ...libraryQuestions,
-  ...coupleQuestions,
+  ...kindQuestions,
 ];
 
 /** The old journey question of a day (for members who answered it before the new journey). */

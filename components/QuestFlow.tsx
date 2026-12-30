@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Clock, Lightbulb, Lock, Sparkles, Users, X } from "lucide-react";
 import { categoryTone, XP_RULES } from "@/lib/content";
+import { isDeepKindQuestion } from "@/lib/content";
 import { baseRef, bankQuestion } from "@/lib/questions/bank";
 import { splitChoice } from "@/lib/questions/choices";
 import type { LookBack } from "@/lib/questions/lookBack";
@@ -139,7 +140,7 @@ export default function QuestFlow({ question, context, existing, draft, circleNa
   // A thinking-it-through version of some challenges: either one completes the day.
   const altText = context.kind === "journey" ? d.journey.challengeAlt[String(context.day)] : undefined;
   // Bank questions that are not marked circle-safe get a gentle note before sharing.
-  const personal = bankQuestion(question.id)?.circleSafe === false;
+  const personal = bankQuestion(question.id)?.circleSafe === false || isDeepKindQuestion(question.id);
   const isChallenge = context.kind === "journey" && journeyNodes[context.day - 1]?.kind === "challenge";
   // Challenge days: do it, or think it through instead (both complete the day the same way).
   const [thinking, setThinking] = useState(false);

@@ -32,6 +32,8 @@ import ReviewAsk from "../ReviewAsk";
 import { HOME_GROUPS, todayCount } from "@/lib/homeLayout";
 import CheckinCard from "../checkin/CheckinCard";
 import Feed from "../Feed";
+import AnswerArrived from "../circle/AnswerArrived";
+import CircleKindAsk from "../circle/CircleKindAsk";
 import StarChip from "../StarChip";
 import ThemeToggle from "../ThemeToggle";
 import StreakIndicator from "../StreakIndicator";
@@ -156,6 +158,8 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
         <div className="home-chips"><ThemeToggle /><StreakIndicator streak={view.streak} /><StarChip wardrobe={view.snapshot.wardrobe} onOpen={() => openChest()} /></div>
       </header>
 
+      {/* News from the other person comes before everything else, and only until it is opened. */}
+      <AnswerArrived view={view} onOpen={openQuestion} />
       {/* December's main event: always first on Today, and it pops up on the first visit of the day. */}
       <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} popup />
       <BerriGrowth growth={view.snapshot.berriGrowth} run={run} notify={notify} />
@@ -271,6 +275,8 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
             </>
           )}
         </section>
+
+        {circle && !firstDay && <CircleKindAsk key={circle.id} circle={circle} run={run} notify={notify} />}
 
         <div id="home-checkin" className="home-checkin-anchor">
           <CheckinCard checkin={view.snapshot.progress.checkin} run={run} notify={notify} onJournal={writeInJournal} />

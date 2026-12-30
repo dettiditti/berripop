@@ -61,6 +61,8 @@ export const FUNNEL_EVENTS = [
   // The circle: which kind it is (context), a counter added (never its name or day; context: the circle's or their own); the counter widget set up; Apple's rating window asked for;
   // journal entries written without internet that arrived later.
   "circle_kind_set",
+  "circle_kind_kept",
+  "partner_answer_opened",
   "counter_added",
   "counter_widget_set",
   "review_native_asked",

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Bookmark, Lock, Pencil, Plus, Send, Trash2, Users, X } from "lucide-react";
+import { markAnswersRead } from "@/lib/circle/readAnswers";
 import { categoryTone } from "@/lib/content";
 import { dateOf, journeyDayOf } from "@/lib/domain/rules";
 import { parseGoalRef } from "@/lib/journey/goal";
@@ -63,6 +64,11 @@ export default function QuestionDetail({ view, run, notify, startQuest, question
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  // Answers seen here are no longer news on Today.
+  const me = view.me.id;
+  const seen = shared.filter(a => !a.locked).map(a => a.id).join(",");
+  useEffect(() => { if (seen) markAnswersRead(me, seen.split(",")); }, [me, seen]);
 
   if (!question) return null;
   const tone = categoryTone[question.category];

@@ -133,7 +133,7 @@ function BerriPreview() {
     <div className="lp-screen lp-screen--berri">
       <div className="lp-berri-top">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/berri/pose/peckish.png" alt="" width={720} height={796} />
+        <img src="/berri/pose/peckish.webp" alt="" width={720} height={796} />
         <p className="lp-screen-prompt">{b.hunger.peckish}</p>
       </div>
       <div className="lp-berri-bowl"><span className="berri-bowl-dots"><i className="is-on" /><i className="is-on" /><i /></span> {b.bowl.replace("{n}", "2").replace("{total}", "3")}</div>
@@ -261,7 +261,7 @@ function PhoneV2() {
             <strong className="lp2-ph-title">{p.today.hello}</strong>
             <div className="lp2-ph-berri">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/berri/pose/joy.png" alt="" />
+              <img src="/berri/pose/joy.webp" alt="" />
               <span className="lp2-ph-bowl"><i className="is-on" /><i className="is-on" /><i /> {p.today.bowl}</span>
             </div>
             <div className="lp2-ph-group">
@@ -274,7 +274,7 @@ function PhoneV2() {
           <div className="lp2-scene lp2-scene--calm">
             <small className="lp2-ph-eyebrow">{p.calm.eyebrow}</small>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="lp2-ph-calm" src="/berri/pose/calm.png" alt="" />
+            <img className="lp2-ph-calm" src="/berri/pose/calm.webp" alt="" />
             <strong className="lp2-ph-title">{p.calm.phase}</strong>
             <small className="lp2-ph-muted">{p.calm.left}</small>
             <div className="lp2-ph-chips">{p.calm.sounds.map((s, i) => <span key={s} className={i === 1 ? "is-on" : ""}>{s}</span>)}</div>
@@ -324,7 +324,7 @@ function CalmMock() {
   return (
     <div className="lp-screen lp2-calm-mock">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="lp2-calm-berri" src="/berri/pose/calm.png" alt="" />
+      <img className="lp2-calm-berri" src="/berri/pose/calm.webp" alt="" />
       <strong className="lp2-calm-phase">{c.phase}</strong>
       <small className="lp-screen-meta">{c.left}</small>
       <div className="lp2-calm-sounds">{c.sounds.map((s, i) => <span key={s} className={i === 0 ? "is-on" : ""}>{s}</span>)}</div>

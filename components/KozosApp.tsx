@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { UserPlus } from "lucide-react";
-import { journeyNodes, XP_RULES } from "@/lib/content";
+import { isKindQuestion, journeyNodes, XP_RULES } from "@/lib/content";
 import type { AnswerContext, QuestionRef, RewardDTO, Snapshot } from "@/lib/domain/types";
 import { assessmentOpen } from "@/lib/domain/next";
 import { buildView } from "@/lib/domain/view";
@@ -390,6 +390,20 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     if (r?.ok) setSnapshot(r.snapshot);
   }, [setSnapshot]);
 
+  // Back in the app (it stays open in the background): the circle's news and the
+  // new day show by themselves. Not while a question is being answered.
+  const answering = !!quest;
+  useEffect(() => {
+    let last = Date.now();
+    const back = () => {
+      if (document.visibilityState !== "visible" || answering || Date.now() - last < 15_000) return;
+      last = Date.now();
+      void refresh();
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [refresh, answering]);
+
   // iPhone app: Apple's current subscriptions (and renewals, Ask to Buy approvals,
   // refunds while the app is open) are sent to the server, which verifies them.
   useEffect(() => {
@@ -576,7 +590,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     const r = await run(setAsideDailyAction({ questionRef: quest.ref, outcome }));
     if (r?.data) setQuest({ ref: r.data.questionRef, context: r.data.context });
   }
-  const canSetAside = !!quest && quest.context.kind === "daily" && !!bankQuestion(quest.ref) && !view.answerFor(quest.ref) && !view.dailyDoneByMe;
+  const canSetAside = !!quest && quest.context.kind === "daily" && (!!bankQuestion(quest.ref) || isKindQuestion(quest.ref)) && !view.answerFor(quest.ref) && !view.dailyDoneByMe;
 
   function nextStepFor(rw: RewardDTO): NextStep {
     const c = d.gamification.celebration;

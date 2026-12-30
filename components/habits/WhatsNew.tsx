@@ -53,7 +53,7 @@ export default function WhatsNew({ activeDates, today, habits, account, run }: {
         </div>
         <div className="whats-new-item">
           {/* eslint-disable-next-line @next/next/no-img-element -- transparent still from public/berri */}
-          <img className="whats-new-berri" src="/berri/pose/calm.png" alt="" />
+          <img className="whats-new-berri" src="/berri/pose/calm.webp" alt="" />
           <div><strong>{c.calmTitle}</strong><p className="muted">{c.calmBody}</p></div>
         </div>
         <button type="button" className="btn btn--primary btn--block" onClick={() => choose("habits")}><ListChecks size={16} aria-hidden /> {c.habitsCta}</button>

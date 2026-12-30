@@ -90,7 +90,7 @@ const POSE_SIZE: Record<BerriPose, [number, number]> = {
   hi: [808, 872], joy: [720, 719], celebrate: [720, 780], wonder: [720, 836], care: [720, 1033], calm: [720, 802],
   sleepy: [720, 808], peckish: [720, 796], hungry: [720, 808], eat: [720, 965], missed: [720, 799],
 };
-export const poseSrc = (pose: BerriPose) => `/berri/pose/${pose}.png`;
+export const poseSrc = (pose: BerriPose) => `/berri/pose/${pose}.webp`;
 
 /**
  * Where Berri's head top is in each pose (the foot of the stem), as a share of

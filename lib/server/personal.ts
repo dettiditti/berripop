@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "../db";
 import { answers, worldMoments } from "../db/schema";
-import { CHAPTER_DAYS, journeyNodes } from "../content";
+import { CHAPTER_DAYS, isKindQuestion, journeyNodes } from "../content";
 import { cleanMoment, type MomentInput } from "../domain/personal";
 import { journeyStateFor, resolveQuestion, XP_RULES } from "../domain/rules";
 import { journeyDayAccepts } from "../questions/journeyDay";
@@ -146,9 +146,9 @@ export async function setAsideDaily(userId: string, input: { questionRef: Questi
   const today = before.progress.today;
   const current = circle ? circle.daily.questionRef : before.progress.dailyQuestion?.questionRef;
   const bank = bankQuestion(input.questionRef);
-  if (!current || current !== input.questionRef || !bank) return fail("invalid");
+  if (!current || current !== input.questionRef || !(bank || isKindQuestion(input.questionRef))) return fail("invalid");
   // "Not this time" is for questions about a moment (level 1).
-  if (input.outcome === "not_this_time" && bank.depth !== 1) return fail("invalid");
+  if (input.outcome === "not_this_time" && bank?.depth !== 1) return fail("invalid");
   const done = circle ? circle.daily.completedBy.includes(userId) : !!before.progress.dailyQuestion?.done;
   if (done) return fail("invalid");
   const ref = await setAsidePersonal(userId, { questionRef: input.questionRef, outcome: input.outcome, circle: !!circle, today });

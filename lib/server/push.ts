@@ -93,8 +93,9 @@ export async function removePushDevice(userId: string, token: unknown): Promise<
 }
 
 /**
- * A circle member shared an answer: tell the other members who have not
- * answered that question yet (their phones with reminders on). At most one
+ * A circle member shared an answer: tell the other members (their phones with
+ * reminders on). Who answered already can read it; the rest are asked to answer
+ * first, like in the app. At most one
  * such notification a day per member (push_sends "partner"), none at night.
  * Reads only who answered, names, locales and devices; never what was written.
  */
@@ -108,11 +109,11 @@ export async function pushPartnerAnswered(circleId: string, authorId: string, qu
     db.select({ name: users.displayName }).from(users).where(eq(users.id, authorId)).limit(1),
   ]);
   const done = new Set(answered.map(a => a.userId));
-  const waiting = members.map(m => m.userId).filter(id => !done.has(id));
-  if (!waiting.length) return 0;
+  const others = members.map(m => m.userId);
+  if (!others.length) return 0;
   const devices = await db.select({ token: pushDevices.token, userId: pushDevices.userId, timeZone: pushDevices.timeZone, locale: userPrefs.locale })
     .from(pushDevices).leftJoin(userPrefs, eq(userPrefs.userId, pushDevices.userId))
-    .where(and(inArray(pushDevices.userId, waiting), eq(pushDevices.remind, true)));
+    .where(and(inArray(pushDevices.userId, others), eq(pushDevices.remind, true)));
   let sent = 0;
   for (const userId of new Set(devices.map(d => d.userId))) {
     const mine = devices.filter(d => d.userId === userId);
@@ -120,7 +121,7 @@ export async function pushPartnerAnswered(circleId: string, authorId: string, qu
     if (partnerQuiet(hour)) continue;
     const claimed = await db.insert(pushSends).values({ userId, kind: "partner", date }).onConflictDoNothing().returning({ userId: pushSends.userId });
     if (!claimed.length) continue;
-    const results = await sendAlerts(config, mine.map(d => d.token), partnerAlert(mine[0].locale ?? "hu", author?.name ?? ""), { collapseId: "berripop-partner", expiresAt: Math.floor(now.getTime() / 1000) + 6 * 3600 });
+    const results = await sendAlerts(config, mine.map(d => d.token), partnerAlert(mine[0].locale ?? "hu", author?.name ?? "", done.has(userId)), { collapseId: "berripop-partner", expiresAt: Math.floor(now.getTime() / 1000) + 6 * 3600 });
     if (results.some(r => r.ok)) sent++;
   }
   return sent;

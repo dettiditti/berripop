@@ -675,6 +675,11 @@ button.avatar:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ton
   animation: card-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 .celebration-mascot { display: block; width: 170px; height: 170px; margin: -14px auto -6px; }
+.berri-hop { display: block; }
+.streak-welcome-berri.berri-hop img { animation: none; }
+.berri-hop img { display: block; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 100%; animation: berri-hop 1.4s ease-in-out infinite; }
+@keyframes berri-hop { 0%, 60%, 100% { transform: none; } 12% { transform: scale(1.04, 0.95); } 32% { transform: translateY(-7%) scale(0.98, 1.03); } 50% { transform: scale(1.03, 0.97); } }
+@media (prefers-reduced-motion: reduce) { .berri-hop img { animation: none; } }
 .celebration-card h2 { font-size: 30px; }
 .celebration-xp { display: block; color: #d08a00; font-size: 40px; margin-top: 4px; }
 .xp-items { width: 100%; display: flex; flex-direction: column; gap: 6px; }
@@ -3428,6 +3433,10 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 
 /* ---------- "Honnan hallottál rólunk?" on Today (components/HeardFrom.tsx) ---------- */
 .heard-from { display: flex; flex-direction: column; gap: 10px; }
+.answer-arrived { position: relative; display: grid; gap: 12px; border: 2px solid var(--purple); }
+.answer-arrived h2 { margin: 0; font-size: 1.2rem; padding-right: 34px; }
+.answer-arrived p { margin: 0; }
+.answer-arrived-close { position: absolute; top: 8px; right: 8px; }
 .heard-from-head { display: flex; align-items: center; gap: 12px; }
 .heard-from-head strong { display: block; font-size: 17px; }
 .heard-from .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -3455,7 +3464,7 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .calm-breath, .calm-sounds { display: flex; flex-direction: column; align-items: stretch; gap: 12px; text-align: center; }
 .calm-berri-wrap { position: relative; display: grid; place-items: center; height: 300px; }
 .calm-berri { position: relative; display: block; width: 210px; height: 210px; transition-property: transform; transition-timing-function: ease-in-out; }
-.calm-berri video, .calm-berri img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.calm-berri img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .calm-ring { position: absolute; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(167, 139, 250, 0.35), rgba(167, 139, 250, 0) 70%); transition-property: transform; transition-timing-function: ease-in-out; }
 .calm-phase { margin: 0; font-size: 20px; font-weight: 900; color: var(--ink); }
 .calm-sub { margin: 0; font-size: 14px; }

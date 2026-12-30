@@ -3,6 +3,8 @@ import { addDays } from "../lib/dates";
 import { baseRef, bankQuestion, journeyPlan } from "../lib/questions/bank";
 import { circleDailyPool, isLight, nextRepeat, personalDailyPool, pickCircleQuestion, pickPersonalQuestion, type SeenQuestion } from "../lib/questions/pickNext";
 import { resolveQuestion } from "../lib/domain/rules";
+import { isKindQuestion, kindLevels } from "../lib/content";
+import type { CircleKind } from "../lib/circle/details";
 import { splitChoice } from "../lib/questions/choices";
 
 const day = "2026-12-01";
@@ -151,5 +153,51 @@ describe("answer buttons", () => {
     expect(splitChoice("csend – egy órára", list)).toEqual(["csend", "egy órára"]);
     expect(splitChoice("csendes délután kellene", list)).toEqual(["", "csendes délután kellene"]);
     expect(splitChoice("bármi", null)).toEqual(["", "bármi"]);
+  });
+});
+
+describe("circle questions by what the members are to each other", () => {
+  /** Runs the circle's days; `answer` says whether somebody answers that day's question. */
+  const run = (kind: CircleKind | null, days: number, answer: boolean) => {
+    const seen: SeenQuestion[] = [];
+    const answered: string[] = [];
+    for (let i = 0; i < days; i++) {
+      const date = addDays("2027-01-01", i);
+      const ref = pickCircleQuestion({
+        seed: "circle", date, seen, answered, customRefs: [], answeredInCircle: answered,
+        kindLevels: kind ? kindLevels[kind]?.map(l => l.map(q => q.id)) : undefined,
+      });
+      seen.push({ ref, date });
+      if (answer) answered.push(ref);
+    }
+    return seen.map(s => s.ref);
+  };
+  const kinds = ["partner", "parent", "siblings", "friends", "family"] as const;
+  const levelOf = (kind: CircleKind, ref: string) => kindLevels[kind]!.findIndex(l => l.some(q => q.id === baseRef(ref))) + 1;
+
+  it("comes every other day from the circle's own kind and gets deeper step by step", () => {
+    for (const kind of kinds) {
+      const refs = run(kind, 30, true);
+      expect(refs.map(r => levelOf(kind, r) > 0), kind).toEqual(refs.map((_, i) => i % 2 === 0));
+      expect(refs.filter((_, i) => i % 2 === 0).map(r => levelOf(kind, r))).toEqual([1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3]);
+      expect(new Set(refs).size).toBe(refs.length);
+    }
+  });
+
+  it("never goes deeper while nobody answers", () => {
+    for (const kind of kinds) for (const ref of run(kind, 200, false)) expect(levelOf(kind, ref), ref).toBeLessThanOrEqual(1);
+  });
+
+  it("stays general without a kind and with \"other\"", () => {
+    for (const kind of [null, "other"] as const) expect(run(kind, 120, true).some(isKindQuestion)).toBe(false);
+  });
+
+  it("starts again as repeats after the wait and never repeats a ref", () => {
+    for (const kind of kinds) {
+      const refs = run(kind, 200, true);
+      expect(new Set(refs).size).toBe(refs.length);
+      expect(refs.some(r => isKindQuestion(r) && /:r2$/.test(r)), kind).toBe(true);
+      for (const r of refs) expect(resolveQuestion(r, null), r).toBeTruthy();
+    }
   });
 });
