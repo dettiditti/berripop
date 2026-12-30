@@ -10,6 +10,9 @@ export const APP_USER_AGENT = /\bBerripopApp\/\d+/;
 
 export const isNativeApp = (userAgent: string | null | undefined): boolean => !!userAgent && APP_USER_AGENT.test(userAgent);
 
+/** An iPhone's browser (Safari, or the one built into TikTok and others), where the App Store app can be installed. */
+export const isIphone = (userAgent: string | null | undefined): boolean => !!userAgent && /\biPhone\b/.test(userAgent);
+
 /** Where the app starts: the welcome for signed-out visitors (signed-in members go on to the app). */
 export const APP_HOME = "/app";
 

@@ -34,8 +34,10 @@ function step(event: "mini_test_started" | "mini_test_completed" | "mini_test_si
  * a first direction right away, and the full result after a free sign-up. The
  * answers stay in this browser (lib/relationship/miniTest) and fill in the
  * full test in the app; nothing is sent, only anonymous step counts.
+ * On an iPhone the result offers the app first (sign-up is easiest there), and
+ * carrying on in the browser second.
  */
-export default function MiniTest({ inApp }: { inApp: boolean }) {
+export default function MiniTest({ inApp, iphone = false }: { inApp: boolean; iphone?: boolean }) {
   const { d, locale } = useI18n();
   const m = d.miniTest;
   const a = RELATIONSHIP_COPY[locale].attach;
@@ -102,12 +104,12 @@ export default function MiniTest({ inApp }: { inApp: boolean }) {
         </section>
       )}
 
-      {phase === "result" && <Result answers={answers} inApp={inApp} onAgain={begin} />}
+      {phase === "result" && <Result answers={answers} inApp={inApp} appFirst={iphone && !inApp} onAgain={begin} />}
     </main>
   );
 }
 
-function Result({ answers, inApp, onAgain }: { answers: Likert[]; inApp: boolean; onAgain: () => void }) {
+function Result({ answers, inApp, appFirst, onAgain }: { answers: Likert[]; inApp: boolean; appFirst: boolean; onAgain: () => void }) {
   const { d, locale } = useI18n();
   const m = d.miniTest;
   const a = RELATIONSHIP_COPY[locale].attach;
@@ -125,15 +127,26 @@ function Result({ answers, inApp, onAgain }: { answers: Likert[]; inApp: boolean
         <ul>{m.locked.map(x => <li key={x}><Check size={16} strokeWidth={3} aria-hidden /> {x}</li>)}</ul>
       </div>
 
-      <Link className="btn btn--primary btn--lg btn--block" href="/sign-up" onClick={() => step("mini_test_signup_clicked")}>{m.cta} <ArrowRight size={18} /></Link>
+      {appFirst && (
+        <>
+          <a className="btn btn--primary btn--lg btn--block" href={appStoreLink("mini_test")} target="_blank" rel="noopener" onClick={() => trackAppStoreClick("mini_test")}>
+            <Smartphone size={18} /> {m.ctaIphone}
+          </a>
+          <small className="muted mini-test-note">{m.ctaIphoneNote}</small>
+        </>
+      )}
+
+      <Link className={`btn btn--block ${appFirst ? "btn--ghost" : "btn--primary btn--lg"}`} href="/sign-up" onClick={() => step("mini_test_signup_clicked")}>{appFirst ? m.ctaWeb : m.cta} <ArrowRight size={18} /></Link>
       <small className="muted mini-test-note">{m.ctaNote}</small>
 
-      {!inApp && (
-        <a className="btn btn--ghost btn--block" href={appStoreLink("mini_test")} target="_blank" rel="noopener" onClick={() => trackAppStoreClick("mini_test")}>
-          <Smartphone size={16} /> {m.iphone}
-        </a>
+      {!inApp && !appFirst && (
+        <>
+          <a className="btn btn--ghost btn--block" href={appStoreLink("mini_test")} target="_blank" rel="noopener" onClick={() => trackAppStoreClick("mini_test")}>
+            <Smartphone size={16} /> {m.iphone}
+          </a>
+          <small className="muted mini-test-note">{m.iphoneNote}</small>
+        </>
       )}
-      {!inApp && <small className="muted mini-test-note">{m.iphoneNote}</small>}
 
       <p className="muted mini-test-fine">{m.notLabel}</p>
       <button type="button" className="btn btn--text btn--inline" onClick={onAgain}>{m.again}</button>

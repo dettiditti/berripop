@@ -418,6 +418,9 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-skeleton-sub { 
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-skeleton-bar { border-radius: 14px; background: #1f1a2a }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-skeleton-bar.is-primary { background: var(--purple) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-browser-tip { border-radius: 16px; background: var(--lavender); color: var(--ink-2) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-mini-note { border-radius: 16px; background: var(--lavender); color: var(--ink-2) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-mini-note b { color: var(--ink) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-mini-note svg { color: var(--purple-text) }
 @media (max-width: 900px) {
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .auth-panel { background: transparent } }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .onboarding-head p { color: var(--ink-2) }

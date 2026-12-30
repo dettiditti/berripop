@@ -3,7 +3,7 @@ import { cookies, headers } from "next/headers";
 import MiniTest from "@/components/landing/MiniTest";
 import { defaultLocale, isLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { isNativeApp } from "@/lib/native";
+import { isIphone, isNativeApp } from "@/lib/native";
 
 export async function generateMetadata(): Promise<Metadata> {
   const stored = (await cookies()).get(LOCALE_COOKIE)?.value;
@@ -17,6 +17,6 @@ export async function generateMetadata(): Promise<Metadata> {
  * full result after a free sign-up, where the six answers carry over.
  */
 export default async function MiniTestPage() {
-  const inApp = isNativeApp((await headers()).get("user-agent"));
-  return <MiniTest inApp={inApp} />;
+  const ua = (await headers()).get("user-agent");
+  return <MiniTest inApp={isNativeApp(ua)} iphone={isIphone(ua)} />;
 }

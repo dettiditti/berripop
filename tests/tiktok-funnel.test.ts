@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { captureSource, clearSource, readSource, sourceFromParam } from "../lib/attribution";
 import { allAnswered, clearMini, firstOpen, prefillFromMini, readMini, saveMini } from "../lib/relationship/miniTest";
+import { isIphone, isNativeApp } from "../lib/native";
 import { ATTACHMENT_ITEMS, MINI_ATTACHMENT_ITEMS, scoreAttachment, scoreMiniAttachment } from "../lib/relationship/scoring";
 import type { Likert } from "../lib/relationship/types";
 
@@ -55,6 +56,18 @@ describe("mini attachment test", () => {
   it("ignores broken stored answers", () => {
     window.localStorage.setItem("berripop.miniAttach.v1", JSON.stringify({ answers: [1, 2, 9], at: Date.now() }));
     expect(readMini()).toBeNull();
+  });
+});
+
+describe("who is offered the iPhone app first", () => {
+  const safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
+  it("knows an iPhone in Safari and inside TikTok, and nothing else", () => {
+    expect(isIphone(safari)).toBe(true);
+    expect(isIphone("Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 musical_ly_40.1.0 BytedanceWebview/d8a21c6")).toBe(true);
+    expect(isIphone("Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36")).toBe(false);
+    expect(isIphone("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15")).toBe(false);
+    expect(isIphone(null)).toBe(false);
+    expect(isNativeApp(`${safari} BerripopApp/1.4`)).toBe(true);
   });
 });
 

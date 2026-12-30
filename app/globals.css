@@ -1631,6 +1631,10 @@ html:has(.lp) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { .auth-skeleton-bar { animation: none; } }
 /* In TikTok's or another app's built-in browser: how to get to Google sign-in. */
 .auth-browser-tip { width: 100%; max-width: 420px; padding: 14px 16px; border-radius: 16px; background: var(--lavender); color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.auth-mini-note { width: 100%; max-width: 420px; display: flex; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--lavender); color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+.auth-mini-note p { margin: 0; }
+.auth-mini-note b { display: block; color: var(--ink); }
+.auth-mini-note svg { flex-shrink: 0; margin-top: 1px; color: var(--purple); }
 @media (max-width: 900px) {
   .auth-page { grid-template-columns: 1fr; align-content: start; }
   .auth-panel { padding: 20px 16px 8px; background: transparent; gap: 12px; }
