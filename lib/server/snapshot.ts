@@ -3,7 +3,7 @@ import { and, desc, eq, inArray, isNotNull, isNull, ne, or, sum } from "drizzle-
 import { getDb } from "../db";
 import {
   achievements, answerReactions, answers, circleEvents, circleMembers, circleMilestones, circleQuestions,
-  circles, customQuestions, growthGoals, participations, savedQuestions, sharedJourneyDays, subscriptions, userActivity, userPrefs, users, xpEvents,
+  circles, customQuestions, growthGoals, participations, savedQuestions, sharedJourneyDays, subscriptions, userPrefs, users, xpEvents,
 } from "../db/schema";
 import { aiConfigured } from "./ai";
 import { getAiUsage, getUserEntitlements } from "./entitlements";
@@ -146,13 +146,6 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
     else (daily[p.userId] ??= []).push(p.date);
   }
 
-  // Days done on their own path or in another circle count here too: the day numbers only, never when, where or what.
-  const walked = memberIds.length
-    ? await db.select({ userId: userActivity.userId, key: userActivity.key }).from(userActivity).where(and(eq(userActivity.kind, "journey"), inArray(userActivity.userId, memberIds)))
-    : [];
-  const elsewhere: Record<string, number[]> = {};
-  for (const w of walked) if (!journey[w.userId]?.[Number(w.key)]) (elsewhere[w.userId] ??= []).push(Number(w.key));
-
   const visibleSharedIds = new Set([...sharedRows.map(a => a.id), ...myAnswerRows.filter(a => a.sharedAt).map(a => a.id)]);
   // An answer shared, made private and shared again is one moment: the latest.
   const latestShare = new Map([...eventRows].reverse().filter(e => e.type === "answer_shared").map(e => [e.ref, e.id]));
@@ -189,7 +182,7 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
         sharedAt: (a.sharedAt as Date).toISOString(), reactions: summary(a.id, open), ...(open ? {} : { locked: true as const }),
       };
     }),
-    participation: { journey, daily, elsewhere },
+    participation: { journey, daily },
     sharedJourney: Object.fromEntries(sharedDayRows.map(r => [r.day, dateOf(r.completedAt.toISOString())])),
     xp: { mine: Number(myXp[0]?.total ?? 0), circle: Number(circleXp[0]?.total ?? 0), myEvents: myEventRows },
     achievements: achRows.map(a => ({ id: a.id, unlockedAt: a.unlockedAt.toISOString() })),

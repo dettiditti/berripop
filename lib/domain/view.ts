@@ -5,7 +5,7 @@ import { getLevelInfo, streakOf, type LevelInfo, type StreakInfo } from "../prog
 import type { QuestTheme, Question } from "../types";
 import { personalFacts } from "./personal";
 import {
-  achievementDefs, computeFacts, journeyStateFor, milestoneDefs, resolveQuestion,
+  achievementDefs, computeFacts, journeyIn, journeyStateFor, milestoneDefs, resolveQuestion,
   type AchievementDef, type Facts, type MilestoneId,
 } from "./rules";
 import { goalNodes, goalQuestion, parseGoalRef } from "../journey/goal";
@@ -106,6 +106,8 @@ export function buildView(snapshot: Snapshot, unnamed: string): View {
     ? milestoneDefs.filter(m => !milestoneIds.has(m.id)).map(m => ({ id: m.id, current: Math.min(m.target, m.metric(facts)), target: m.target }))[0] ?? null
     : null;
 
+  // In a circle its own journey; the member's own one otherwise.
+  const myJourney = circle ? journeyIn(circle, me.id) : progress.journey;
   const dailyRef = circle ? circle.daily.questionRef : progress.dailyQuestion?.questionRef ?? null;
   const names = new Map(circle?.members.map(m => [m.id, m.name || unnamed]) ?? []);
   return {
@@ -119,8 +121,8 @@ export function buildView(snapshot: Snapshot, unnamed: string): View {
     circleLevel: circle ? getLevelInfo(circle.xp.circle) : null,
     streak: streakOf(facts.myActiveDates, today),
     themeCounts,
-    myJourney: progress.journey,
-    journey: journeyStateFor(progress.journey, today),
+    myJourney,
+    journey: journeyStateFor(myJourney, today),
     goalJourney: progress.goalJourney,
     goalState: progress.goalJourney ? journeyStateFor(progress.goalJourney.done, today, goalNodes) : null,
     dailyRef,

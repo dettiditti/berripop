@@ -25,7 +25,9 @@ export default function JourneyScreen({ view, run, notify, go, startQuest, openQ
   const goalMode = !!goalJourney && !!goalState && !(circle && journeyMode === "shared");
   // The built-in journey comes in chapters; the one with today's stop opens, earlier ones can be revisited.
   const openChapter = chapterOf(view.journey.next?.day ?? journeyNodes.length);
-  const [chapter, setChapter] = useState(openChapter);
+  // Picked by hand, in this circle: another circle opens at its own chapter.
+  const [picked, setPicked] = useState<{ circle?: string; n: number } | null>(null);
+  const chapter = picked && picked.circle === circle?.id ? picked.n : openChapter;
   const allDone = !view.journey.next;
   const goalDone = goalMode && !goalState.next;
 
@@ -97,7 +99,7 @@ export default function JourneyScreen({ view, run, notify, go, startQuest, openQ
               key={c} role="tab" aria-selected={c === chapter} disabled={c > openChapter}
               title={c > openChapter ? t(j.chapterLocked, { n: c }) : undefined}
               className={`segmented-option ${c === chapter ? "is-active" : ""}`}
-              onClick={() => { setStop(null); setChapter(c); }}
+              onClick={() => { setStop(null); setPicked({ circle: circle?.id, n: c }); }}
             >
               {c > openChapter && <Lock size={13} />} {t(j.chapterLabel, { n: c })}
             </button>

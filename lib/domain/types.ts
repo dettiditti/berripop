@@ -94,8 +94,6 @@ export type CircleDTO = {
   participation: {
     journey: Record<string, Record<number, string>>;
     daily: Record<string, string[]>;
-    /** Journey days a member did on their own path or in another circle: the day numbers only. They count here too. */
-    elsewhere?: Record<string, number[]>;
   };
   sharedJourney: Record<number, string>;
   xp: { mine: number; circle: number; myEvents: XpEventDTO[] };

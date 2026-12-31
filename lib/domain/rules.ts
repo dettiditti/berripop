@@ -84,13 +84,22 @@ export function journeyStateFor(myDone: Record<number, string>, today: string, n
   return { next, doneToday, stateOf, canStart: (day: number) => !!myDone[day] || stateOf(day) === "current" };
 }
 
-/** A journey day counts wherever the member did it: here, on their own path or in another circle. */
-export const didJourneyDay = (circle: Pick<CircleDTO, "participation">, memberId: string, day: number) =>
-  !!circle.participation.journey[memberId]?.[day] || !!circle.participation.elsewhere?.[memberId]?.includes(day);
+/**
+ * Every circle walks its own journey, each member from day 1 in it. The days up to
+ * the furthest one done here count as done (members used to continue in a circle
+ * from the day of their own path, so earlier ones may have no row here).
+ */
+export function journeyIn(circle: Pick<CircleDTO, "participation">, memberId: string): Record<number, string> {
+  const here = circle.participation.journey[memberId] ?? {};
+  const days = Object.keys(here).map(Number).sort((a, b) => a - b);
+  return Object.fromEntries(Array.from({ length: days.at(-1) ?? 0 }, (_, i) => [i + 1, here[i + 1] ?? here[days[0]]]));
+}
 
-/** How many journey days the member has done, wherever they did them. */
+/** How many journey days the member has done in this circle. */
 export const journeyDaysOf = (circle: Pick<CircleDTO, "participation">, memberId: string) =>
-  new Set([...Object.keys(circle.participation.journey[memberId] ?? {}).map(Number), ...(circle.participation.elsewhere?.[memberId] ?? [])]).size;
+  Math.max(0, ...Object.keys(circle.participation.journey[memberId] ?? {}).map(Number));
+
+export const didJourneyDay = (circle: Pick<CircleDTO, "participation">, memberId: string, day: number) => journeyDaysOf(circle, memberId) >= day;
 
 export function isSharedComplete(day: number, circle: Pick<CircleDTO, "members" | "participation">): boolean {
   const members = circle.members;

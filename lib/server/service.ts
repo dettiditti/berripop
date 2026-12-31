@@ -6,14 +6,14 @@ import { getDb } from "../db";
 import { pushPartnerAnswered, pushPartnerJoined } from "./push";
 import {
   achievements, answerReactions, answers, circleEvents, circleMembers, circleMilestones, circleQuestions, circles,
-  berriItems, customQuestions, participations, savedQuestions, sharedJourneyDays, userActivity, userPrefs, users, xpEvents,
+  berriItems, customQuestions, participations, savedQuestions, sharedJourneyDays, userPrefs, users, xpEvents,
 } from "../db/schema";
 import { categoryTheme, CHAPTER_DAYS, journeyNodes } from "../content";
 import { isLocale } from "../i18n/config";
 import { isGoalRef } from "../journey/goal";
 import { isScene } from "../world";
 import {
-  computeFacts, isCustomRef, journeyStateFor, resolveQuestion,
+  computeFacts, isCustomRef, isSharedComplete, journeyIn, journeyStateFor, resolveQuestion,
   SHARED_XP, unlockedAchievements, unlockedMilestones, XP_RULES,
 } from "../domain/rules";
 import { journeyDayAccepts } from "../questions/journeyDay";
@@ -89,32 +89,6 @@ async function evaluate(userId: string, circleId: string) {
     }
   }
   return { newAchievements, newMilestones };
-}
-
-/** Records the day in each of the member's circles where everybody has now done it; returns those circles. */
-async function completeSharedDay(userId: string, day: number): Promise<string[]> {
-  const db = getDb();
-  const mine = await db.select({ id: circleMembers.circleId }).from(circleMembers).where(eq(circleMembers.userId, userId));
-  if (!mine.length) return [];
-  const members = await db.select({ circleId: circleMembers.circleId, userId: circleMembers.userId }).from(circleMembers).where(inArray(circleMembers.circleId, mine.map(m => m.id)));
-  const people = [...new Set(members.map(m => m.userId))];
-  const [walked, here] = await Promise.all([
-    db.select({ userId: userActivity.userId }).from(userActivity).where(and(eq(userActivity.kind, "journey"), eq(userActivity.key, String(day)), inArray(userActivity.userId, people))),
-    db.select({ userId: participations.userId, circleId: participations.circleId }).from(participations)
-      .where(and(eq(participations.kind, "journey"), eq(participations.key, String(day)), inArray(participations.circleId, mine.map(m => m.id)))),
-  ]);
-  const done = (m: { circleId: string; userId: string }) => walked.some(w => w.userId === m.userId) || here.some(p => p.userId === m.userId && p.circleId === m.circleId);
-  const completed: string[] = [];
-  for (const { id } of mine) {
-    const team = members.filter(m => m.circleId === id);
-    if (team.length < 2 || !team.every(done)) continue;
-    const rec = await db.insert(sharedJourneyDays).values({ circleId: id, day }).onConflictDoNothing().returning({ day: sharedJourneyDays.day });
-    if (!rec.length) continue;
-    await grantXp(id, null, "journey-together", SHARED_XP.journeyTogether, `circle:journey:${day}`);
-    await event(id, userId, "shared_journey_completed", String(day));
-    completed.push(id);
-  }
-  return completed;
 }
 
 async function result(userId: string, circleId?: string | null): Promise<ActionResult> {
@@ -424,8 +398,8 @@ export async function saveAnswer(userId: string, input: {
   if (context.kind === "journey") {
     const answered = [...before.progress.answeredRefs, ...circle.myAnswers.map(a => a.questionRef)];
     if (!journeyDayAccepts(context.day, questionRef, answered, before.progress.journeyRefs[context.day])) return fail("invalid");
-    // One journey: the member's own, wherever they walked it.
-    const state = journeyStateFor(before.progress.journey, today);
+    // The circle's own journey: where the member is in this circle.
+    const state = journeyStateFor(journeyIn(circle, userId), today);
     if (!state.canStart(context.day)) return fail("locked");
   }
 
@@ -504,10 +478,15 @@ export async function saveAnswer(userId: string, input: {
       await event(circleId, userId, "journey_completed", String(day));
       await track(userId, "journey_day_completed", { context: "journey" });
       if (day % CHAPTER_DAYS === 0) await track(userId, "journey_finished", { context: "journey" });
-      // Shared completion, in every circle of theirs: all current members (2+) have done this day.
-      for (const id of await completeSharedDay(userId, day)) {
-        if (id === circleId) sharedDayCompleted = day;
-        else await evaluate(userId, id);
+      // Shared completion: every current member (2+) has done this day in this circle.
+      const after = await loadSnapshot(userId, circleId);
+      if (after.circle && isSharedComplete(day, after.circle) && !after.circle.sharedJourney[day]) {
+        const rec = await db.insert(sharedJourneyDays).values({ circleId, day }).onConflictDoNothing().returning({ day: sharedJourneyDays.day });
+        if (rec.length) {
+          sharedDayCompleted = day;
+          await grantXp(circleId, null, "journey-together", SHARED_XP.journeyTogether, `circle:journey:${day}`);
+          await event(circleId, userId, "shared_journey_completed", String(day));
+        }
       }
     }
   } else if (isNew && !fromOwnPath) {

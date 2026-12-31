@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { getDb } from "../db";
-import { answers, dailyCheckins, goalJourneys, growthGoals, journalEntries, userAchievements, userActivity, userXpEvents, worldMoments } from "../db/schema";
+import { answers, dailyCheckins, goalJourneys, growthGoals, journalEntries, participations, userAchievements, userActivity, userXpEvents, worldMoments } from "../db/schema";
 import { XP_RULES } from "../content";
 import { circleToday, dateOf } from "../domain/rules";
 import { GROWTH_REASONS, personalBadges, personalFacts, type GrowthReason } from "../domain/personal";
@@ -110,7 +110,7 @@ export async function activeGoalTitles(userId: string) {
 /** Everything about the member's own progress. Only their own rows are read. */
 export async function loadProgress(userId: string, inCircle: boolean, today = circleToday()): Promise<ProgressDTO> {
   const db = getDb();
-  const [activityRows, xpRows, achRows, answerRows, allRefs, momentRows, dailyRef, goalRow, goals, checkinRows, moodRows] = await Promise.all([
+  const [activityRows, xpRows, achRows, answerRows, allRefs, momentRows, dailyRef, goalRow, goals, checkinRows, moodRows, partDates] = await Promise.all([
     db.select().from(userActivity).where(eq(userActivity.userId, userId)),
     db.select().from(userXpEvents).where(eq(userXpEvents.userId, userId)).orderBy(asc(userXpEvents.createdAt)),
     db.select().from(userAchievements).where(eq(userAchievements.userId, userId)).orderBy(asc(userAchievements.unlockedAt)),
@@ -124,6 +124,8 @@ export async function loadProgress(userId: string, inCircle: boolean, today = ci
     db.select({ date: dailyCheckins.date, state: dailyCheckins.state }).from(dailyCheckins)
       .where(and(eq(dailyCheckins.userId, userId), gte(dailyCheckins.date, addDays(today, -MOOD_DAYS))))
       .orderBy(asc(dailyCheckins.date)),
+    // A stop walked again in another circle has no new activity row, but the member was here that day.
+    db.selectDistinct({ date: participations.date }).from(participations).where(eq(participations.userId, userId)),
   ]);
   const [habits, journalToday] = await Promise.all([
     loadHabits(userId, today),
@@ -164,7 +166,7 @@ export async function loadProgress(userId: string, inCircle: boolean, today = ci
       today: xpRows.filter(e => e.date === today).reduce((s, e) => s + e.amount, 0),
       events: xpRows.map(e => ({ reason: e.reason, amount: e.amount, ref: e.ref, theme: e.theme, date: e.date })),
     },
-    activeDates: [...new Set([...activityRows.map(a => a.date), ...xpRows.map(e => e.date)])].sort(),
+    activeDates: [...new Set([...activityRows.map(a => a.date), ...xpRows.map(e => e.date), ...partDates.map(p => p.date)])].sort(),
     achievements: achRows.map(a => ({ id: a.achievementId, unlockedAt: a.unlockedAt.toISOString() })),
     goalJourney,
     canBuildJourney: goals.length > 0,
