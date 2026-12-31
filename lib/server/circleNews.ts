@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gte, inArray, isNotNull, ne } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull, isNull, ne, or } from "drizzle-orm";
 import { getDb } from "../db";
 import { answerReactions, answers, circleDetails, circleMembers, customQuestions, users } from "../db/schema";
 import { isCircleKind } from "../circle/details";
@@ -29,7 +29,7 @@ export async function loadCircleList(userId: string, mine: Mine[], openId: strin
     db.select({ id: answers.id, circleId: answers.circleId, userId: answers.userId, questionRef: answers.questionRef, sharedAt: answers.sharedAt }).from(answers)
       .where(and(inArray(answers.circleId, others), ne(answers.userId, userId), isNotNull(answers.sharedAt), gte(answers.sharedAt, since))),
     db.select({ circleId: answers.circleId, questionRef: answers.questionRef }).from(answers)
-      .where(and(inArray(answers.circleId, others), eq(answers.userId, userId))),
+      .where(and(or(inArray(answers.circleId, others), isNull(answers.circleId)), eq(answers.userId, userId))),
   ]);
   const customIds = shared.filter(a => a.questionRef.startsWith("c:")).map(a => a.questionRef.slice(2));
   const [reacted, custom] = await Promise.all([
@@ -62,7 +62,7 @@ export function newsFrom(x: {
   return x.shared.flatMap(a => {
     const author = x.members.find(m => m.circleId === a.circleId && m.userId === a.userId);
     if (!author || x.reacted.has(a.id)) return [];
-    const open = x.answered.some(m => m.circleId === a.circleId && m.questionRef === a.questionRef);
+    const open = x.answered.some(m => (m.circleId === a.circleId || m.circleId === null) && m.questionRef === a.questionRef);
     const customText = x.custom.get(a.questionRef);
     return [{
       id: a.id, circleId: a.circleId, authorName: author.name ?? "", questionRef: a.questionRef, sharedAt: a.sharedAt.toISOString(),

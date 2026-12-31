@@ -5,6 +5,7 @@ import { ArrowRight, CalendarHeart, Check, Clock, Compass, HeartHandshake, Lock,
 import { chapterNodes, chapterOf, journeyNodes } from "@/lib/content";
 import { berripopSays, type MessageKey } from "@/lib/berripop-messages";
 import { pathStartsToday, recommendNext } from "@/lib/domain/next";
+import { didJourneyDay } from "@/lib/domain/rules";
 import type { View } from "@/lib/domain/view";
 import { useI18n } from "@/lib/i18n/client";
 import type { AccountDTO } from "@/lib/domain/types";
@@ -73,7 +74,7 @@ function Avatar({ name, tone = "purple", done }: { name: string; tone?: string; 
 const TONES = ["purple", "coral", "mint", "sky", "sun"];
 
 /** Today ("Ma"): one recommended step first, the other options in one row, then progress and the circle. */
-export default function HomeScreen({ view, run, notify, go, startQuest, openQuestion, onInvite, openJourney, assessmentStatus, openAssessment, journeyBuilding, writeInJournal, covered, relationshipEnabled, dayOneReminder = "na", askReminder }: ScreenProps) {
+export default function HomeScreen({ view, run, notify, go, startQuest, openQuestion, onInvite, onNewCircle, openJourney, assessmentStatus, openAssessment, journeyBuilding, writeInJournal, covered, relationshipEnabled, dayOneReminder = "na", askReminder }: ScreenProps) {
   const { d, t, num, plural, locale } = useI18n();
   const h = d.dashboard;
   const td = d.today;
@@ -154,7 +155,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       </header>
 
       {/* News from the other person comes before everything else, and only until it is opened. */}
-      <CirclePicker view={view} run={run} onNew={() => { go("circle"); scrollToId("circle-new"); }} />
+      <CirclePicker view={view} run={run} onNew={onNewCircle} />
       <AnswerArrived key={circle?.id} view={view} run={run} onOpen={openQuestion} />
       {/* December's main event: always first on Today, and it pops up on the first visit of the day. */}
       <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} popup />
@@ -237,7 +238,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
               <h2 id="next-title">{step.kind === "goal" ? goal?.days.find(x => x.day === step.day)?.title : d.journey.titles[step.day - 1]}</h2>
               {step.kind === "goal" && step.day === 1 && firstPathDay && <p>{td.firstStopBody}</p>}
               {step.kind === "journey" && together && circle && (
-                <p className="journey-members">{t(h.journeyMembers, { done: members.filter(m => circle.participation.journey[m.id]?.[step.day]).length, total: members.length })}</p>
+                <p className="journey-members">{t(h.journeyMembers, { done: members.filter(m => didJourneyDay(circle, m.id, step.day)).length, total: members.length })}</p>
               )}
               <button className="btn btn--white btn--lg btn--block" onClick={() => { started(); if (step.kind === "goal") startQuest(goalRef(goal!.id, step.day), { kind: "goal", day: step.day }); else startQuest(view.journeyRef(step.day), { kind: "journey", day: step.day }); }}>
                 {t(h.journeyStart, { n: step.day })} <ArrowRight size={20} />

@@ -2,7 +2,7 @@
 
 import { Check, Clock, Gift, Lock, Star, Trophy, Users } from "lucide-react";
 import { chapterOf, chapterWeeks, journeyNodes, weeks } from "@/lib/content";
-import type { journeyStateFor, JourneyStopState } from "@/lib/domain/rules";
+import { didJourneyDay, type journeyStateFor, type JourneyStopState } from "@/lib/domain/rules";
 import type { View } from "@/lib/domain/view";
 import { useI18n } from "@/lib/i18n/client";
 import { weekText } from "@/lib/i18n/content";
@@ -75,7 +75,7 @@ export default function JourneyMap({ view, def, onOpen }: { view: View; def?: Jo
                 const ns = map.state.stateOf(n.day);
                 const p = points[i];
                 const Icon = ns === "done" ? Check : ns === "tomorrow" ? Clock : ns === "locked" ? Lock : n.kind === "challenge" ? Gift : Star;
-                const membersDone = circle ? circle.members.filter(m => circle.participation.journey[m.id]?.[n.day]).length : ns === "done" ? 1 : 0;
+                const membersDone = circle ? circle.members.filter(m => didJourneyDay(circle, m.id, n.day)).length : ns === "done" ? 1 : 0;
                 const together = !!circle?.sharedJourney[n.day];
                 const title = map.title(n.day);
                 return (

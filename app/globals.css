@@ -3458,6 +3458,13 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .circle-picker-add { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
 .circle-picker-add button { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .circle-picker-button svg { transition: none; } }
+.journey-walkers { display: grid; gap: 10px; }
+.journey-walkers h2 { margin: 0; font-size: 1rem; }
+.journey-walkers ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.journey-walkers li { display: flex; align-items: center; gap: 10px; }
+.journey-walkers li > span:last-child { margin-left: auto; font-weight: 700; color: var(--ink-2); }
+.journey-walkers p { margin: 0; font-size: 14px; }
+.new-circle-code { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
 .answer-arrived { position: relative; display: grid; gap: 12px; border: 2px solid var(--purple); }
 .answer-arrived h2 { margin: 0; font-size: 1.2rem; padding-right: 34px; }
 .answer-arrived p { margin: 0; }

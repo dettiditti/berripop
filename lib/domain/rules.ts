@@ -84,9 +84,17 @@ export function journeyStateFor(myDone: Record<number, string>, today: string, n
   return { next, doneToday, stateOf, canStart: (day: number) => !!myDone[day] || stateOf(day) === "current" };
 }
 
+/** A journey day counts wherever the member did it: here, on their own path or in another circle. */
+export const didJourneyDay = (circle: Pick<CircleDTO, "participation">, memberId: string, day: number) =>
+  !!circle.participation.journey[memberId]?.[day] || !!circle.participation.elsewhere?.[memberId]?.includes(day);
+
+/** How many journey days the member has done, wherever they did them. */
+export const journeyDaysOf = (circle: Pick<CircleDTO, "participation">, memberId: string) =>
+  new Set([...Object.keys(circle.participation.journey[memberId] ?? {}).map(Number), ...(circle.participation.elsewhere?.[memberId] ?? [])]).size;
+
 export function isSharedComplete(day: number, circle: Pick<CircleDTO, "members" | "participation">): boolean {
   const members = circle.members;
-  return members.length >= 2 && members.every(m => !!circle.participation.journey[m.id]?.[day]);
+  return members.length >= 2 && members.every(m => didJourneyDay(circle, m.id, day));
 }
 
 /* ---------- Facts, achievements, milestones ---------- */

@@ -1,29 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { Crown, Heart, Lock, LogOut, MessageCircle, Plus, Route, ShieldCheck, Trophy, UserMinus, UserPlus } from "lucide-react";
+import { Crown, Heart, Lock, LogOut, MessageCircle, Route, ShieldCheck, Trophy, UserMinus, UserPlus } from "lucide-react";
 import { milestoneDefs } from "@/lib/domain/rules";
 import { useI18n } from "@/lib/i18n/client";
 import {
-  createCircleAction, joinCircleAction, leaveCircleAction, removeMemberAction, renameCircleAction, switchCircleAction,
+  leaveCircleAction, removeMemberAction, renameCircleAction, switchCircleAction,
 } from "@/lib/server/actions";
-import { PLAN_LIMITS } from "@/lib/billing/plans";
 import BerripopMascot from "../berripop/BerripopMascot";
-import UpgradePrompt from "../billing/UpgradePrompt";
 import Feed from "../Feed";
 import { Confirm } from "../Modals";
 import { useNotes } from "../notes/NotesLayer";
 import CirclePicker from "../circle/CirclePicker";
+import { NewCircleButton } from "../circle/NewCircle";
 import TogetherCard from "../circle/TogetherCard";
 import type { ScreenProps } from "./types";
 
-export default function CircleScreen({ view, run, notify, go, openQuestion, onInvite, openJourney }: ScreenProps) {
+export default function CircleScreen({ view, run, notify, go, openQuestion, onInvite, onNewCircle, openJourney }: ScreenProps) {
   const { d, t } = useI18n();
   const c = d.circle;
   const { circle, facts } = view;
   const [name, setName] = useState(circle?.name ?? "");
-  const [newName, setNewName] = useState("");
-  const [code, setCode] = useState("");
   const notes = useNotes();
   // Közös út without a circle shows the setup instead (see the app shell).
   if (!circle) return null;
@@ -31,15 +28,18 @@ export default function CircleScreen({ view, run, notify, go, openQuestion, onIn
 
   return (
     <div className="stack">
-      <CirclePicker view={view} run={run} onNew={() => document.getElementById("circle-new")?.scrollIntoView({ block: "start" })} />
+      <CirclePicker view={view} run={run} onNew={onNewCircle} />
       <header className="page-head">
         <div>
           <span className="eyebrow">{c.eyebrow}</span>
           <h1>{circle.name}</h1>
           <p>{c.intro}</p>
-          <button className="btn btn--ghost btn--sm" onClick={() => openJourney("shared")}><Route size={16} /> {d.journey.sharedLink}</button>
         </div>
       </header>
+      <div className="chip-row">
+        <button className="btn btn--ghost btn--sm" onClick={() => openJourney("shared")}><Route size={16} /> {d.journey.sharedLink}</button>
+        <NewCircleButton onClick={onNewCircle} />
+      </div>
 
       <section className="card members">
         <BerripopMascot pair mood={circle.members.length > 1 ? "excited" : "curious"} size={72} className="members-art" />
@@ -108,7 +108,7 @@ export default function CircleScreen({ view, run, notify, go, openQuestion, onIn
         </section>
       )}
 
-      <section className="card stack-sm" id="circle-new">
+      <section className="card stack-sm">
         <h2>{c.yourCircles}</h2>
         <ul className="circle-switch">
           {view.snapshot.circles.map(x => (
@@ -120,19 +120,7 @@ export default function CircleScreen({ view, run, notify, go, openQuestion, onIn
             </li>
           ))}
         </ul>
-        <label className="field-label" htmlFor="new-circle">{c.createAnother}</label>
-        {view.snapshot.account.entitlements.plan === "free" && view.snapshot.account.ownedCircles >= view.snapshot.account.entitlements.limits.ownedCircles && (
-          <UpgradePrompt kind="circles" vars={{ n: PLAN_LIMITS.premium.ownedCircles }} atLimit />
-        )}
-        <div className="own-word-row">
-          <input id="new-circle" className="input" value={newName} maxLength={60} placeholder={d.onboarding.namePlaceholder} onChange={e => setNewName(e.target.value)} />
-          <button className="btn btn--ghost btn--sm" disabled={newName.trim().length < 2} onClick={async () => { if (await run(createCircleAction(newName))) { setNewName(""); go("home"); } }}><Plus size={16} /></button>
-        </div>
-        <label className="field-label" htmlFor="join-code">{c.joinAnother}</label>
-        <div className="own-word-row">
-          <input id="join-code" className="input input--code" value={code} maxLength={12} placeholder={d.onboarding.codePlaceholder} onChange={e => setCode(e.target.value.toUpperCase())} />
-          <button className="btn btn--ghost btn--sm" disabled={code.trim().length < 6} onClick={async () => { if (await run(joinCircleAction(code))) { setCode(""); notify(d.invite.joined); go("home"); } }}>{d.onboarding.join}</button>
-        </div>
+        <div><NewCircleButton onClick={onNewCircle} /></div>
         {!isOwner && (
           <Confirm
             label={c.leave}

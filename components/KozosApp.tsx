@@ -63,6 +63,7 @@ import { openPlace } from "@/lib/device/open";
 import JourneyScreen from "./screens/JourneyScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import CircleSetup from "./CircleSetup";
+import NewCircle from "./circle/NewCircle";
 import GoalsScreen from "./screens/GoalsScreen";
 import type { JourneyMode } from "./screens/types";
 import { useRun } from "./useRun";
@@ -181,6 +182,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   const [reward, setReward] = useState<RewardDTO | null>(null);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   // The invite sheet: opened by the member ("home") or offered once after a step is done ("prompt").
+  const [newCircle, setNewCircle] = useState(false);
   const [inviteOpen, setInviteOpen] = useState<"prompt" | "home" | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
@@ -267,7 +269,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   // Opened from a shortcut on the app icon or the note widget.
   const [calmOpen, setCalmOpen] = useState(false);
   const [noteRequest, setNoteRequest] = useState<number | null>(null);
-  const todayFree = tab === "home" && !calmOpen && !askReminder && !startOffer && !quest && !reward && !detail && !nextCelebration && !inviteOpen && !composerOpen;
+  const todayFree = tab === "home" && !newCircle && !calmOpen && !askReminder && !startOffer && !quest && !reward && !detail && !nextCelebration && !inviteOpen && !composerOpen;
   // In the iPhone app, on a later visit (never right after the greeting): Berri can live on the Home Screen too.
   const [widgetTip, setWidgetTip] = useState(false);
   // Once per device, also on a later visit: the dark theme is here (before the widget tip).
@@ -611,7 +613,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   const writeInJournal = (prompt: string) => { setStarter({ prompt, id: Date.now() }); setTab("journal"); };
   const askFeedback = (entryId: string) => { setReflectRequest({ entryId, id: Date.now() }); setTab("journal"); };
   const screenProps = {
-    view, run, notify, go, startQuest, openQuestion: setDetail, onInvite: () => setInviteOpen("home"),
+    view, run, notify, go, startQuest, openQuestion: setDetail, onInvite: () => setInviteOpen("home"), onNewCircle: () => setNewCircle(true),
     journeyMode, openJourney, buildJourney: () => buildJourney(), journeyBuilding, journeyTranslating,
     assessmentStatus: assessment ? assessment.assessment?.status ?? null : undefined, openAssessment,
     writeInJournal, milestoneCounts, relationshipEnabled, berriKnowsOpen, setBerriKnowsOpen,
@@ -646,7 +648,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
 
   return (
     <OfferContext.Provider value={offerRules}>
-    <NotesLayer openRequest={noteRequest} onAlone={openInvite} circle={circle ?? null} account={snapshot.account} notify={notify} hold={askReminder || startOffer || !!quest || !!reward || !!nextCelebration || composerOpen || !!inviteOpen}>
+    <NotesLayer openRequest={noteRequest} onAlone={openInvite} circle={circle ?? null} account={snapshot.account} notify={notify} hold={askReminder || startOffer || !!quest || !!reward || !!nextCelebration || composerOpen || !!inviteOpen || newCircle}>
     <div className={`app${winter ? " app--winter" : ""}`}>
       <BottomNavigation active={tab} onChange={go} hidden={relationshipEnabled ? [] : ["relationship"]} />
       <div className="app-topbar"><AccountMenu /></div>
@@ -719,6 +721,13 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
       )}
 
       {inviteOpen && <PartnerInvite circle={circle ?? null} paying={canShare(snapshot.account.entitlements)} source={inviteOpen} run={run} notify={notify} onClose={() => setInviteOpen(null)} />}
+      {newCircle && (
+        <NewCircle
+          account={snapshot.account} run={run} onClose={() => setNewCircle(false)}
+          onCreated={() => { setNewCircle(false); go("circle"); setInviteOpen("home"); }}
+          onJoined={() => { setNewCircle(false); go("home"); notify(d.invite.joined); }}
+        />
+      )}
       {composerOpen && circle && (
         <QuestionComposer
           circleId={circle.id}

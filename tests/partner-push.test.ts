@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { partnerAlert, partnerQuiet } from "@/lib/push/partner";
+import { morningHour, partnerAlert, partnerQuiet } from "@/lib/push/partner";
 
 describe("partner answered notification", () => {
   it("uses the display name only and never any answer text", () => {
@@ -11,6 +11,9 @@ describe("partner answered notification", () => {
     expect(partnerAlert("hu", "Bence", true)).toEqual({ title: "Bence is válaszolt 💜", body: "Nézd meg, mit írt a közös kérdésre." });
     expect(partnerAlert("en", "Bence", true)).toEqual({ title: "Bence answered too 💜", body: "You both answered. See what they wrote." });
     expect(partnerAlert("hu", "", true).title).toBe("Válaszoltak a körödben 💜");
+  });
+  it("makes up for the night in the morning only", () => {
+    expect([7, 8, 11, 12, 22].map(morningHour)).toEqual([false, true, true, false, false]);
   });
   it("stays quiet at night", () => {
     expect(partnerQuiet(23)).toBe(true);

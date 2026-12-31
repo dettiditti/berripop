@@ -1,9 +1,9 @@
 import "server-only";
-import { and, desc, eq, inArray, isNotNull, ne, or, sum } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, ne, or, sum } from "drizzle-orm";
 import { getDb } from "../db";
 import {
   achievements, answerReactions, answers, circleEvents, circleMembers, circleMilestones, circleQuestions,
-  circles, customQuestions, growthGoals, participations, savedQuestions, sharedJourneyDays, subscriptions, userPrefs, users, xpEvents,
+  circles, customQuestions, growthGoals, participations, savedQuestions, sharedJourneyDays, subscriptions, userActivity, userPrefs, users, xpEvents,
 } from "../db/schema";
 import { aiConfigured } from "./ai";
 import { getAiUsage, getUserEntitlements } from "./entitlements";
@@ -12,7 +12,8 @@ import { loadWardrobe } from "./wardrobe";
 import { loadBerriGrowth } from "./berriGrowth";
 import { loadCircleList } from "./circleNews";
 import { loadCircleDetails, loadOwnCounters } from "./circleDetails";
-import { circleToday, dateOf } from "../domain/rules";
+import { circleToday, dateOf, isCustomRef } from "../domain/rules";
+import { baseRef } from "../questions/bank";
 import { ensureCircleDaily } from "./dailyQuestion";
 import { REACTIONS, type AccountDTO, type CircleDTO, type FeedEventType, type Reaction, type ReactionSummary, type Snapshot } from "../domain/types";
 
@@ -84,7 +85,7 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
   const db = getDb();
   const today = circleToday();
 
-  const [[circle], memberRows, dailyRef, cqRows, myAnswerRows, partRows, sharedDayRows, myXp, circleXp, myEventRows, achRows, msRows, eventRows, details] =
+  const [[circle], memberRows, dailyRef, cqRows, myAnswerRows, ownPathRefs, partRows, sharedDayRows, myXp, circleXp, myEventRows, achRows, msRows, eventRows, details] =
     await Promise.all([
       db.select().from(circles).where(eq(circles.id, circleId)).limit(1),
       db
@@ -96,6 +97,7 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
       ensureCircleDaily(circleId, today),
       db.select({ ref: circleQuestions.questionRef, addedBy: circleQuestions.addedBy }).from(circleQuestions).where(eq(circleQuestions.circleId, circleId)).orderBy(desc(circleQuestions.addedAt)),
       db.select().from(answers).where(and(eq(answers.circleId, circleId), eq(answers.userId, userId))),
+      db.select({ questionRef: answers.questionRef }).from(answers).where(and(isNull(answers.circleId), eq(answers.userId, userId))),
       db.select({ userId: participations.userId, kind: participations.kind, key: participations.key, date: participations.date }).from(participations).where(eq(participations.circleId, circleId)),
       db.select().from(sharedJourneyDays).where(eq(sharedJourneyDays.circleId, circleId)),
       db.select({ total: sum(xpEvents.amount) }).from(xpEvents).where(and(eq(xpEvents.circleId, circleId), eq(xpEvents.userId, userId))),
@@ -117,7 +119,8 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
         .orderBy(desc(answers.sharedAt))
     : [];
 
-  const customRefs = cqRows.map(r => r.ref).filter(r => r.startsWith("c:")).map(r => r.slice(2));
+  // The circle's own questions, and the ones somebody shared an answer to (a question kept out of the circle's list too).
+  const customRefs = [...new Set([...cqRows.map(r => r.ref), ...sharedRows.map(a => baseRef(a.questionRef))].filter(isCustomRef).map(r => r.slice(2)))];
   const customRows = await db
     .select()
     .from(customQuestions)
@@ -143,14 +146,23 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
     else (daily[p.userId] ??= []).push(p.date);
   }
 
+  // Days done on their own path or in another circle count here too: the day numbers only, never when, where or what.
+  const walked = memberIds.length
+    ? await db.select({ userId: userActivity.userId, key: userActivity.key }).from(userActivity).where(and(eq(userActivity.kind, "journey"), inArray(userActivity.userId, memberIds)))
+    : [];
+  const elsewhere: Record<string, number[]> = {};
+  for (const w of walked) if (!journey[w.userId]?.[Number(w.key)]) (elsewhere[w.userId] ??= []).push(Number(w.key));
+
   const visibleSharedIds = new Set([...sharedRows.map(a => a.id), ...myAnswerRows.filter(a => a.sharedAt).map(a => a.id)]);
+  // An answer shared, made private and shared again is one moment: the latest.
+  const latestShare = new Map([...eventRows].reverse().filter(e => e.type === "answer_shared").map(e => [e.ref, e.id]));
   const feed = eventRows
-    .filter(e => e.type !== "answer_shared" || visibleSharedIds.has(e.ref))
+    .filter(e => e.type !== "answer_shared" || (visibleSharedIds.has(e.ref) && latestShare.get(e.ref) === e.id))
     .slice(0, 20)
     .map(e => ({ id: e.id, type: e.type as FeedEventType, actorId: e.actorId, ref: e.ref, createdAt: e.createdAt.toISOString() }));
 
   const me = memberRows.find(m => m.id === userId);
-  const myAnsweredRefs = new Set(myAnswerRows.map(a => a.questionRef));
+  const myAnsweredRefs = new Set([...myAnswerRows, ...ownPathRefs].map(a => a.questionRef));
   return {
     id: circleId,
     name: circle.name,
@@ -168,7 +180,7 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
       shared: !!a.sharedAt, date: dateOf(a.createdAt.toISOString()), updatedAt: a.updatedAt.toISOString(), reactions: summary(a.id, !!a.sharedAt),
     })),
     // A shared answer opens only once this member has answered the same question
-    // too (their own answer may stay private). Until then its words never leave the server.
+    // too, here or on their own path (their own answer may stay private). Until then its words never leave the server.
     sharedAnswers: sharedRows.map(a => {
       const open = myAnsweredRefs.has(a.questionRef);
       return {
@@ -177,7 +189,7 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
         sharedAt: (a.sharedAt as Date).toISOString(), reactions: summary(a.id, open), ...(open ? {} : { locked: true as const }),
       };
     }),
-    participation: { journey, daily },
+    participation: { journey, daily, elsewhere },
     sharedJourney: Object.fromEntries(sharedDayRows.map(r => [r.day, dateOf(r.completedAt.toISOString())])),
     xp: { mine: Number(myXp[0]?.total ?? 0), circle: Number(circleXp[0]?.total ?? 0), myEvents: myEventRows },
     achievements: achRows.map(a => ({ id: a.id, unlockedAt: a.unlockedAt.toISOString() })),

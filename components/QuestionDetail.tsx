@@ -6,10 +6,10 @@ import { markAnswersRead } from "@/lib/circle/readAnswers";
 import { categoryTone } from "@/lib/content";
 import { dateOf, journeyDayOf } from "@/lib/domain/rules";
 import { parseGoalRef } from "@/lib/journey/goal";
-import { REACTIONS, type AnswerContext, type QuestionRef, type Reaction, type ReactionSummary } from "@/lib/domain/types";
+import { REACTIONS, type AnswerContext, type AnswerDTO, type QuestionRef, type Reaction, type ReactionSummary } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
 import { questionPrompts, questionText } from "@/lib/i18n/content";
-import { addQuestionToCircleAction, deleteAnswerAction, shareAnswerAction, toggleReactionAction, toggleSavedAction } from "@/lib/server/actions";
+import { addQuestionToCircleAction, deleteAnswerAction, saveAnswerAction, shareAnswerAction, toggleReactionAction, toggleSavedAction } from "@/lib/server/actions";
 import ThemeGlyph from "./world/ThemeGlyph";
 import { Confirm } from "./Modals";
 import type { ScreenProps } from "./screens/types";
@@ -57,7 +57,9 @@ export default function QuestionDetail({ view, run, notify, startQuest, question
   const saved = view.isSaved(questionRef);
   const day = journeyDayOf(questionRef);
   const goal = parseGoalRef(questionRef);
-  const lockedJourney = goal ? !view.goalState?.canStart(goal.day) : day !== null && !view.journey.canStart(day);
+  // The other one is ahead on the journey and shared that day: answering it is open now, the day itself comes later.
+  const waitingHere = shared.some(a => a.locked);
+  const lockedJourney = goal ? !view.goalState?.canStart(goal.day) : day !== null && !view.journey.canStart(day) && !waitingHere;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -71,6 +73,11 @@ export default function QuestionDetail({ view, run, notify, startQuest, question
   useEffect(() => { if (seen) markAnswersRead(me, seen.split(",")); }, [me, seen]);
 
   if (!question) return null;
+  const here = !!mine && !!circle?.myAnswers.some(a => a.id === mine.id);
+  // An answer from the member's own path is brought into the circle; one already here is only switched to shared.
+  const share = (a: AnswerDTO) => (here || !circle
+    ? run(shareAnswerAction(a.id, true))
+    : run(saveAnswerAction({ circleId: circle.id, questionRef, text: a.text, reflection: a.reflection, reflectionPrompt: a.reflectionPrompt, share: true, context: contextFor(questionRef, view) })));
   const tone = categoryTone[question.category];
 
   return (
@@ -105,10 +112,10 @@ export default function QuestionDetail({ view, run, notify, startQuest, question
               {mine.shared && <Reactions summary={mine.reactions} />}
               <div className="row-gap qd-actions">
                 <button className="btn btn--ghost btn--sm" onClick={() => startQuest(questionRef, contextFor(questionRef, view))}><Pencil size={14} /> {q.edit}</button>
-                {view.otherNames.length > 0 && circle?.myAnswers.some(a => a.id === mine.id) && (mine.shared ? (
+                {view.otherNames.length > 0 && !goal && (mine.shared ? (
                   <Confirm label={q.unshare} question={q.unshareConfirm} yes={q.unshareYes} onConfirm={async () => { if (await run(shareAnswerAction(mine.id, false))) notify(q.madePrivate); }} />
                 ) : (
-                  <Confirm label={q.share} icon={<Send size={13} />} question={q.shareConfirm} yes={q.shareYes} onConfirm={async () => { if (await run(shareAnswerAction(mine.id, true))) notify(d.common.sharedToast); }} />
+                  <Confirm label={q.share} icon={<Send size={13} />} question={q.shareConfirm} yes={q.shareYes} onConfirm={async () => { if (await share(mine)) notify(d.common.sharedToast); }} />
                 ))}
                 <Confirm label={q.delete} icon={<Trash2 size={13} />} question={q.deleteConfirm} yes={q.deleteYes} onConfirm={async () => { if (await run(deleteAnswerAction(mine.id))) notify(q.deleted); }} />
               </div>

@@ -1,6 +1,6 @@
 import { sendRoundDays } from "@/lib/server/circleDetails";
 import { sendDueEmails } from "@/lib/server/emailReminders";
-import { sendDuePushes } from "@/lib/server/push";
+import { sendDuePushes, sendOvernightAnswers } from "@/lib/server/push";
 
 /**
  * The hourly notification job for the iPhone app: Berri's thought of the day
@@ -18,13 +18,15 @@ import { sendDuePushes } from "@/lib/server/push";
  * them (lib/server/emailReminders; only between 18 and 21 Budapest time).
  * Members whose circle has a round day (100 days, an anniversary) get one
  * alert in the morning (lib/server/circleDetails).
+ * An answer shared at night is announced in the morning (lib/server/push).
  * Responds with counts only, never a member, token, address or text.
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return new Response("Unauthorized", { status: 401 });
   const pushes = await sendDuePushes().catch(() => { console.error("[push] job failed"); return null; });
+  const overnight = await sendOvernightAnswers().catch(() => { console.error("[push] overnight answers failed"); return null; });
   const rounds = await sendRoundDays().catch(() => { console.error("[push] round days failed"); return null; });
   const emails = await sendDueEmails().catch(() => { console.error("[email] job failed"); return null; });
-  return Response.json({ pushes, rounds, emails });
+  return Response.json({ pushes, overnight, rounds, emails });
 }

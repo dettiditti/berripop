@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { ArrowRight, Check, Clock, Info, Lock, PartyPopper, RefreshCw, Sparkles, Sprout, Users } from "lucide-react";
 import { CHAPTERS, chapterNodes, chapterOf, chapterWeeks, journeyNodes } from "@/lib/content";
-import type { JourneyStopState } from "@/lib/domain/rules";
+import { didJourneyDay, journeyDaysOf, type JourneyStopState } from "@/lib/domain/rules";
 import { useI18n } from "@/lib/i18n/client";
 import { questionText, weekText } from "@/lib/i18n/content";
 import { goalNodes, goalQuestion } from "@/lib/journey/goal";
+import CirclePicker from "../circle/CirclePicker";
 import JourneyMap, { type JourneyMapDef } from "../JourneyMap";
 import { Sheet } from "../Modals";
 import type { ScreenProps } from "./types";
@@ -16,8 +17,8 @@ import type { ScreenProps } from "./types";
  * one, otherwise the built-in journey. In a circle, "shared" mode shows the
  * built-in journey the circle walks together.
  */
-export default function JourneyScreen({ view, notify, go, startQuest, openQuestion, journeyMode, openJourney, buildJourney, journeyBuilding, journeyTranslating }: ScreenProps) {
-  const { d, t, num } = useI18n();
+export default function JourneyScreen({ view, run, notify, go, startQuest, openQuestion, onNewCircle, journeyMode, openJourney, buildJourney, journeyBuilding, journeyTranslating }: ScreenProps) {
+  const { d, t, num, plural } = useI18n();
   const j = d.journey;
   const { circle, goalJourney, goalState } = view;
   const [stop, setStop] = useState<number | null>(null);
@@ -69,6 +70,24 @@ export default function JourneyScreen({ view, notify, go, startQuest, openQuesti
             </button>
           ))}
         </div>
+      )}
+
+      {/* The shared journey of the chosen circle: who is where. */}
+      {!goalMode && circle && <CirclePicker view={view} run={run} onNew={onNewCircle} />}
+      {!goalMode && circle && circle.members.length > 1 && (
+        <section className="card card--tight journey-walkers" aria-labelledby="journey-walkers-title">
+          <h2 id="journey-walkers-title">{t(j.walkersTitle, { circle: circle.name })}</h2>
+          <ul>
+            {circle.members.map(m => (
+              <li key={m.id}>
+                <span className="avatar tone-purple" aria-hidden>{(m.name || d.common.you)[0]?.toUpperCase()}</span>
+                <strong>{m.isMe ? d.common.you : m.name || d.common.you}</strong>
+                <span>{plural(j.walkersDone, journeyDaysOf(circle, m.id))}</span>
+              </li>
+            ))}
+          </ul>
+          {view.snapshot.circles.length > 1 && <p className="muted">{j.walkersNote}</p>}
+        </section>
       )}
 
       {!goalMode && (
@@ -197,7 +216,7 @@ function SharedStop({ view, day, startQuest, openQuestion, onClose }: StopProps)
         <span className="field-label">{j.whoDone}</span>
         <ul>
           {circle.members.map(m => {
-            const done = !!circle.participation.journey[m.id]?.[node.day];
+            const done = didJourneyDay(circle, m.id, node.day);
             return (
               <li key={m.id} className={done ? "is-done" : ""}>
                 {done ? <Check size={14} strokeWidth={3} /> : <Clock size={14} />}

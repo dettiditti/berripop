@@ -18,7 +18,7 @@ import { useCircleNews } from "./useCircleNews";
  * the member's circles. It names the circle when there are several, and opening
  * it goes to that circle first. It goes away once opened (or closed), and the
  * next unread one takes its place. An answer still waiting for the member's own
- * one shows here only from another circle; the open circle's is on the question card.
+ * one shows here too, except to today's question: that is on the question card.
  */
 export default function AnswerArrived({ view, run, onOpen }: { view: View; run: Run; onOpen: (ref: string) => void }) {
   const { d, t } = useI18n();

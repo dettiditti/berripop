@@ -17,6 +17,15 @@ export function freshAnswers(shared: SharedAnswerDTO[], read: ReadonlySet<string
     .sort((a, b) => b.sharedAt.localeCompare(a.sharedAt));
 }
 
+/**
+ * Shared answers in the open circle that wait for this member's own one. Today's
+ * question is left out (`onCard`): its own card on Today says it already.
+ */
+export function waitingAnswers(shared: SharedAnswerDTO[], onCard: string | null, read: ReadonlySet<string>, now: number): SharedAnswerDTO[] {
+  const since = now - FRESH_ANSWER_DAYS * 86_400_000;
+  return shared.filter(a => a.locked && a.questionRef !== onCard && !read.has(newsKey(a)) && Date.parse(a.sharedAt) >= since);
+}
+
 /** What is remembered as seen. Closing the card of a locked answer must not hide it once it opens. */
 export const newsKey = (n: Pick<CircleNewsDTO, "id" | "locked">) => (n.locked ? `locked:${n.id}` : n.id);
 

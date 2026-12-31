@@ -13,6 +13,9 @@ export function partnerQuiet(hour: number): boolean {
   return hour >= PARTNER_QUIET.from || hour < PARTNER_QUIET.to;
 }
 
+/** Morning hours (local) when an answer shared during the night is announced; the hourly job may start late. */
+export const morningHour = (hour: number) => hour >= PARTNER_QUIET.to && hour < 12;
+
 /**
  * The alert in the member's language; only the partner's display name, never what they wrote.
  * `canRead`: this member answered the question too, so the answer is open to them.

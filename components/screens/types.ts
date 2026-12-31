@@ -19,6 +19,8 @@ export type ScreenProps = {
   startQuest: (ref: QuestionRef, context: AnswerContext) => void;
   openQuestion: (ref: QuestionRef) => void;
   onInvite: () => void;
+  /** Opens the "Új kör" sheet (components/circle/NewCircle). */
+  onNewCircle: () => void;
   journeyMode: JourneyMode;
   openJourney: (mode: JourneyMode) => void;
   /** Builds (or rebuilds, after goals changed) the journey from the member's goals. */

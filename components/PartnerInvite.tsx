@@ -30,6 +30,8 @@ export default function PartnerInvite({ circle, paying, source, run, notify, onC
   const together = (circle?.members.length ?? 0) > 1;
   // Who it is for (optional): the circle's words and counter follow it.
   const [kind, setKind] = useState<CircleKind | null>(circle?.details?.kind ?? null);
+  // Already chosen (when the circle was made, say): not asked again here.
+  const [askKind] = useState(!kind);
   // It never stands in the way of the invite.
   const saveKind = (made: CircleDTO, k: CircleKind) => { if (made.details && made.details.kind !== k) void run(setCircleDetailsAction(made.id, { kind: k })); };
 
@@ -75,12 +77,12 @@ export default function PartnerInvite({ circle, paying, source, run, notify, onC
   }
 
   return (
-    <Sheet kicker={together && circle ? circle.name : p.kicker} title={together ? c.inviteTitle : p.title} onClose={close}>
+    <Sheet kicker={circle ? circle.name : p.kicker} title={together ? c.inviteTitle : p.title} onClose={close}>
       <div className="stack-sm">
         <div className="invite-art"><BerriWave size={110} /></div>
         <p>{together ? c.inviteBody : p.body}</p>
         {!together && <p className="invite-gift"><Gift size={18} aria-hidden /> <span>{paying ? p.giftPartner : p.gift}</span></p>}
-        {!together && (!circle || circle.details) && (
+        {!together && askKind && (!circle || circle.details) && (
           <>
             <span className="field-label" id="invite-who">{d.together.inviteWho}</span>
             <div className="chip-row partner-invite-who" role="radiogroup" aria-labelledby="invite-who">

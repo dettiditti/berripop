@@ -1,10 +1,10 @@
 import "server-only";
-import { and, eq, gte, inArray, lt, max, ne, sql } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, isNotNull, isNull, lt, max, ne, or, sql } from "drizzle-orm";
 import { AREAS, type Area } from "../assessment/model";
 import { isCheckinState, type CheckinState } from "../checkin/checkin";
 import { getDb } from "../db";
 import {
-  answers, circleMembers, dailyCheckins, entitlementGrants, growthSteps, journalEntries, pathAssessments, pushDevices, pushSends, relationshipRecords, userActivity, userPrefs, users, worldMoments,
+  answerReactions, answers, circleMembers, dailyCheckins, entitlementGrants, growthSteps, journalEntries, pathAssessments, pushDevices, pushSends, relationshipRecords, userActivity, userPrefs, users, worldMoments,
 } from "../db/schema";
 import { PREMIUM_TRIAL } from "../billing/entitlements";
 import { isPaidPlan } from "../billing/plans";
@@ -14,7 +14,7 @@ import { apnsConfig, sendAlerts } from "../push/apns";
 import { runPushJob, type PushRunResult, type PushStore } from "../push/job";
 import { isDeviceToken } from "../push/reminder";
 import { cleanPrefs, cleanTimeZone, localClock, type PushPrefs } from "../push/schedule";
-import { joinedAlert, sharedAlert, noteAlert, partnerAlert, partnerQuiet } from "../push/partner";
+import { joinedAlert, morningHour, sharedAlert, noteAlert, partnerAlert, partnerQuiet } from "../push/partner";
 
 /*
  * Privacy rule for this file: the notification job reads only that something
@@ -105,7 +105,7 @@ export async function pushPartnerAnswered(circleId: string, authorId: string, qu
   const db = getDb();
   const [members, answered, [author]] = await Promise.all([
     db.select({ userId: circleMembers.userId }).from(circleMembers).where(and(eq(circleMembers.circleId, circleId), ne(circleMembers.userId, authorId))),
-    db.select({ userId: answers.userId }).from(answers).where(and(eq(answers.circleId, circleId), eq(answers.questionRef, questionRef))),
+    db.select({ userId: answers.userId }).from(answers).where(and(or(eq(answers.circleId, circleId), isNull(answers.circleId)), inArray(answers.userId, db.select({ id: circleMembers.userId }).from(circleMembers).where(eq(circleMembers.circleId, circleId))), eq(answers.questionRef, questionRef))),
     db.select({ name: users.displayName }).from(users).where(eq(users.id, authorId)).limit(1),
   ]);
   const done = new Set(answered.map(a => a.userId));
@@ -122,6 +122,56 @@ export async function pushPartnerAnswered(circleId: string, authorId: string, qu
     const claimed = await db.insert(pushSends).values({ userId, kind: "partner", date }).onConflictDoNothing().returning({ userId: pushSends.userId });
     if (!claimed.length) continue;
     const results = await sendAlerts(config, mine.map(d => d.token), partnerAlert(mine[0].locale ?? "hu", author?.name ?? "", done.has(userId)), { collapseId: "berripop-partner", expiresAt: Math.floor(now.getTime() / 1000) + 6 * 3600 });
+    if (results.some(r => r.ok)) sent++;
+  }
+  return sent;
+}
+
+/** Shared this long ago at most: from the start of the quiet hours to the end of the morning window. */
+const OVERNIGHT_MS = 15 * 3600_000;
+
+/**
+ * Answers shared in the quiet hours: one alert in the morning, by the same rules
+ * as pushPartnerAnswered (one a day per member, push_sends "partner"). Only if
+ * it is still shared, both are still in that circle, and the member has not
+ * reacted to it or answered since. Reads who and when; never what was written.
+ */
+export async function sendOvernightAnswers(now = new Date()): Promise<number> {
+  const config = apnsConfig();
+  if (!config) return 0;
+  const db = getDb();
+  const devices = (await db.select({ token: pushDevices.token, userId: pushDevices.userId, timeZone: pushDevices.timeZone, locale: userPrefs.locale })
+    .from(pushDevices).leftJoin(userPrefs, eq(userPrefs.userId, pushDevices.userId)).where(eq(pushDevices.remind, true)))
+    .filter(d => morningHour(localClock(now, d.timeZone).hour));
+  if (!devices.length) return 0;
+  const userIds = [...new Set(devices.map(d => d.userId))];
+  const mine = await db.select({ circleId: circleMembers.circleId, userId: circleMembers.userId }).from(circleMembers).where(inArray(circleMembers.userId, userIds));
+  if (!mine.length) return 0;
+  const shared = await db.select({ id: answers.id, circleId: answers.circleId, authorId: answers.userId, questionRef: answers.questionRef, sharedAt: answers.sharedAt, name: users.displayName })
+    .from(answers).innerJoin(circleMembers, and(eq(circleMembers.circleId, answers.circleId), eq(circleMembers.userId, answers.userId))).innerJoin(users, eq(users.id, answers.userId))
+    .where(and(inArray(answers.circleId, [...new Set(mine.map(m => m.circleId))]), isNotNull(answers.sharedAt), gt(answers.sharedAt, new Date(now.getTime() - OVERNIGHT_MS))));
+  if (!shared.length) return 0;
+  const [answered, reacted] = await Promise.all([
+    db.select({ userId: answers.userId, circleId: answers.circleId, questionRef: answers.questionRef, at: answers.createdAt }).from(answers)
+      .where(and(inArray(answers.userId, userIds), inArray(answers.questionRef, [...new Set(shared.map(a => a.questionRef))]))),
+    db.select({ userId: answerReactions.userId, answerId: answerReactions.answerId }).from(answerReactions).where(inArray(answerReactions.answerId, shared.map(a => a.id))),
+  ]);
+  // Whoever answered after it was shared has been in the app and saw it waiting.
+  const seen = (userId: string, a: (typeof shared)[number]) => reacted.some(r => r.userId === userId && r.answerId === a.id)
+    || answered.some(x => x.userId === userId && x.circleId === a.circleId && x.questionRef === a.questionRef && x.at > a.sharedAt!);
+  let sent = 0;
+  for (const userId of userIds) {
+    const phones = devices.filter(d => d.userId === userId);
+    const circles = new Set(mine.filter(m => m.userId === userId).map(m => m.circleId));
+    const news = shared
+      .filter(a => a.authorId !== userId && a.circleId && circles.has(a.circleId) && partnerQuiet(localClock(a.sharedAt!, phones[0].timeZone).hour) && !seen(userId, a))
+      .sort((a, b) => b.sharedAt!.getTime() - a.sharedAt!.getTime())[0];
+    if (!news) continue;
+    const { date } = localClock(now, phones[0].timeZone);
+    const claimed = await db.insert(pushSends).values({ userId, kind: "partner", date }).onConflictDoNothing().returning({ userId: pushSends.userId });
+    if (!claimed.length) continue;
+    const canRead = answered.some(a => a.userId === userId && a.questionRef === news.questionRef && (a.circleId === news.circleId || a.circleId === null));
+    const results = await sendAlerts(config, phones.map(d => d.token), partnerAlert(phones[0].locale ?? "hu", news.name ?? "", canRead), { collapseId: "berripop-partner", expiresAt: Math.floor(now.getTime() / 1000) + 6 * 3600 });
     if (results.some(r => r.ok)) sent++;
   }
   return sent;

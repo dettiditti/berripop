@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-import { freshAnswers, newsKey, parseReadAnswers, unreadNews } from "@/lib/circle/readAnswers";
+import { freshAnswers, newsKey, parseReadAnswers, unreadNews, waitingAnswers } from "@/lib/circle/readAnswers";
 import type { CircleNewsDTO, SharedAnswerDTO } from "@/lib/domain/types";
 
 import { newsFrom } from "@/lib/server/circleNews";
@@ -22,6 +22,12 @@ describe("shared answers that are news on Today", () => {
       answer("reacted", "2026-12-30T10:00:00Z", { reactions: { counts: { heart: 1 }, mine: ["heart"] } }),
     ], new Set(), NOW)).toEqual([]);
   });
+  it("shows a locked one that waits for the member, except today's question and closed ones", () => {
+    const l = (id: string, questionRef: string, at = "2026-12-30T10:00:00Z") => answer(id, at, { locked: true, questionRef });
+    const list = [l("daily", "p01"), l("journey", "A1.1"), l("closed", "A1.2"), l("old", "A1.3", "2026-12-20T10:00:00Z"), answer("open", "2026-12-30T10:00:00Z", { questionRef: "A1.4" })];
+    expect(waitingAnswers(list, "p01", new Set(["locked:closed"]), NOW).map(a => a.id)).toEqual(["journey"]);
+    expect(waitingAnswers(list, null, new Set(), NOW).map(a => a.id)).toEqual(["daily", "journey", "closed"]);
+  });
   it("survives a broken stored list", () => {
     expect(parseReadAnswers("").size).toBe(0);
     expect(parseReadAnswers("{oops").size).toBe(0);
@@ -38,6 +44,9 @@ describe("news from the member's other circles", () => {
   });
   it("is locked until the member answered in that same circle", () => {
     expect(newsFrom({ ...base, answered: [{ circleId: "c1", questionRef: "kf02" }], shared: [shared("a")] })[0].locked).toBe(true);
+  });
+  it("is open when the member answered it on their own path", () => {
+    expect(newsFrom({ ...base, answered: [{ circleId: null, questionRef: "kf02" }], shared: [shared("a")] })[0].locked).toBeUndefined();
   });
   it("leaves out people who left that circle and answers already reacted to", () => {
     expect(newsFrom({ ...base, shared: [shared("gone", { userId: "u9" }), shared("elsewhere", { circleId: "c3" }), shared("seen")], reacted: new Set(["seen"]) })).toEqual([]);
