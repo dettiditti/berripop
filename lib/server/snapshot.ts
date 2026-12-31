@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray, isNotNull, isNull, ne, or, sum } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, or, sum } from "drizzle-orm";
 import { getDb } from "../db";
 import {
   achievements, answerReactions, answers, circleEvents, circleMembers, circleMilestones, circleQuestions,
@@ -98,7 +98,7 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
       db.select({ ref: circleQuestions.questionRef, addedBy: circleQuestions.addedBy }).from(circleQuestions).where(eq(circleQuestions.circleId, circleId)).orderBy(desc(circleQuestions.addedAt)),
       db.select().from(answers).where(and(eq(answers.circleId, circleId), eq(answers.userId, userId))),
       db.select({ questionRef: answers.questionRef }).from(answers).where(and(isNull(answers.circleId), eq(answers.userId, userId))),
-      db.select({ userId: participations.userId, kind: participations.kind, key: participations.key, date: participations.date }).from(participations).where(eq(participations.circleId, circleId)),
+      db.select({ userId: participations.userId, kind: participations.kind, key: participations.key, date: participations.date, ref: participations.questionRef }).from(participations).where(eq(participations.circleId, circleId)).orderBy(asc(participations.date)),
       db.select().from(sharedJourneyDays).where(eq(sharedJourneyDays.circleId, circleId)),
       db.select({ total: sum(xpEvents.amount) }).from(xpEvents).where(and(eq(xpEvents.circleId, circleId), eq(xpEvents.userId, userId))),
       db.select({ total: sum(xpEvents.amount) }).from(xpEvents).where(eq(xpEvents.circleId, circleId)),
@@ -139,10 +139,12 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
   };
 
   const journey: Record<string, Record<number, string>> = {};
+  const journeyRefs: Record<number, string> = {};
   const daily: Record<string, string[]> = {};
   for (const p of partRows) {
     if (!memberIds.includes(p.userId)) continue;
     if (p.kind === "journey") (journey[p.userId] ??= {})[Number(p.key)] = p.date;
+    if (p.kind === "journey") { if (p.userId === userId) journeyRefs[Number(p.key)] = p.ref; else journeyRefs[Number(p.key)] ??= p.ref; }
     else (daily[p.userId] ??= []).push(p.date);
   }
 
@@ -182,7 +184,7 @@ async function loadCircle(userId: string, circleId: string): Promise<CircleDTO> 
         sharedAt: (a.sharedAt as Date).toISOString(), reactions: summary(a.id, open), ...(open ? {} : { locked: true as const }),
       };
     }),
-    participation: { journey, daily },
+    participation: { journey, journeyRefs, daily },
     sharedJourney: Object.fromEntries(sharedDayRows.map(r => [r.day, dateOf(r.completedAt.toISOString())])),
     xp: { mine: Number(myXp[0]?.total ?? 0), circle: Number(circleXp[0]?.total ?? 0), myEvents: myEventRows },
     achievements: achRows.map(a => ({ id: a.id, unlockedAt: a.unlockedAt.toISOString() })),

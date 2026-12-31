@@ -9,7 +9,7 @@ import { didJourneyDay } from "@/lib/domain/rules";
 import type { View } from "@/lib/domain/view";
 import { useI18n } from "@/lib/i18n/client";
 import type { AccountDTO } from "@/lib/domain/types";
-import { questionText } from "@/lib/i18n/content";
+import { questionText, stopTitle } from "@/lib/i18n/content";
 import { getRelationshipStateAction, trackAction } from "@/lib/server/actions";
 import { goalNodes, goalRef } from "@/lib/journey/goal";
 import type { Meal } from "@/lib/berriHunger";
@@ -112,7 +112,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
   const doneTodayDay = own ? null : journeyNodes.find(n => view.myJourney[n.day] === view.today)?.day ?? null;
   const deeperRef = doneTodayDay ? view.deeperFor(doneTodayDay) : null;
   const deeperQ = deeperRef ? view.question(deeperRef) : null;
-  const tomorrow = jNext && jState.doneToday ? { day: jNext.day, title: own ? own.title(jNext.day) : d.journey.titles[jNext.day - 1] } : null;
+  const tomorrow = jNext && jState.doneToday ? { day: jNext.day, title: own ? own.title(jNext.day) : stopTitle(view, jNext.day, d) } : null;
   // The treasure chest lives in the inner world: go there and bring it into view once it is on screen.
   const openChest = (from = "chip") => {
     void trackAction("chest_opened", from).catch(() => {});
@@ -235,7 +235,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
               <span className="eyebrow">
                 {step.kind === "goal" ? <Sprout size={14} /> : <Compass size={14} />} {step.kind === "goal" ? d.journey.eyebrowGoals : together ? h.journeyEyebrow : td.journeyEyebrow} · {t(d.journey.day, { n: step.day })}
               </span>
-              <h2 id="next-title">{step.kind === "goal" ? goal?.days.find(x => x.day === step.day)?.title : d.journey.titles[step.day - 1]}</h2>
+              <h2 id="next-title">{step.kind === "goal" ? goal?.days.find(x => x.day === step.day)?.title : stopTitle(view, step.day, d)}</h2>
               {step.kind === "goal" && step.day === 1 && firstPathDay && <p>{td.firstStopBody}</p>}
               {step.kind === "journey" && together && circle && (
                 <p className="journey-members">{t(h.journeyMembers, { done: members.filter(m => didJourneyDay(circle, m.id, step.day)).length, total: members.length })}</p>
@@ -305,7 +305,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
         <button type="button" className="card home-journey lift" onClick={() => openJourney(own ? "own" : circle ? "shared" : "own")}>
           <span className="eyebrow">{own ? <><Sprout size={13} /> {d.journey.eyebrowGoals}</> : <><Compass size={13} /> {t(d.journey.chapterLabel, { n: chapter })} · {d.journey.chapters[chapter - 1]}</>}</span>
           <span className="home-journey-row">
-            <strong>{jNext ? (own ? own.title(jNext.day) : d.journey.titles[jNext.day - 1]) : h.journeyDone}</strong>
+            <strong>{jNext ? (own ? own.title(jNext.day) : stopTitle(view, jNext.day, d)) : h.journeyDone}</strong>
             <small className="muted">{t(td.journeyProgress, { done: jDone, total: jNodes.length })}</small>
           </span>
           <span className="bar bar--thin tone-mint"><span style={{ width: `${(jDone / jNodes.length) * 100}%` }} /></span>

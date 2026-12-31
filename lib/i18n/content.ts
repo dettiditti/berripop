@@ -28,3 +28,8 @@ export function levelName(d: Dictionary, level: number): string {
 export function weekText(d: Dictionary, week: number) {
   return d.journey.weeks[`w${week}` as keyof Dictionary["journey"]["weeks"]];
 }
+
+/** The name of a journey stop: the day's own, or that of the question about the circle itself. */
+export function stopTitle(view: { journeyRef: (day: number) => string }, day: number, d: Dictionary): string {
+  return (d.journey.kindTitles as Record<string, string>)[view.journeyRef(day)] ?? d.journey.titles[day - 1];
+}

@@ -17,6 +17,7 @@ import {
   SHARED_XP, unlockedAchievements, unlockedMilestones, XP_RULES,
 } from "../domain/rules";
 import { journeyDayAccepts } from "../questions/journeyDay";
+import { circleJourneyRef } from "../questions/kindJourney";
 import { baseRef } from "../questions/bank";
 import { REACTIONS, type ActionResult, type AnswerContext, type QuestionRef, type RewardDTO } from "../domain/types";
 import type { CategoryId, QuestTheme } from "../types";
@@ -397,7 +398,7 @@ export async function saveAnswer(userId: string, input: {
   if (context.kind === "daily" && circle.daily.questionRef !== questionRef) context = { kind: "bonus" };
   if (context.kind === "journey") {
     const answered = [...before.progress.answeredRefs, ...circle.myAnswers.map(a => a.questionRef)];
-    if (!journeyDayAccepts(context.day, questionRef, answered, before.progress.journeyRefs[context.day])) return fail("invalid");
+    if (!journeyDayAccepts(context.day, questionRef, answered, circleJourneyRef(context.day, circle, userId, before.progress, answered))) return fail("invalid");
     // The circle's own journey: where the member is in this circle.
     const state = journeyStateFor(journeyIn(circle, userId), today);
     if (!state.canStart(context.day)) return fail("locked");

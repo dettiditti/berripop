@@ -5,7 +5,7 @@ import { ArrowRight, Check, Clock, Info, Lock, PartyPopper, RefreshCw, Sparkles,
 import { CHAPTERS, chapterNodes, chapterOf, chapterWeeks, journeyNodes } from "@/lib/content";
 import { didJourneyDay, journeyDaysOf, type JourneyStopState } from "@/lib/domain/rules";
 import { useI18n } from "@/lib/i18n/client";
-import { questionText, weekText } from "@/lib/i18n/content";
+import { questionText, weekText, stopTitle } from "@/lib/i18n/content";
 import { goalNodes, goalQuestion } from "@/lib/journey/goal";
 import CirclePicker from "../circle/CirclePicker";
 import JourneyMap, { type JourneyMapDef } from "../JourneyMap";
@@ -42,7 +42,7 @@ export default function JourneyScreen({ view, run, notify, go, startQuest, openQ
         },
         shared: false,
       }
-    : { done: view.myJourney, state: view.journey, title: day => j.titles[day - 1], week: w => weekText(d, w), shared: !!circle, weeks: chapterWeeks(chapter) };
+    : { done: view.myJourney, state: view.journey, title: day => stopTitle(view, day, d), week: w => weekText(d, w), shared: !!circle, weeks: chapterWeeks(chapter) };
 
   const nodes = goalMode ? goalNodes : chapterNodes(chapter);
   const doneCount = nodes.filter(n => def.done[n.day]).length;
@@ -211,7 +211,7 @@ function SharedStop({ view, day, startQuest, openQuestion, onClose }: StopProps)
   const question = ref ? view.question(ref) : null;
   if (!node || !ref || !question) return null;
   return (
-    <Sheet kicker={`${t(j.day, { n: node.day })} · ${d.themes[question.theme].name}`} title={j.titles[node.day - 1]} onClose={onClose}>
+    <Sheet kicker={`${t(j.day, { n: node.day })} · ${d.themes[question.theme].name}`} title={stopTitle(view, node.day, d)} onClose={onClose}>
       <p className="muted">{node.kind === "challenge" ? j.instructions.challenge : j.instructions.quest}</p>
       <p className="stop-question">{questionText(question, d)}</p>
       {circle && <div className="stop-members">

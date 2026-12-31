@@ -1,11 +1,11 @@
 import "server-only";
 import { and, count, eq, isNotNull } from "drizzle-orm";
 import { getDb } from "../db";
-import { answers, circleQuestions, dailyQuests, personalDailyQuests, questionHistory, userActivity } from "../db/schema";
-import { kindLevels } from "../content";
+import { answers, circleQuestions, dailyQuests, participations, personalDailyQuests, questionHistory, userActivity } from "../db/schema";
 import { addDays } from "../dates";
 import { dateOf, isCustomRef } from "../domain/rules";
 import { pickCircleQuestion, pickPersonalQuestion, type SeenQuestion } from "../questions/pickNext";
+import { dailyKindLevels } from "../questions/kindJourney";
 import { loadCircleDetails } from "./circleDetails";
 
 /*
@@ -84,16 +84,17 @@ export async function ensureCircleDaily(circleId: string, today: string): Promis
   const where = and(eq(dailyQuests.circleId, circleId), eq(dailyQuests.date, today));
   const [existing] = await db.select().from(dailyQuests).where(where).limit(1);
   if (existing) return existing.questionRef;
-  const [refs, asked, answeredRows, details] = await Promise.all([
+  const [refs, asked, answeredRows, details, walked] = await Promise.all([
     db.select({ ref: circleQuestions.questionRef }).from(circleQuestions).where(eq(circleQuestions.circleId, circleId)),
     db.select({ ref: dailyQuests.questionRef, date: dailyQuests.date }).from(dailyQuests).where(eq(dailyQuests.circleId, circleId)),
     db.selectDistinct({ ref: answers.questionRef }).from(answers).where(and(eq(answers.circleId, circleId), isNotNull(answers.circleId))),
     loadCircleDetails(circleId),
+    db.select({ key: participations.key }).from(participations).where(and(eq(participations.circleId, circleId), eq(participations.kind, "journey"))).limit(1),
   ]);
   const ref = pickCircleQuestion({
     seed: circleId, date: today, seen: asked, answered: answeredRows.map(a => a.ref),
     customRefs: [...new Set(refs.map(r => r.ref).filter(isCustomRef))], answeredInCircle: answeredRows.map(a => a.ref),
-    kindLevels: details?.kind ? kindLevels[details.kind]?.map(level => level.map(x => x.id)) : undefined,
+    kindLevels: dailyKindLevels(details?.kind, walked.length > 0, answeredRows.map(a => a.ref)),
   });
   await db.insert(dailyQuests).values({ circleId, date: today, questionRef: ref }).onConflictDoNothing();
   const [row] = await db.select().from(dailyQuests).where(where).limit(1);

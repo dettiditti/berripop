@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Bookmark, Lock, Pencil, Plus, Send, Trash2, Users, X } from "lucide-react";
 import { markAnswersRead } from "@/lib/circle/readAnswers";
 import { categoryTone } from "@/lib/content";
-import { dateOf, journeyDayOf } from "@/lib/domain/rules";
+import { dateOf } from "@/lib/domain/rules";
 import { parseGoalRef } from "@/lib/journey/goal";
 import { REACTIONS, type AnswerContext, type AnswerDTO, type QuestionRef, type Reaction, type ReactionSummary } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
@@ -41,7 +41,7 @@ export function contextFor(ref: QuestionRef, view: ScreenProps["view"]): AnswerC
   const goal = parseGoalRef(ref);
   if (goal) return { kind: "goal", day: goal.day };
   const next = view.journey.next?.day;
-  const day = journeyDayOf(ref) ?? (next && view.journeyRef(next) === ref ? next : null);
+  const day = view.journeyDay(ref) ?? (next && view.journeyRef(next) === ref ? next : null);
   if (day && view.journey.canStart(day)) return { kind: "journey", day };
   return { kind: "bonus" };
 }
@@ -55,7 +55,7 @@ export default function QuestionDetail({ view, run, notify, startQuest, question
   const { circle } = view;
   const inCircle = !!circle?.circleQuestions.some(c => c.ref === questionRef);
   const saved = view.isSaved(questionRef);
-  const day = journeyDayOf(questionRef);
+  const day = view.journeyDay(questionRef);
   const goal = parseGoalRef(questionRef);
   // The other one is ahead on the journey and shared that day: answering it is open now, the day itself comes later.
   const waitingHere = shared.some(a => a.locked);

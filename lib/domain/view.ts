@@ -1,11 +1,13 @@
 import { journeyNodes, questThemes } from "../content";
 import { bankQuestion } from "../questions/bank";
+import { isKindQuestion } from "../content";
+import { circleJourneyRef, KIND_JOURNEY_DAYS } from "../questions/kindJourney";
 import { journeyQuestionFor } from "../questions/journeyDay";
 import { getLevelInfo, streakOf, type LevelInfo, type StreakInfo } from "../progress";
 import type { QuestTheme, Question } from "../types";
 import { personalFacts } from "./personal";
 import {
-  achievementDefs, computeFacts, journeyIn, journeyStateFor, milestoneDefs, resolveQuestion,
+  achievementDefs, computeFacts, journeyDayOf, journeyIn, journeyStateFor, milestoneDefs, resolveQuestion,
   type AchievementDef, type Facts, type MilestoneId,
 } from "./rules";
 import { goalNodes, goalQuestion, parseGoalRef } from "../journey/goal";
@@ -54,6 +56,8 @@ export type View = {
   answerFor: (ref: QuestionRef) => AnswerDTO | undefined;
   /** The question of a journey day for this member: the one they answered it with, or the one they get (maybe an easier stand-in, lib/questions/journeyDay). */
   journeyRef: (day: number) => QuestionRef;
+  /** The journey day a question belongs to here, if any. */
+  journeyDay: (ref: QuestionRef) => number | null;
   /** A finished day answered with an easier stand-in: its own, deeper question, offered but never required. */
   deeperFor: (day: number) => QuestionRef | null;
   sharedFor: (ref: QuestionRef) => SharedAnswerDTO[];
@@ -108,6 +112,9 @@ export function buildView(snapshot: Snapshot, unnamed: string): View {
 
   // In a circle its own journey; the member's own one otherwise.
   const myJourney = circle ? journeyIn(circle, me.id) : progress.journey;
+  const journeyRef = (day: number) => circle
+    ? circleJourneyRef(day, circle, me.id, progress, answered)
+    : (progress.journey[day] && progress.journeyRefs?.[day]) || journeyQuestionFor(day, answered).ref;
   const dailyRef = circle ? circle.daily.questionRef : progress.dailyQuestion?.questionRef ?? null;
   const names = new Map(circle?.members.map(m => [m.id, m.name || unnamed]) ?? []);
   return {
@@ -141,10 +148,16 @@ export function buildView(snapshot: Snapshot, unnamed: string): View {
       return day ? goalQuestion(g.journeyId, day) : null;
     },
     answerFor: ref => myAnswers.find(a => a.questionRef === ref),
-    journeyRef: day => (progress.journey[day] && progress.journeyRefs?.[day]) || journeyQuestionFor(day, answered).ref,
+    journeyRef,
+    journeyDay: ref => {
+      if (isKindQuestion(ref)) return circle ? KIND_JOURNEY_DAYS.find(day => journeyRef(day) === ref) ?? null : null;
+      const day = journeyDayOf(ref);
+      // The general question of a day that asks about the circle itself here.
+      return day && isKindQuestion(journeyRef(day)) ? null : day;
+    },
     deeperFor: day => {
       const own = journeyNodes[day - 1]?.questionId;
-      const used = progress.journeyRefs?.[day];
+      const used = journeyRef(day);
       if (!own || !progress.journey[day] || !used || used === own) return null;
       // Only after a stand-in from the bank (not a day walked with the first journey's question).
       if (bankQuestion(own)?.depth !== 2 || !bankQuestion(used)) return null;

@@ -5,7 +5,7 @@ import { chapterOf, chapterWeeks, journeyNodes, weeks } from "@/lib/content";
 import { didJourneyDay, type journeyStateFor, type JourneyStopState } from "@/lib/domain/rules";
 import type { View } from "@/lib/domain/view";
 import { useI18n } from "@/lib/i18n/client";
-import { weekText } from "@/lib/i18n/content";
+import { weekText, stopTitle } from "@/lib/i18n/content";
 import BerripopMascot from "./berripop/BerripopMascot";
 
 const WIDTH = 320;
@@ -31,7 +31,7 @@ export type JourneyMapDef = {
 export default function JourneyMap({ view, def, onOpen }: { view: View; def?: JourneyMapDef; onOpen: (day: number, state: JourneyStopState) => void }) {
   const { d, t } = useI18n();
   const map: JourneyMapDef = def ?? {
-    done: view.myJourney, state: view.journey, title: day => d.journey.titles[day - 1], week: w => weekText(d, w), shared: !!view.circle,
+    done: view.myJourney, state: view.journey, title: day => stopTitle(view, day, d), week: w => weekText(d, w), shared: !!view.circle,
     weeks: chapterWeeks(chapterOf(view.journey.next?.day ?? journeyNodes.length)),
   };
   const circle = map.shared ? view.circle : null;

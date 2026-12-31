@@ -93,6 +93,8 @@ export type CircleDTO = {
   /** Participation facts only (no text): who completed what, and on which date. */
   participation: {
     journey: Record<string, Record<number, string>>;
+    /** The question each journey day was done with here: this member's own, or the first member's. */
+    journeyRefs?: Record<number, QuestionRef>;
     daily: Record<string, string[]>;
   };
   sharedJourney: Record<number, string>;
