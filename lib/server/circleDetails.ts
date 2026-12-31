@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "../db";
 import { circleDetails, circleMembers, pushDevices, pushSends, userCounters, userPrefs } from "../db/schema";
-import { FREE_DATES, isCircleKind, isCounterDay, MAX_DATE_TITLE, MAX_DATES, MAX_KIND_LABEL, roundDay, sharedSince, type CircleDetails, type CounterDate, type RoundDay } from "../circle/details";
+import { FREE_DATES, isCircleKind, isCounterDay, MAX_DATE_TITLE, maxDates, MAX_KIND_LABEL, roundDay, sharedSince, type CircleDetails, type CounterDate, type RoundDay } from "../circle/details";
 import { dateOf } from "../domain/rules";
 import { apnsConfig, sendAlerts } from "../push/apns";
 import { roundAlert, roundHour } from "../push/partner";
@@ -51,8 +51,12 @@ async function changed(userId: string, now: CounterDate[], patch: CounterPatch):
   if (patch.addDate) {
     const title = clean(patch.addDate.title, MAX_DATE_TITLE);
     const date = patch.addDate.date;
-    if (!title || !isCounterDay(date) || now.length >= MAX_DATES) return "invalid";
-    if (now.length >= FREE_DATES && (await getUserEntitlements(userId)).tier === "free") return "premium";
+    if (!title || !isCounterDay(date)) return "invalid";
+    if (now.length >= FREE_DATES) {
+      const { tier } = await getUserEntitlements(userId);
+      if (tier === "free") return "premium";
+      if (now.length >= maxDates(tier)) return "invalid";
+    }
     return [...now, { id: crypto.randomUUID(), title, date }];
   }
   return typeof patch.removeDate === "string" ? now.filter(d => d.id !== patch.removeDate) : null;

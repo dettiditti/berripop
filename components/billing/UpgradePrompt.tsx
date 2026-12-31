@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { Sparkles, X } from "lucide-react";
-import { PRICES } from "@/lib/billing/plans";
+import { priceFor } from "@/lib/billing/plans";
 import { OFFER_CLAIM_KEY, OFFER_TRACKED_KEY, offerAllowed } from "@/lib/billing/prompt-policy";
 import type { AccountDTO } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
@@ -12,6 +12,7 @@ import { startCheckoutAction, startTrialAction, trackAction } from "@/lib/server
 import { useNativeApp } from "../useNativeApp";
 import { Sheet } from "../Modals";
 import AppStorePaywall from "./AppStorePaywall";
+import { usePriceClock } from "./usePriceClock";
 
 export type UpgradeKind = "goals" | "ai" | "summary" | "circles" | "journal" | "start" | "path" | "relationship" | "trial_ending" | "trial_keep" | "calm" | "habits";
 
@@ -79,7 +80,8 @@ export default function UpgradePrompt({ kind, vars = {}, force = false, atLimit 
   const [hidden, setHidden] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const price = money(PRICES.monthly.amount, PRICES.monthly.currency);
+  const monthly = priceFor("premium", "month", usePriceClock(Date.now))!;
+  const price = money(monthly.amount, monthly.currency);
   const inApp = useNativeApp();
   const { activeDays, account, notify } = useContext(OfferContext);
   const limit = atLimit || force || timely;

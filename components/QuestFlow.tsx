@@ -9,7 +9,7 @@ import { splitChoice } from "@/lib/questions/choices";
 import type { LookBack } from "@/lib/questions/lookBack";
 import { journeyNodes } from "@/lib/content";
 import { berripopSays, moodFor, type MessageKey } from "@/lib/berripop-messages";
-import { PLAN_LIMITS } from "@/lib/billing/plans";
+import { isUnlimited, PLAN_LIMITS } from "@/lib/billing/plans";
 import type { AccountDTO, AnswerContext, AnswerDTO } from "@/lib/domain/types";
 import UpgradePrompt from "./billing/UpgradePrompt";
 import { useI18n } from "@/lib/i18n/client";
@@ -92,7 +92,7 @@ function AiFollowUp({ ai, draft, suggestion, onSuggestion, selected, onUse }: {
           <Sparkles size={15} /> {busy ? a.working : a.button}
         </button>
       ) : null}
-      {!reached && <small className="muted">{plural(a.remaining, usage.remaining)} · {a.disclosure}</small>}
+      {!reached && <small className="muted">{isUnlimited(usage.remaining) ? "" : `${plural(a.remaining, usage.remaining)} · `}{a.disclosure}</small>}
       {error === "ai_unavailable" && <small className="field-hint">{a.unavailable}</small>}
       {error === "ai_consent_required" && <small className="field-hint">{a.consentRequired}</small>}
       {reached && (

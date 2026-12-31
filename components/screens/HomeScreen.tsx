@@ -33,6 +33,7 @@ import { HOME_GROUPS, todayCount } from "@/lib/homeLayout";
 import CheckinCard from "../checkin/CheckinCard";
 import Feed from "../Feed";
 import AnswerArrived from "../circle/AnswerArrived";
+import CirclePicker from "../circle/CirclePicker";
 import CircleKindAsk from "../circle/CircleKindAsk";
 import StarChip from "../StarChip";
 import ThemeToggle from "../ThemeToggle";
@@ -115,13 +116,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
   const openChest = (from = "chip") => {
     void trackAction("chest_opened", from).catch(() => {});
     go("world");
-    let tries = 0;
-    const find = () => {
-      const el = document.getElementById("chest");
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      else if (++tries < 20) window.requestAnimationFrame(find);
-    };
-    window.requestAnimationFrame(find);
+    scrollToId("chest");
   };
   const feed = (meal: Meal) => {
     if (meal === "checkin") return toCheckin();
@@ -159,7 +154,8 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       </header>
 
       {/* News from the other person comes before everything else, and only until it is opened. */}
-      <AnswerArrived view={view} onOpen={openQuestion} />
+      <CirclePicker view={view} run={run} onNew={() => { go("circle"); scrollToId("circle-new"); }} />
+      <AnswerArrived key={circle?.id} view={view} run={run} onOpen={openQuestion} />
       {/* December's main event: always first on Today, and it pops up on the first visit of the day. */}
       <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} popup />
       <BerriGrowth growth={view.snapshot.berriGrowth} run={run} notify={notify} />
@@ -372,6 +368,17 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       )}
     </div>
   );
+}
+
+/** Brings a part of the screen just opened into view, once it is there. */
+function scrollToId(id: string) {
+  let tries = 0;
+  const find = () => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    else if (++tries < 20) window.requestAnimationFrame(find);
+  };
+  window.requestAnimationFrame(find);
 }
 
 /**

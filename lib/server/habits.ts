@@ -47,7 +47,7 @@ export async function loadHabits(userId: string, today = circleToday()): Promise
 export async function saveHabits(userId: string, input: unknown): Promise<ActionResult> {
   const ent = await getUserEntitlements(userId);
   const premium = ent.tier !== "free";
-  const picks = cleanHabitPicks(input, premium);
+  const picks = cleanHabitPicks(input, premium, ent.tier === "premium_plus");
   if (Array.isArray(input) && input.length > 0 && picks.length === 0) return fail("invalid");
   const db = getDb();
   const existing = await db.select().from(habits).where(eq(habits.userId, userId));

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, CreditCard, Sparkles } from "lucide-react";
-import { isPaidPlan } from "@/lib/billing/plans";
+import { isPaidPlan, isUnlimited } from "@/lib/billing/plans";
 import type { AccountDTO } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
 import { openBillingPortalAction } from "@/lib/server/actions";
@@ -62,8 +62,10 @@ export default function SubscriptionCard({ account, notify, onInvite }: { accoun
 
       <div className="ai-meter">
         <span className="shared-progress-label">{s.aiTitle}</span>
+        {isUnlimited(account.ai.limit) ? <small className="muted">{s.aiUnlimited}</small> : <>
         <div className="bar bar--thin"><span style={{ width: `${account.ai.limit ? (account.ai.used / account.ai.limit) * 100 : 0}%` }} /></div>
         <small className="muted">{t(s.aiUsage, { used: account.ai.used, limit: account.ai.limit })} · {t(s.aiResets, { date: date(account.ai.resets) })}</small>
+        </>}
       </div>
 
       {inApp && !shared && <AppStorePaywall account={account} notify={notify} />}

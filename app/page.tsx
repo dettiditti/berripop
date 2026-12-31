@@ -7,7 +7,7 @@ import Welcome from "@/components/Welcome";
 import { defaultLocale, isLocale, LANDING_LOCALE_HEADER, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { APP_HOME, APP_STORE_ID, APP_STORE_URL, isNativeApp } from "@/lib/native";
-import { PRICES } from "@/lib/billing/plans";
+import { priceFor } from "@/lib/billing/plans";
 import { relationshipEnabled } from "@/lib/server/relationship";
 import { thoughtEnabled } from "@/lib/server/thought";
 
@@ -76,7 +76,7 @@ function structuredData(locale: "hu" | "en") {
         description: d.meta.description,
         browserRequirements: "Requires a modern web browser",
         applicationCategory: "HealthApplication",
-        offers: [free, { "@type": "Offer", price: PRICES.monthly.amount, priceCurrency: "HUF", description: "Premium, monthly" }],
+        offers: [free, { "@type": "Offer", price: priceFor("premium", "month")!.amount, priceCurrency: "HUF", description: "Premium, monthly" }],
         publisher: { "@id": `${site}/#org` },
       },
     ],
@@ -100,7 +100,7 @@ export default async function HomePage() {
     <>
       {/* "<" escaped so text in the JSON can never close the script tag. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(locale)).replace(/</g, "\\u003c") }} />
-      <Welcome thoughtEnabled={thoughtEnabled()} />
+      <Welcome thoughtEnabled={thoughtEnabled()} now={Date.now()} />
     </>
   );
 }

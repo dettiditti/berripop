@@ -97,7 +97,8 @@ export function HabitsCard({ habits, account, run }: Props) {
 export function HabitsPicker({ habits, account, run, onClose }: { habits: HabitDTO[]; account: AccountDTO; run: Run; onClose: () => void }) {
   const c = useCopy();
   const premium = account.entitlements.tier !== "free";
-  const limit = habitLimit(premium);
+  const plus = account.entitlements.tier === "premium_plus";
+  const limit = habitLimit(premium, plus);
   const [picks, setPicks] = useState<HabitPick[]>(() => habits.map(h => (h.key ? { key: h.key as HabitKey } : { title: h.title })));
   const [own, setOwn] = useState("");
   const [locked, setLocked] = useState(false);
@@ -128,7 +129,7 @@ export function HabitsPicker({ habits, account, run, onClose }: { habits: HabitD
     <Sheet title={c.title} kicker={c.kicker} onClose={onClose}>
       <div className="habit-picker">
         <p className="muted">{c.pickerIntro}</p>
-        <p className="habit-limit">{premium ? c.limitPremium(limit) : c.limitFree(limit)} <strong>{picks.length}/{limit}</strong></p>
+        <p className="habit-limit">{plus ? c.limitPlus : premium ? c.limitPremium(limit) : c.limitFree(limit)} <strong>{plus ? picks.length : `${picks.length}/${limit}`}</strong></p>
         <div className="habit-choices">
           {HABIT_KEYS.map(k => (
             <button key={k} type="button" aria-pressed={has(k)} className={`habit-choice ${has(k) ? "is-active" : ""} ${!has(k) && full ? "is-full" : ""}`} onClick={() => flip(k)}>

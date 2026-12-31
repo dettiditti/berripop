@@ -149,9 +149,15 @@ export const en = {
   billing: {
     pricingEyebrow: "Plans",
     pricingTitle: "Grow at your own pace",
-    pricingIntro: "Free stays free, for good. Premium gives you more room for goals, more AI help and weekly summaries. Premium Plus gives you the highest allowances, for when growth is part of your every day.",
+    pricingIntro: "Free stays free, for good. Premium gives you more room for goals, more AI help and weekly summaries. Premium Plus has no allowances: use it as much as you like.",
     monthly: "Monthly",
     annual: "Annual",
+    priceChange: {
+      title: "Last day at today's prices 💜",
+      body: "Premium and Premium Plus prices go up on 1 January 2027. If you subscribe today, you keep today's price until you cancel or switch plans.",
+      next: "From 1 January: {price}",
+      link: "See the prices",
+    },
     perMonth: "{price} / month",
     perYear: "{price} / year",
     annualEquivalent: "About {price} a month, billed once a year.",
@@ -166,7 +172,7 @@ export const en = {
     premiumTagline: "Understand better what is going on inside you.",
     plusName: "Premium Plus",
     plusTagline: "See the patterns that keep coming back, and follow your growth.",
-    plusNow: "For now: everything in Premium, with the highest allowances. We are working on more Plus features; until they are ready they are not part of the plan.",
+    plusNow: "Everything in Premium, unlimited: goals, circles, habits, counters and AI help. We only stop abusive AI use.",
     currentPlan: "Your current plan",
     compare: {
       bothTitle: "Included in every plan",
@@ -177,6 +183,7 @@ export const en = {
         "Your answers are yours: edit or delete them any time",
       ],
       rowsTitle: "Where they differ",
+      unlimited: "Unlimited",
       forTwo: "Premium for your partner too",
       forTwoHint: "One person from your circle, with their own allowances",
       goals: "Active growth goals",
@@ -228,7 +235,7 @@ export const en = {
     switchTo: "Switch to {plan}",
     switchNote: "You confirm the switch in Stripe's billing portal, where you see the prorated difference before anything is charged.",
     planChangeError: "We couldn't open the plan switch. You can also switch with Manage billing in the portal.",
-    fairUse: "Every paid plan has weekly allowances. They keep use fair and costs in check, so no plan is unlimited.",
+    fairUse: "Premium has AI allowances. Premium Plus has no weekly or monthly count; only a high monthly cost limit protects against abusive, for example automated, AI use, at about 2,000 AI requests on average.",
     continueFree: "Continue with Free",
     signInToSubscribe: "Sign in to subscribe",
     testMode: "Test mode: payments use Stripe's test environment. No real money is charged.",
@@ -281,6 +288,7 @@ export const en = {
       },
       intervals: { month: "Monthly", year: "Annual" },
       aiTitle: "AI follow-ups this week",
+      aiUnlimited: "Unlimited in Premium Plus.",
       aiUsage: "{used} of {limit} used",
       aiResets: "Resets on {date}.",
       trialActive: "4-day trial: you have Premium allowances until {date}. After that you simply continue on Free, nothing is charged.",
@@ -336,7 +344,7 @@ export const en = {
     appStore: {
       title: "Choose a plan",
       premiumHint: "More goals at once, weekly journal reflections and summaries",
-      plusHint: "Everything in Premium, with even more AI feedback",
+      plusHint: "Everything in Premium, unlimited",
       perMonth: "{price} / month",
       perYear: "{price} / year",
       buy: "Subscribe",
@@ -2075,6 +2083,17 @@ export const en = {
   answerArrived: {
     title: "{name} answered too 💜",
     open: "See what they wrote",
+    titleLocked: "{name} answered 💜",
+    answerToo: "Answer too",
+    someone: "Someone in your circle",
+  },
+
+  circlePicker: {
+    label: "Choose a circle:",
+    news: "New answer",
+    newsElsewhere: "New answer in another circle",
+    alone: "Just you so far",
+    add: "New circle or join one",
   },
 
   tomorrowTeaser: {

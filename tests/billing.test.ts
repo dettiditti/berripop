@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { allowance, entitlementsFrom, testPremiumIds, withTestPremium, type SubscriptionRecord } from "../lib/billing/entitlements";
-import { aiPeriodKey, aiPeriodResets, isPaidPlan, PLAN_LIMITS, planForLookupKey, PRICES, priceFor, stripeAmount } from "../lib/billing/plans";
+import { aiPeriodKey, aiPeriodResets, isPaidPlan, isUnlimited, NEW_PRICES_FROM, PLAN_LIMITS, planForLookupKey, PRICES, priceFor, stripeAmount } from "../lib/billing/plans";
 
 const sub = (over: Partial<SubscriptionRecord>): SubscriptionRecord => ({
   status: "active", planId: "premium", interval: "month", currentPeriodEnd: new Date("2026-11-25T00:00:00Z"), cancelAtPeriodEnd: false, ...over,
@@ -8,24 +8,29 @@ const sub = (over: Partial<SubscriptionRecord>): SubscriptionRecord => ({
 
 describe("plan configuration", () => {
   it("has a monthly and an annual HUF price", () => {
-    expect(PRICES.monthly).toMatchObject({ interval: "month", amount: 2490, currency: "HUF" });
-    expect(PRICES.annual).toMatchObject({ interval: "year", amount: 19990, currency: "HUF" });
-    expect(PRICES.plus_monthly).toMatchObject({ interval: "month", amount: 3990 });
-    expect(PRICES.plus_annual).toMatchObject({ interval: "year", amount: 31990 });
-    expect(priceFor("premium", "month")).toBe(PRICES.monthly);
-    expect(priceFor("premium", "year")).toBe(PRICES.annual);
+    expect(PRICES.monthly).toMatchObject({ interval: "month", amount: 3490, currency: "HUF" });
+    expect(PRICES.annual).toMatchObject({ interval: "year", amount: 24990, currency: "HUF" });
+    expect(PRICES.plus_monthly).toMatchObject({ interval: "month", amount: 4490 });
+    expect(PRICES.plus_annual).toMatchObject({ interval: "year", amount: 34990 });
+    expect(priceFor("premium", "month", NEW_PRICES_FROM)).toBe(PRICES.monthly);
+    expect(priceFor("premium", "year", NEW_PRICES_FROM)).toBe(PRICES.annual);
   });
-  it("sells Premium Plus at 3990 HUF a month or 31990 HUF a year", () => {
-    expect(PRICES.plus_monthly).toMatchObject({ plan: "premium_plus", interval: "month", amount: 3990, currency: "HUF" });
-    expect(PRICES.plus_annual).toMatchObject({ plan: "premium_plus", interval: "year", amount: 31990, currency: "HUF" });
-    expect(priceFor("premium_plus", "month")).toBe(PRICES.plus_monthly);
-    expect(priceFor("premium_plus", "year")).toBe(PRICES.plus_annual);
-    expect(stripeAmount(PRICES.plus_monthly)).toBe(399000);
-    expect(stripeAmount(PRICES.plus_annual)).toBe(3199000);
+  it("sells Premium Plus at 4490 HUF a month or 34990 HUF a year", () => {
+    expect(PRICES.plus_monthly).toMatchObject({ plan: "premium_plus", interval: "month", amount: 4490, currency: "HUF" });
+    expect(PRICES.plus_annual).toMatchObject({ plan: "premium_plus", interval: "year", amount: 34990, currency: "HUF" });
+    expect(priceFor("premium_plus", "month", NEW_PRICES_FROM)).toBe(PRICES.plus_monthly);
+    expect(priceFor("premium_plus", "year", NEW_PRICES_FROM)).toBe(PRICES.plus_annual);
+    expect(stripeAmount(PRICES.plus_monthly)).toBe(449000);
+    expect(stripeAmount(PRICES.plus_annual)).toBe(3499000);
   });
   it("maps every lookup key to exactly one plan, and unknown prices to none", () => {
     const keys = Object.values(PRICES).map(p => p.lookupKey);
     expect(new Set(keys).size).toBe(keys.length);
+    expect(planForLookupKey("kozos_premium_monthly_huf_3490")).toBe("premium");
+    expect(planForLookupKey("kozos_premium_annual_huf_24990")).toBe("premium");
+    expect(planForLookupKey("kozos_premium_plus_monthly_huf_4490")).toBe("premium_plus");
+    expect(planForLookupKey("kozos_premium_plus_annual_huf_34990")).toBe("premium_plus");
+    // Earlier prices keep granting their plan.
     expect(planForLookupKey("kozos_premium_monthly_huf_2490")).toBe("premium");
     expect(planForLookupKey("kozos_premium_annual_huf_19990")).toBe("premium");
     // Earlier prices still grant their plan (subscriptions started at the old price).
@@ -41,8 +46,8 @@ describe("plan configuration", () => {
   });
   it("uses distinct lookup keys and Stripe's two-decimal HUF amounts", () => {
     expect(PRICES.monthly.lookupKey).not.toBe(PRICES.annual.lookupKey);
-    expect(stripeAmount(PRICES.monthly)).toBe(249000);
-    expect(stripeAmount(PRICES.annual)).toBe(1999000);
+    expect(stripeAmount(PRICES.monthly)).toBe(349000);
+    expect(stripeAmount(PRICES.annual)).toBe(2499000);
   });
   it("gives Premium strictly more than Free", () => {
     expect(PLAN_LIMITS.premium.activeGoals).toBeGreaterThan(PLAN_LIMITS.free.activeGoals);
@@ -50,12 +55,16 @@ describe("plan configuration", () => {
     expect(PLAN_LIMITS.free.weeklySummary).toBe(false);
     expect(PLAN_LIMITS.premium.weeklySummary).toBe(true);
   });
-  it("gives Premium Plus at least Premium everywhere, more AI, and still a finite cap", () => {
+  it("makes Premium Plus unlimited, with a JSON-safe number and the monthly cost cap still on", () => {
     const p = PLAN_LIMITS.premium, plus = PLAN_LIMITS.premium_plus;
     for (const k of ["activeGoals", "aiPerPeriod", "ownedCircles", "journalAiPerPeriod", "assessmentAiPerPeriod"] as const) {
       expect(plus[k]).toBeGreaterThanOrEqual(p[k]);
-      expect(Number.isFinite(plus[k])).toBe(true);
+      expect(isUnlimited(plus[k])).toBe(true);
+      expect(isUnlimited(p[k])).toBe(false);
+      expect(JSON.parse(JSON.stringify(plus))[k]).toBe(plus[k]);
     }
+    expect(isUnlimited(plus.thoughtSessions) && isUnlimited(plus.thoughtTurnsPerSession)).toBe(true);
+    expect(plus.aiMonthlyCostCapMicroUsd).toBe(4_000_000);
     expect(plus.aiPerPeriod).toBeGreaterThan(p.aiPerPeriod);
     expect(plus.journalAiPerPeriod).toBeGreaterThan(p.journalAiPerPeriod);
   });
@@ -135,5 +144,17 @@ describe("test accounts (PREMIUM_TEST_USER_IDS)", () => {
     expect(withTestPremium(free, false)).toBe(free);
     const plus = entitlementsFrom({ status: "active", planId: "premium_plus", interval: "month", currentPeriodEnd: null, cancelAtPeriodEnd: false });
     expect(withTestPremium(plus, true)).toBe(plus);
+  });
+});
+
+describe("the price change at midnight, 1 January 2027 (Budapest)", () => {
+  const sold = (now: number) => (["premium", "premium_plus"] as const).flatMap(p => (["month", "year"] as const).map(i => priceFor(p, i, now)!));
+  it("sells the earlier prices until then and the new ones from then", () => {
+    expect(new Date(NEW_PRICES_FROM).toISOString()).toBe("2026-12-31T23:00:00.000Z");
+    expect(sold(NEW_PRICES_FROM - 1).map(p => p.amount)).toEqual([2490, 19990, 3990, 31990]);
+    expect(sold(NEW_PRICES_FROM).map(p => p.amount)).toEqual([3490, 24990, 4490, 34990]);
+  });
+  it("every price sold before or after grants its plan", () => {
+    for (const p of [...sold(NEW_PRICES_FROM - 1), ...sold(NEW_PRICES_FROM)]) expect(planForLookupKey(p.lookupKey)).toBe(p.plan);
   });
 });

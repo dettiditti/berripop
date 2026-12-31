@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarDays, Lock, Plus, Trash2 } from "lucide-react";
-import { EARLIEST_DAY, FREE_DATES, isCounterDay, LATEST_DAY, MAX_DATE_TITLE, MAX_DATES } from "@/lib/circle/details";
+import { EARLIEST_DAY, FREE_DATES, isCounterDay, LATEST_DAY, MAX_DATE_TITLE, maxDates } from "@/lib/circle/details";
 import { counterWords, type Counter } from "@/lib/device/counterWidget";
 import type { AccountDTO } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
@@ -89,7 +89,7 @@ export default function Counters({ id, dates, fixed = [], ideas, removeQuestion,
             <button type="button" className="btn btn--text btn--sm" onClick={() => setAdding(false)}>{d.common.cancel}</button>
           </div>
         </div>
-      ) : dates.length < MAX_DATES && (
+      ) : dates.length < maxDates(account.entitlements.tier) && (
         <>
           {dates.length === 0 && (
             <div className="chip-row">

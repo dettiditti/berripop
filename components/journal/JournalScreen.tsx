@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, CalendarHeart, Download, Lock, Network, PenLine, Sparkles, ThumbsDown, ThumbsUp, Trash2, X } from "lucide-react";
-import { PLAN_LIMITS } from "@/lib/billing/plans";
+import { isUnlimited, PLAN_LIMITS } from "@/lib/billing/plans";
 import { SUPPORT_MODES, type SupportMode } from "@/lib/journal/reflection";
 import type { JournalEntryDTO, JournalError, JournalReflectionDTO, JournalResult, JournalState, WeeklyJournalDTO } from "@/lib/journal/types";
 import { useI18n } from "@/lib/i18n/client";
@@ -301,7 +301,7 @@ export default function JournalScreen({ account, today, notify, starter, onJourn
             <Confirm label={j.delete} icon={<Trash2 size={13} />} question={j.deleteConfirm} yes={j.deleteYes} onConfirm={async () => { if (apply(await deleteJournalEntryAction(open.id))) { setOpenEntry(null); notify(j.deleted); } }} />
           </div>
           {open.status === "saved" && state.aiConfigured && !state.usage.reached && <SupportModePicker value={mode} onChange={setMode} />}
-          {open.status === "saved" && state.aiConfigured && !state.usage.reached && <small className="muted">{plural(j.reflectRemaining, state.usage.remaining)} · {j.reflectDisclosure}</small>}
+          {open.status === "saved" && state.aiConfigured && !state.usage.reached && <small className="muted">{isUnlimited(state.usage.remaining) ? "" : `${plural(j.reflectRemaining, state.usage.remaining)} · `}{j.reflectDisclosure}</small>}
           {state.usage.reached && <small className="muted">{t(j.limitReached, { date: date(state.usage.resets) })}</small>}
           {reflecting === open.id && <p className="muted" aria-live="polite">{j.reflecting}</p>}
           {openReflections.map(r => <ReflectionCard key={r.id} r={r} goals={goals} onResult={apply} notify={notify} />)}

@@ -39,6 +39,15 @@ export type Tier = PlanId | "trial";
 
 export const TRIAL_DAYS = 4;
 
+/**
+ * "Unlimited" (Premium Plus): a number no member reaches, so counting, JSON and
+ * SQL work as with any limit. Show it as a word (isUnlimited), never as a number.
+ * AI use still stops at aiMonthlyCostCapMicroUsd, the abuse protection in the Terms.
+ */
+export const UNLIMITED = 1_000_000;
+/** Also true for what is left of an unlimited allowance after some use. */
+export const isUnlimited = (n: number) => n >= UNLIMITED / 2;
+
 const week = (limit: number): QuotaPool[] => [{ window: "week", limit }];
 const month = (limit: number): QuotaPool[] => [{ window: "month", limit }];
 /** The first Gondolatboncoló, free once per account. */
@@ -61,7 +70,7 @@ export const PLAN_QUOTAS: Record<Tier, Record<QuotaKey, readonly QuotaPool[]>> =
   // Enough to try every feature during the week, never unlimited.
   trial: { assist: week(10), journal: week(5), assessment: week(12), thought: [FIRST_THOUGHT, TRIAL_THOUGHT], relationship: week(6) },
   premium: { assist: week(60), journal: week(15), assessment: week(12), thought: month(10), relationship: week(25) },
-  premium_plus: { assist: week(120), journal: week(30), assessment: week(20), thought: month(20), relationship: week(50) },
+  premium_plus: { assist: week(UNLIMITED), journal: week(UNLIMITED), assessment: week(UNLIMITED), thought: month(UNLIMITED), relationship: week(UNLIMITED) },
 };
 
 /** The sum of a quota's pools (what the member can use at most in the current windows). */
@@ -99,7 +108,8 @@ export type PlanLimits = {
   /**
    * Safety net: estimated AI cost per member per calendar month (micro-USD,
    * from ai_calls). Set well above the most the allowances can use (about
-   * USD 0.03 Free, 0.9 Premium, 2.7 Plus, the Kapcsolati világ included), so it only stops anomalies.
+   * USD 0.03 Free, 0.9 Premium, the Kapcsolati világ included), so it only stops
+   * anomalies. Plus has no allowances: this is its only AI limit, and the Terms say so.
    */
   aiMonthlyCostCapMicroUsd: number;
 };
@@ -113,9 +123,9 @@ const OWN: Record<Tier, OwnLimits> = {
     thoughtViewpoints: 6, thoughtTurnsPerSession: 18, thoughtMaxOutputTokens: 700, thoughtDeep: true, aiMonthlyCostCapMicroUsd: 500_000 },
   premium: { activeGoals: 5, ownedCircles: 5, weeklySummary: true, weeklyJournal: true,
     thoughtViewpoints: 6, thoughtTurnsPerSession: 18, thoughtMaxOutputTokens: 700, thoughtDeep: true, aiMonthlyCostCapMicroUsd: 1_500_000 },
-  // Higher, still capped limits (fair use and cost protection, never "unlimited").
-  premium_plus: { activeGoals: 10, ownedCircles: 10, weeklySummary: true, weeklyJournal: true,
-    thoughtViewpoints: 6, thoughtTurnsPerSession: 24, thoughtMaxOutputTokens: 700, thoughtDeep: true, aiMonthlyCostCapMicroUsd: 4_000_000 },
+  // No allowances; only the monthly cost cap stays (about 2,000 AI requests at the average cost).
+  premium_plus: { activeGoals: UNLIMITED, ownedCircles: UNLIMITED, weeklySummary: true, weeklyJournal: true,
+    thoughtViewpoints: 6, thoughtTurnsPerSession: UNLIMITED, thoughtMaxOutputTokens: 700, thoughtDeep: true, aiMonthlyCostCapMicroUsd: 4_000_000 },
 };
 
 function limitsFor(tier: Tier): PlanLimits {
@@ -154,10 +164,20 @@ export type PriceConfig = {
 };
 
 export const PRICES: Record<PriceId, PriceConfig> = {
-  monthly: { id: "monthly", plan: "premium", interval: "month", amount: 2490, currency: "HUF", lookupKey: "kozos_premium_monthly_huf_2490" },
-  annual: { id: "annual", plan: "premium", interval: "year", amount: 19990, currency: "HUF", lookupKey: "kozos_premium_annual_huf_19990" },
-  plus_monthly: { id: "plus_monthly", plan: "premium_plus", interval: "month", amount: 3990, currency: "HUF", lookupKey: "kozos_premium_plus_monthly_huf" },
-  plus_annual: { id: "plus_annual", plan: "premium_plus", interval: "year", amount: 31990, currency: "HUF", lookupKey: "kozos_premium_plus_annual_huf" },
+  monthly: { id: "monthly", plan: "premium", interval: "month", amount: 3490, currency: "HUF", lookupKey: "kozos_premium_monthly_huf_3490" },
+  annual: { id: "annual", plan: "premium", interval: "year", amount: 24990, currency: "HUF", lookupKey: "kozos_premium_annual_huf_24990" },
+  plus_monthly: { id: "plus_monthly", plan: "premium_plus", interval: "month", amount: 4490, currency: "HUF", lookupKey: "kozos_premium_plus_monthly_huf_4490" },
+  plus_annual: { id: "plus_annual", plan: "premium_plus", interval: "year", amount: 34990, currency: "HUF", lookupKey: "kozos_premium_plus_annual_huf_34990" },
+};
+
+/** Midnight in Budapest, 1 January 2027: the prices above apply from here on, the ones below until then. */
+export const NEW_PRICES_FROM = Date.parse("2027-01-01T00:00:00+01:00");
+
+const PRICES_UNTIL_2027: Record<PriceId, PriceConfig> = {
+  monthly: { ...PRICES.monthly, amount: 2490, lookupKey: "kozos_premium_monthly_huf_2490" },
+  annual: { ...PRICES.annual, amount: 19990, lookupKey: "kozos_premium_annual_huf_19990" },
+  plus_monthly: { ...PRICES.plus_monthly, amount: 3990, lookupKey: "kozos_premium_plus_monthly_huf" },
+  plus_annual: { ...PRICES.plus_annual, amount: 31990, lookupKey: "kozos_premium_plus_annual_huf" },
 };
 
 /**
@@ -167,6 +187,10 @@ export const PRICES: Record<PriceId, PriceConfig> = {
 export const LEGACY_LOOKUP_KEYS: Record<string, PaidPlanId> = {
   kozos_premium_monthly_huf: "premium", // 2 990 Ft / month, until 2026-11
   kozos_premium_annual_huf: "premium", // 23 990 Ft / year, until 2026-11
+  kozos_premium_monthly_huf_2490: "premium", // 2 490 Ft / month, until 2026-12
+  kozos_premium_annual_huf_19990: "premium", // 19 990 Ft / year, until 2026-12
+  kozos_premium_plus_monthly_huf: "premium_plus", // 3 990 Ft / month, until 2026-12
+  kozos_premium_plus_annual_huf: "premium_plus", // 31 990 Ft / year, until 2026-12
 };
 
 /** One Stripe Product per paid plan, found by metadata (see scripts/stripe-setup.ts). */
@@ -180,9 +204,9 @@ export function stripeAmount(price: PriceConfig): number {
   return price.amount * 100;
 }
 
-/** The price for a plan and interval, or null when the plan isn't sold that way. */
-export function priceFor(plan: PaidPlanId, interval: BillingInterval): PriceConfig | null {
-  return Object.values(PRICES).find(p => p.plan === plan && p.interval === interval) ?? null;
+/** The price for a plan and interval at that moment, or null when the plan isn't sold that way. */
+export function priceFor(plan: PaidPlanId, interval: BillingInterval, now = Date.now()): PriceConfig | null {
+  return Object.values(now < NEW_PRICES_FROM ? PRICES_UNTIL_2027 : PRICES).find(p => p.plan === plan && p.interval === interval) ?? null;
 }
 
 /** The plan a Stripe price grants, from its lookup key; null for prices that aren't ours. */

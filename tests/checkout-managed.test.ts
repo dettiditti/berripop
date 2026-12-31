@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { entitlementsFrom } from "../lib/billing/entitlements";
 
 /*
@@ -15,10 +15,10 @@ const product = (plan: string | null, patch: Partial<Product> = {}): Product => 
 /** What Stripe returns per lookup key; the real catalog by default (scripts/stripe-setup.ts). */
 let catalog: Record<string, { id: string; lookup_key: string; product: Product | string }[]> = {};
 const realCatalog = () => ({
-  kozos_premium_monthly_huf_2490: [{ id: "price_pm", lookup_key: "kozos_premium_monthly_huf_2490", product: product("premium") }],
-  kozos_premium_annual_huf_19990: [{ id: "price_pa", lookup_key: "kozos_premium_annual_huf_19990", product: product("premium") }],
-  kozos_premium_plus_monthly_huf: [{ id: "price_xm", lookup_key: "kozos_premium_plus_monthly_huf", product: product("premium_plus") }],
-  kozos_premium_plus_annual_huf: [{ id: "price_xa", lookup_key: "kozos_premium_plus_annual_huf", product: product("premium_plus") }],
+  kozos_premium_monthly_huf_3490: [{ id: "price_pm", lookup_key: "kozos_premium_monthly_huf_3490", product: product("premium") }],
+  kozos_premium_annual_huf_24990: [{ id: "price_pa", lookup_key: "kozos_premium_annual_huf_24990", product: product("premium") }],
+  kozos_premium_plus_monthly_huf_4490: [{ id: "price_xm", lookup_key: "kozos_premium_plus_monthly_huf_4490", product: product("premium_plus") }],
+  kozos_premium_plus_annual_huf_34990: [{ id: "price_xa", lookup_key: "kozos_premium_plus_annual_huf_34990", product: product("premium_plus") }],
 });
 const retrieved: Record<string, Record<string, unknown>> = {};
 const portal: Record<string, unknown>[] = [];
@@ -50,11 +50,29 @@ const checkout = (region?: "home" | "abroad", plan: "premium" | "premium_plus" =
   createCheckoutSession("user_a", plan, interval, "https://www.berripop.com", { region });
 const lineItemPrice = () => (created[0].line_items as { price: string }[])[0].price;
 
+// The catalog here is the one sold from 2027 on; the last day before it has its own test.
+vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-01T12:00:00Z") });
+afterAll(() => { vi.useRealTimers(); });
+
 beforeEach(() => {
+  vi.setSystemTime(new Date("2027-01-01T12:00:00Z"));
   created.length = portal.length = priceLists.length = 0;
   catalog = realCatalog();
   entitlements = entitlementsFrom(null);
   vi.unstubAllEnvs();
+});
+
+describe("the last day of the earlier prices", () => {
+  it("charges the earlier price until midnight and the new one after it", async () => {
+    catalog.kozos_premium_monthly_huf_2490 = [{ id: "price_old", lookup_key: "kozos_premium_monthly_huf_2490", product: product("premium") }];
+    vi.setSystemTime(new Date("2026-12-31T22:59:00Z"));
+    expect((await checkout("home", "premium", "month")).ok).toBe(true);
+    expect(lineItemPrice()).toBe("price_old");
+    created.length = 0;
+    vi.setSystemTime(new Date("2026-12-31T23:00:00Z"));
+    expect((await checkout("home", "premium", "month")).ok).toBe(true);
+    expect(lineItemPrice()).toBe("price_pm");
+  });
 });
 
 describe("Hungarian buyers", () => {
@@ -129,16 +147,16 @@ describe("only the two Berripop products are sold", () => {
   });
 
   const broken: [string, () => void][] = [
-    ["no kozos_plan metadata", () => { catalog.kozos_premium_monthly_huf_2490[0].product = product(null); }],
-    ["metadata of the other plan (Premium Plus product)", () => { catalog.kozos_premium_monthly_huf_2490[0].product = product("premium_plus"); }],
-    ["an unknown metadata value", () => { catalog.kozos_premium_monthly_huf_2490[0].product = product("premium_monthly"); }],
-    ["metadata with different case", () => { catalog.kozos_premium_monthly_huf_2490[0].product = product("Premium"); }],
-    ["another product entirely, with the lookup key moved to it", () => { catalog.kozos_premium_monthly_huf_2490[0].product = { id: "prod_ebook", active: true, metadata: { kind: "ebook" } }; }],
-    ["an archived product", () => { catalog.kozos_premium_monthly_huf_2490[0].product = product("premium", { active: false }); }],
-    ["a deleted product", () => { catalog.kozos_premium_monthly_huf_2490[0].product = { id: "prod_x", deleted: true }; }],
-    ["the product not expanded (only its id)", () => { catalog.kozos_premium_monthly_huf_2490[0].product = "prod_premium"; }],
-    ["a price whose lookup key isn't ours", () => { catalog.kozos_premium_monthly_huf_2490[0].lookup_key = "someone_elses_key"; }],
-    ["no price for the lookup key", () => { catalog.kozos_premium_monthly_huf_2490 = []; }],
+    ["no kozos_plan metadata", () => { catalog.kozos_premium_monthly_huf_3490[0].product = product(null); }],
+    ["metadata of the other plan (Premium Plus product)", () => { catalog.kozos_premium_monthly_huf_3490[0].product = product("premium_plus"); }],
+    ["an unknown metadata value", () => { catalog.kozos_premium_monthly_huf_3490[0].product = product("premium_monthly"); }],
+    ["metadata with different case", () => { catalog.kozos_premium_monthly_huf_3490[0].product = product("Premium"); }],
+    ["another product entirely, with the lookup key moved to it", () => { catalog.kozos_premium_monthly_huf_3490[0].product = { id: "prod_ebook", active: true, metadata: { kind: "ebook" } }; }],
+    ["an archived product", () => { catalog.kozos_premium_monthly_huf_3490[0].product = product("premium", { active: false }); }],
+    ["a deleted product", () => { catalog.kozos_premium_monthly_huf_3490[0].product = { id: "prod_x", deleted: true }; }],
+    ["the product not expanded (only its id)", () => { catalog.kozos_premium_monthly_huf_3490[0].product = "prod_premium"; }],
+    ["a price whose lookup key isn't ours", () => { catalog.kozos_premium_monthly_huf_3490[0].lookup_key = "someone_elses_key"; }],
+    ["no price for the lookup key", () => { catalog.kozos_premium_monthly_huf_3490 = []; }],
   ];
 
   it.each(broken)("fails closed for %s: no Managed Payments session is created", async (_, breakIt) => {
@@ -156,7 +174,7 @@ describe("only the two Berripop products are sold", () => {
 
   it("a Premium Plus product behind a Premium key never sells Premium Plus either way round", async () => {
     vi.stubEnv("MANAGED_PAYMENTS_ENABLED", "true");
-    catalog.kozos_premium_plus_monthly_huf[0].product = product("premium");
+    catalog.kozos_premium_plus_monthly_huf_4490[0].product = product("premium");
     expect((await checkout("abroad", "premium_plus")).ok).toBe(false);
     expect((await checkout("abroad", "premium")).ok).toBe(true);
     expect(created).toHaveLength(1);
@@ -166,7 +184,7 @@ describe("only the two Berripop products are sold", () => {
   it("the plan switch also refuses a price of the wrong product", async () => {
     entitlements = entitlementsFrom({ planId: "premium", status: "active", interval: "month", currentPeriodEnd: new Date(Date.now() + 86_400_000), cancelAtPeriodEnd: false });
     retrieved.sub_1 = { id: "sub_1", managed_payments: null, metadata: {}, items: { data: [{ id: "si_1" }] } };
-    catalog.kozos_premium_plus_monthly_huf[0].product = product(null);
+    catalog.kozos_premium_plus_monthly_huf_4490[0].product = product(null);
     expect(await createPlanChangeSession("user_a", "premium_plus", "https://www.berripop.com")).toEqual({ ok: false, error: "billing_unavailable" });
     expect(portal).toEqual([]);
   });

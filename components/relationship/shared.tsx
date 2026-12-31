@@ -1,5 +1,6 @@
 "use client";
 
+import { isUnlimited } from "@/lib/billing/plans";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Check, Crown, Lock, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
@@ -160,6 +161,7 @@ export function QuotaNote() {
   const { state } = useRel();
   if (!state.premium) return null;
   const q = state.quota;
+  if (isUnlimited(q.remaining)) return null;
   if (q.remaining <= 0) return <p className="rel-quota is-empty">{c.quota.empty}</p>;
   return <p className="rel-quota">{q.window === "month" ? c.quota.leftMonth(q.remaining) : c.quota.left(q.remaining)}</p>;
 }

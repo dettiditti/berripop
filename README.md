@@ -62,7 +62,7 @@ Free stays useful forever. Premium adds more room and more AI help. Payments use
 | AI follow-up questions / week | 5 | 60 |
 | Own circles (joining is unlimited) | 1 | 5 |
 | Weekly AI growth summary | – | ✓ |
-| Price | 0 Ft | 2 990 Ft / month or 23 990 Ft / year |
+| Price | 0 Ft | 3 490 Ft / month or 24 990 Ft / year |
 
 Everything else (daily quest, 21-day shared journey, sharing, XP, badges, Inner World, viewing, editing and deleting your own data) is free. Premium never unlocks other people's private answers. The pricing page lists features that aren't built yet (adaptive journeys, AI exercises, Berripop cosmetics) under "Planned", never as included.
 

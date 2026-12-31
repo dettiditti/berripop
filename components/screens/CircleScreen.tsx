@@ -13,6 +13,7 @@ import UpgradePrompt from "../billing/UpgradePrompt";
 import Feed from "../Feed";
 import { Confirm } from "../Modals";
 import { useNotes } from "../notes/NotesLayer";
+import CirclePicker from "../circle/CirclePicker";
 import TogetherCard from "../circle/TogetherCard";
 import type { ScreenProps } from "./types";
 
@@ -30,6 +31,7 @@ export default function CircleScreen({ view, run, notify, go, openQuestion, onIn
 
   return (
     <div className="stack">
+      <CirclePicker view={view} run={run} onNew={() => document.getElementById("circle-new")?.scrollIntoView({ block: "start" })} />
       <header className="page-head">
         <div>
           <span className="eyebrow">{c.eyebrow}</span>
@@ -106,7 +108,7 @@ export default function CircleScreen({ view, run, notify, go, openQuestion, onIn
         </section>
       )}
 
-      <section className="card stack-sm">
+      <section className="card stack-sm" id="circle-new">
         <h2>{c.yourCircles}</h2>
         <ul className="circle-switch">
           {view.snapshot.circles.map(x => (

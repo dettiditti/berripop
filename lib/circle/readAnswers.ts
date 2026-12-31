@@ -1,4 +1,4 @@
-import type { SharedAnswerDTO } from "../domain/types";
+import type { CircleNewsDTO, SharedAnswerDTO } from "../domain/types";
 
 /** How long a shared answer counts as news on Today. */
 export const FRESH_ANSWER_DAYS = 3;
@@ -15,6 +15,15 @@ export function freshAnswers(shared: SharedAnswerDTO[], read: ReadonlySet<string
   return shared
     .filter(a => !a.locked && !read.has(a.id) && !a.reactions.mine.length && Date.parse(a.sharedAt) >= since)
     .sort((a, b) => b.sharedAt.localeCompare(a.sharedAt));
+}
+
+/** What is remembered as seen. Closing the card of a locked answer must not hide it once it opens. */
+export const newsKey = (n: Pick<CircleNewsDTO, "id" | "locked">) => (n.locked ? `locked:${n.id}` : n.id);
+
+/** Other circles' news this member has not opened or closed yet. */
+export function unreadNews(news: CircleNewsDTO[], read: ReadonlySet<string>, now: number): CircleNewsDTO[] {
+  const since = now - FRESH_ANSWER_DAYS * 86_400_000;
+  return news.filter(n => !read.has(newsKey(n)) && Date.parse(n.sharedAt) >= since);
 }
 
 /** The stored list as it is (a string, so React can compare it); "" when there is none or storage is blocked. */

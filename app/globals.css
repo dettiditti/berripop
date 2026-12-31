@@ -1157,6 +1157,11 @@ button.avatar:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ton
 .plan-card.is-current { border-color: var(--purple); }
 .plan-card--premium { border: 2px solid var(--purple); box-shadow: 0 18px 40px -24px rgba(90, 47, 224, 0.45); }
 .plan-price { font-family: var(--font-display); font-weight: 700; font-size: 34px; color: var(--purple-dark); line-height: 1.1; }
+.plan-price-next { font-weight: 800; color: var(--ink-2); }
+.price-change { width: 100%; max-width: 620px; margin: 0 auto; padding: 16px 20px; display: grid; gap: 6px; text-align: center; border: 2px solid var(--purple); border-radius: 20px; background: var(--lavender); color: var(--ink); }
+.lp-container > .price-change { margin-bottom: 28px; }
+.price-change strong { font-family: var(--font-display); font-size: 20px; }
+.price-change a { font-weight: 800; color: var(--purple-dark); text-decoration: underline; }
 .plan-note { font-size: 13px; font-weight: 700; color: var(--muted); }
 .plan-save { color: var(--mint-dark); font-weight: 900; }
 .plan-rows { margin: 8px 0 4px; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
@@ -3433,6 +3438,26 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 
 /* ---------- "Honnan hallottál rólunk?" on Today (components/HeardFrom.tsx) ---------- */
 .heard-from { display: flex; flex-direction: column; gap: 10px; }
+.circle-picker { display: flex; align-items: center; gap: 12px; }
+.circle-picker-label { flex: none; font-weight: 800; color: var(--ink); }
+.circle-picker-box { position: relative; flex: 1; min-width: 0; }
+.circle-picker-button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 2px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.circle-picker-button strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.circle-picker-button svg { flex: none; margin-left: auto; transition: rotate 0.2s; }
+.circle-picker-button[aria-expanded="true"] { border-color: var(--purple); }
+.circle-picker-button[aria-expanded="true"] svg { rotate: 180deg; }
+.circle-picker-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ff6f61; }
+.circle-picker-menu { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; left: 0; max-height: 60vh; overflow-y: auto; margin: 0; padding: 6px; list-style: none; border: 2px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 18px 40px rgba(40, 20, 110, 0.22); }
+.circle-picker-menu button { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 6px 12px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.circle-picker-menu button:hover { background: var(--lavender); }
+.circle-picker-menu svg { flex: none; }
+.circle-picker-name { flex: 1; min-width: 0; display: grid; }
+.circle-picker-name strong, .circle-picker-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.circle-picker-name small { color: var(--muted); }
+.circle-picker-new { flex: none; padding: 4px 10px; border-radius: 999px; background: #ff6f61; color: #2b0f0c; font-size: 12px; font-weight: 800; }
+.circle-picker-add { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.circle-picker-add button { font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .circle-picker-button svg { transition: none; } }
 .answer-arrived { position: relative; display: grid; gap: 12px; border: 2px solid var(--purple); }
 .answer-arrived h2 { margin: 0; font-size: 1.2rem; padding-right: 34px; }
 .answer-arrived p { margin: 0; }

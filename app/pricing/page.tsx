@@ -11,5 +11,5 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
   // Nothing is sold inside the phone app (App Store rules).
   if (isNativeApp((await headers()).get("user-agent"))) redirect("/");
   const { from } = await searchParams;
-  return <PricingPage from={from} testMode={isTestMode()} sales={publicSalesInfo(process.env)} thoughtEnabled={thoughtEnabled()} relationshipEnabled={relationshipEnabled()} />;
+  return <PricingPage from={from} now={Date.now()} testMode={isTestMode()} sales={publicSalesInfo(process.env)} thoughtEnabled={thoughtEnabled()} relationshipEnabled={relationshipEnabled()} />;
 }

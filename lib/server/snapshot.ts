@@ -10,6 +10,7 @@ import { getAiUsage, getUserEntitlements } from "./entitlements";
 import { loadProgress } from "./progress";
 import { loadWardrobe } from "./wardrobe";
 import { loadBerriGrowth } from "./berriGrowth";
+import { loadCircleList } from "./circleNews";
 import { loadCircleDetails, loadOwnCounters } from "./circleDetails";
 import { circleToday, dateOf } from "../domain/rules";
 import { ensureCircleDaily } from "./dailyQuestion";
@@ -37,17 +38,18 @@ export async function loadSnapshot(userId: string, requestedCircleId?: string | 
     myCircles.find(c => c.id === prefs?.lastCircleId) ??
     myCircles[0];
 
-  const [circle, account, progress, wardrobe, berriGrowth, counters] = await Promise.all([
+  const [circle, account, progress, wardrobe, berriGrowth, counters, circleList] = await Promise.all([
     pick ? loadCircle(userId, pick.id) : Promise.resolve(null),
     loadAccount(userId, myCircles.filter(c => c.role === "owner").length),
     loadProgress(userId, myCircles.length > 0),
     loadWardrobe(userId),
     loadBerriGrowth(userId),
     loadOwnCounters(userId),
+    loadCircleList(userId, myCircles, pick?.id),
   ]);
   return {
     me: { id: userId, name: meRow?.displayName ?? "", locale: prefs?.locale ?? null, personalPath: prefs?.onboarded ?? false, scene: prefs?.scene ?? "meadow", scenePicked: prefs?.scenePicked ?? false },
-    circles: myCircles.map(c => ({ id: c.id, name: c.name, role: c.role })),
+    circles: circleList,
     circle,
     counters,
     saved: saved.map(s => s.ref),

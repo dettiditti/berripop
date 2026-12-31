@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Lightbulb, Lock, Sparkles, X } from "lucide-react";
+import { isUnlimited } from "@/lib/billing/plans";
 import type { JournalEntryDTO, JournalState } from "@/lib/journal/types";
 import { createEntrySaver, MIN_ENTRY_CHARS, saveStatusText, type SaveStatus } from "@/lib/journal/editor-save";
 import { useI18n } from "@/lib/i18n/client";
@@ -207,7 +208,7 @@ export default function JournalEditor({
             <>
               {insightToggle}
               <button className="btn btn--primary btn--block" onClick={() => saver.id && onReflect(saver.id)}><Sparkles size={16} /> {j.afterSaveReflect}</button>
-              <small className="muted">{plural(j.reflectRemaining, state.usage.remaining)} · {j.reflectDisclosure}</small>
+              <small className="muted">{isUnlimited(state.usage.remaining) ? "" : `${plural(j.reflectRemaining, state.usage.remaining)} · `}{j.reflectDisclosure}</small>
             </>
           )}
           {state.usage.reached && <p className="muted">{t(j.limitReached, { date: date(state.usage.resets) })}</p>}

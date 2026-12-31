@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
-import { freshAnswers, parseReadAnswers } from "@/lib/circle/readAnswers";
-import type { SharedAnswerDTO } from "@/lib/domain/types";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
+import { freshAnswers, newsKey, parseReadAnswers, unreadNews } from "@/lib/circle/readAnswers";
+import type { CircleNewsDTO, SharedAnswerDTO } from "@/lib/domain/types";
+
+import { newsFrom } from "@/lib/server/circleNews";
 
 const NOW = Date.parse("2026-12-30T18:00:00Z");
 const answer = (id: string, sharedAt: string, more: Partial<SharedAnswerDTO> = {}) =>
@@ -23,5 +26,27 @@ describe("shared answers that are news on Today", () => {
     expect(parseReadAnswers("").size).toBe(0);
     expect(parseReadAnswers("{oops").size).toBe(0);
     expect([...parseReadAnswers('["a",1]')]).toEqual(["a"]);
+  });
+});
+
+describe("news from the member's other circles", () => {
+  const shared = (id: string, more = {}) => ({ id, circleId: "c2", userId: "u2", questionRef: "kf02", sharedAt: new Date("2026-12-30T10:00:00Z"), ...more });
+  const base = { members: [{ circleId: "c2", userId: "u2", name: "Anna" }], answered: [{ circleId: "c2", questionRef: "kf02" }], reacted: new Set<string>(), custom: new Map<string, string>() };
+
+  it("names the circle and the person, never the answer", () => {
+    expect(newsFrom({ ...base, shared: [shared("a")] })).toEqual([{ id: "a", circleId: "c2", authorName: "Anna", questionRef: "kf02", sharedAt: "2026-12-30T10:00:00.000Z" }]);
+  });
+  it("is locked until the member answered in that same circle", () => {
+    expect(newsFrom({ ...base, answered: [{ circleId: "c1", questionRef: "kf02" }], shared: [shared("a")] })[0].locked).toBe(true);
+  });
+  it("leaves out people who left that circle and answers already reacted to", () => {
+    expect(newsFrom({ ...base, shared: [shared("gone", { userId: "u9" }), shared("elsewhere", { circleId: "c3" }), shared("seen")], reacted: new Set(["seen"]) })).toEqual([]);
+  });
+  it("closing a locked one does not hide it once it opens", () => {
+    const n: CircleNewsDTO = { id: "a", circleId: "c2", authorName: "Anna", questionRef: "kf02", sharedAt: "2026-12-30T10:00:00Z" };
+    const read = new Set([newsKey({ ...n, locked: true })]);
+    expect(unreadNews([{ ...n, locked: true }], read, NOW)).toEqual([]);
+    expect(unreadNews([n], read, NOW)).toHaveLength(1);
+    expect(unreadNews([{ ...n, sharedAt: "2026-12-20T10:00:00Z" }], new Set(), NOW)).toEqual([]);
   });
 });

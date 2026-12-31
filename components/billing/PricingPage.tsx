@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { Check, Info, Lock, Minus } from "lucide-react";
 import { isShared } from "@/lib/billing/share";
-import { isPaidPlan, PLAN_LIMITS, PLAN_QUOTAS, priceFor, quotaTotal, quotaWindow, type BillingInterval, type PaidPlanId, type PlanId } from "@/lib/billing/plans";
+import { isPaidPlan, isUnlimited, NEW_PRICES_FROM, PLAN_LIMITS, PLAN_QUOTAS, priceFor, quotaTotal, quotaWindow, type BillingInterval, type PaidPlanId, type PlanId } from "@/lib/billing/plans";
 import type { BuyerRegion, PublicSalesInfo } from "@/lib/billing/sales";
 import type { AccountDTO } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
@@ -13,6 +13,8 @@ import { LEGAL_VERSIONS } from "@/lib/legal/records";
 import { changePlanAction, getSnapshotAction, startCheckoutAction, startTrialAction, trackAction, trackPlanSelectedAction } from "@/lib/server/actions";
 import BerripopMascot from "../berripop/BerripopMascot";
 import TermsGate from "../TermsGate";
+import PriceChangeNotice from "./PriceChangeNotice";
+import { usePriceClock } from "./usePriceClock";
 
 type Row = { label: string; hint?: string; value: string | boolean };
 
@@ -72,8 +74,8 @@ function TrialBox({ account, signedIn, busy, note, onStart, thoughtEnabled }: {
  * New subscriptions go through Stripe Checkout; a member who already pays
  * switches plans in the Stripe Customer Portal.
  */
-export default function PricingPage({ from, testMode, sales, thoughtEnabled = false, relationshipEnabled = false }: {
-  from?: string; testMode: boolean; sales: PublicSalesInfo;
+export default function PricingPage({ from, now: serverNow, testMode, sales, thoughtEnabled = false, relationshipEnabled = false }: {
+  from?: string; /** The server's time, so the first render agrees on which prices apply. */ now: number; testMode: boolean; sales: PublicSalesInfo;
   /** Kapcsolati világ rows only while the module is on. */
   relationshipEnabled?: boolean;
   /** Gondolatboncoló rows only while the feature is on, so a plan never lists what members can't use. */
@@ -109,27 +111,30 @@ export default function PricingPage({ from, testMode, sales, thoughtEnabled = fa
   const paying = isPaidPlan(current);
   const c = b.compare;
   const names: Record<PlanId, string> = { free: b.freeName, premium: b.premiumName, premium_plus: b.plusName };
-  const priceOf = (plan: PaidPlanId) => priceFor(plan, interval) ?? priceFor(plan, "month")!;
+  const now = usePriceClock(serverNow);
+  const priceOf = (plan: PaidPlanId, at = now) => priceFor(plan, interval, at) ?? priceFor(plan, "month", at)!;
   /** What a year costs less than twelve monthly payments. */
-  const annualSaving = (plan: PaidPlanId) => priceFor(plan, "month")!.amount * 12 - priceOf(plan).amount;
-  const priceText = (plan: PaidPlanId) => {
-    const p = priceOf(plan);
+  const annualSaving = (plan: PaidPlanId) => priceFor(plan, "month", now)!.amount * 12 - priceOf(plan).amount;
+  const priceText = (plan: PaidPlanId, at = now) => {
+    const p = priceOf(plan, at);
     return t(p.interval === "year" ? b.perYear : b.perMonth, { price: money(p.amount, p.currency) });
   };
+
+  const count = (n: number) => (isUnlimited(n) ? c.unlimited : num(n));
 
   /** Same rows in the same order on every card, so the plans compare line by line. */
   function rows(plan: PlanId): Row[] {
     const l = PLAN_LIMITS[plan];
-    const thought = t(l.thoughtWindow === "once" ? c.thoughtOnce : c.thoughtMonthly, { n: num(l.thoughtSessions) });
+    const thought = isUnlimited(l.thoughtSessions) ? c.unlimited : t(l.thoughtWindow === "once" ? c.thoughtOnce : c.thoughtMonthly, { n: num(l.thoughtSessions) });
     return [
       { label: c.forTwo, hint: c.forTwoHint, value: isPaidPlan(plan) },
-      { label: c.goals, value: num(l.activeGoals) },
-      { label: c.ai, hint: c.aiHint, value: num(l.aiPerPeriod) },
-      { label: c.journal, value: num(l.journalAiPerPeriod) },
+      { label: c.goals, value: count(l.activeGoals) },
+      { label: c.ai, hint: c.aiHint, value: count(l.aiPerPeriod) },
+      { label: c.journal, value: count(l.journalAiPerPeriod) },
       { label: c.circleSummary, value: l.weeklySummary },
       { label: c.weeklyJournal, value: l.weeklyJournal },
-      { label: c.circles, hint: c.circlesHint, value: num(l.ownedCircles) },
-      { label: c.assessment, value: num(l.assessmentAiPerPeriod) },
+      { label: c.circles, hint: c.circlesHint, value: count(l.ownedCircles) },
+      { label: c.assessment, value: count(l.assessmentAiPerPeriod) },
       ...(thoughtEnabled ? [
         { label: c.thought, hint: c.thoughtHint, value: thought },
         { label: c.thoughtViewpoints, value: num(l.thoughtViewpoints) },
@@ -147,7 +152,7 @@ export default function PricingPage({ from, testMode, sales, thoughtEnabled = fa
       { label: c.relTests, hint: c.relTestsHint, value: true },
       { label: c.relDetail, hint: c.relDetailHint, value: paid },
       { label: c.relTrigger, hint: c.relTriggerHint, value: paid },
-      { label: c.relAi, hint: c.relAiHint, value: quotaWindow(q) === "once" ? t(c.relAiOnce, { n: num(quotaTotal(q)) }) : t(c.relAiWeekly, { n: num(quotaTotal(q)) }) },
+      { label: c.relAi, hint: c.relAiHint, value: isUnlimited(quotaTotal(q)) ? c.unlimited : quotaWindow(q) === "once" ? t(c.relAiOnce, { n: num(quotaTotal(q)) }) : t(c.relAiWeekly, { n: num(quotaTotal(q)) }) },
     ];
   }
 
@@ -223,6 +228,7 @@ export default function PricingPage({ from, testMode, sales, thoughtEnabled = fa
         <p className="muted">{plan === "premium" ? b.premiumTagline : b.plusTagline}</p>
         {plan === "premium_plus" && <p className="plan-note">{b.plusNow}</p>}
         <p className="plan-price">{priceText(plan)}</p>
+        {now < NEW_PRICES_FROM && <p className="plan-price-next">{t(b.priceChange.next, { price: priceText(plan, NEW_PRICES_FROM) })}</p>}
         <p className="plan-note">
           {price.interval === "year"
             ? <>{t(b.annualEquivalent, { price: money(Math.round(price.amount / 12), price.currency) })} <strong className="plan-save">{t(b.annualSave, { amount: money(annualSaving(plan), price.currency) })}</strong></>
@@ -270,6 +276,8 @@ export default function PricingPage({ from, testMode, sales, thoughtEnabled = fa
         <p>{b.pricingIntro}</p>
         {shared && <p role="status"><strong>{t(b.settings.sharedFrom, { name: account.entitlements.sharedFrom || b.settings.sharedSomeone })}</strong></p>}
       </header>
+
+      <PriceChangeNotice now={serverNow} />
 
       <div className="segmented pricing-toggle" role="radiogroup" aria-label={b.intervalLabel}>
         {(["month", "year"] as const).map(iv => (

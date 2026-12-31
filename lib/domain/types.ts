@@ -1,4 +1,4 @@
-import type { CircleDetails, CounterDate } from "../circle/details";
+import type { CircleDetails, CircleKind, CounterDate } from "../circle/details";
 import type { CheckinNeed, CheckinState, CheckinTopic } from "../checkin/checkin";
 import type { WardrobeDTO } from "../wardrobe";
 import type { BerriGrowthDTO } from "../berriGrowth";
@@ -199,10 +199,22 @@ export type MomentDTO = {
   note: string;
 };
 
+/** Someone shared an answer in a circle that is not open now: that they did, never what they wrote. */
+export type CircleNewsDTO = {
+  id: string; circleId: string; authorName: string; questionRef: QuestionRef; sharedAt: string;
+  /** The words of a question a member wrote; the app's own questions are known by their ref. */
+  customText?: string;
+  /** Set while this member has not answered the same question. */
+  locked?: true;
+};
+
+/** One of the member's circles. `kind`, `others` (names) and `news` are filled only with two or more circles. */
+export type CircleListItem = { id: string; name: string; role: "owner" | "member"; kind?: CircleKind | null; others?: string[]; news?: CircleNewsDTO[] };
+
 export type Snapshot = {
   /** `personalPath`: the member chose to start on their own (My Path) without a circle. */
   me: { id: string; name: string; locale: string | null; personalPath: boolean; /** Berri's world backdrop (lib/world SCENES). */ scene: string; /** Chose a backdrop or closed the "new" popup. */ scenePicked: boolean };
-  circles: { id: string; name: string; role: "owner" | "member" }[];
+  circles: CircleListItem[];
   circle: CircleDTO | null;
   /** The days the member counts for themselves; missing until its table exists. */
   counters?: CounterDate[];

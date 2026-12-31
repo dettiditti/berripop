@@ -14,6 +14,8 @@ export type HabitKey = (typeof HABIT_KEYS)[number];
 export const FREE_HABITS = 3;
 /** Even with Premium a day stays doable. */
 export const MAX_HABITS = 8;
+/** Premium Plus: no limit for the member; only stops a broken request. */
+export const PLUS_HABITS = 200;
 export const CUSTOM_MAX = 60;
 
 export const HABIT_ICONS: Record<HabitKey, string> = {
@@ -28,7 +30,7 @@ export type HabitPick = { key: HabitKey } | { title: string };
 export const isHabitKey = (k: unknown): k is HabitKey => typeof k === "string" && (HABIT_KEYS as readonly string[]).includes(k);
 
 /** How many habits may be active together. */
-export const habitLimit = (premium: boolean) => (premium ? MAX_HABITS : FREE_HABITS);
+export const habitLimit = (premium: boolean, plus = false) => (plus ? PLUS_HABITS : premium ? MAX_HABITS : FREE_HABITS);
 
 /** One line of own words: no line breaks, trimmed, at most CUSTOM_MAX characters. Empty when nothing is left. */
 export function cleanHabitTitle(raw: unknown): string {
@@ -40,7 +42,7 @@ export function cleanHabitTitle(raw: unknown): string {
  * The picks the server accepts: known keys and cleaned own words, without
  * repeats, own words only with Premium, cut to the member's limit. Order kept.
  */
-export function cleanHabitPicks(input: unknown, premium: boolean): HabitPick[] {
+export function cleanHabitPicks(input: unknown, premium: boolean, plus = false): HabitPick[] {
   if (!Array.isArray(input)) return [];
   const out: HabitPick[] = [];
   const seen = new Set<string>();
@@ -56,7 +58,7 @@ export function cleanHabitPicks(input: unknown, premium: boolean): HabitPick[] {
     if (!pick || seen.has(id)) continue;
     seen.add(id);
     out.push(pick);
-    if (out.length >= habitLimit(premium)) break;
+    if (out.length >= habitLimit(premium, plus)) break;
   }
   return out;
 }
@@ -83,6 +85,7 @@ type Copy = {
   pickerIntro: string;
   limitFree: (n: number) => string;
   limitPremium: (n: number) => string;
+  limitPlus: string;
   ownLabel: string;
   ownPlaceholder: string;
   ownAdd: string;
@@ -108,6 +111,7 @@ export const HABITS_COPY: Record<"hu" | "en", Copy> = {
     popupBody: "Pipáld ki, ami már megvan. A többit később is megteheted.",
     pickerIntro: "Válassz pár apró dolgot, amit szívesen megtennél minden nap.",
     limitFree: n => `Ingyen ${n} szokás lehet aktív egyszerre.`,
+    limitPlus: "Annyi szokást vehetsz fel, amennyit szeretnél.",
     limitPremium: n => `Legfeljebb ${n} szokás lehet aktív egyszerre.`,
     ownLabel: "Saját szokás",
     ownPlaceholder: "pl. Felhívom anyát",
@@ -145,6 +149,7 @@ export const HABITS_COPY: Record<"hu" | "en", Copy> = {
     popupBody: "Tick off what's already done. The rest can wait until later.",
     pickerIntro: "Pick a few small things you'd like to do every day.",
     limitFree: n => `On Free, ${n} habits can be active at once.`,
+    limitPlus: "Add as many habits as you like.",
     limitPremium: n => `Up to ${n} habits can be active at once.`,
     ownLabel: "Your own habit",
     ownPlaceholder: "e.g. Call mum",

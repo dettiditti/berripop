@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookHeart, Check, Compass, Gift, Heart, HeartHandshake, ListChecks, Lock, Map, Menu, MessageCircle, Shield, Smartphone, Smile, Sparkles, Sprout, Star, Users, Wind, X } from "lucide-react";
-import { PLAN_LIMITS, PRICES } from "@/lib/billing/plans";
+import { PLAN_LIMITS, priceFor } from "@/lib/billing/plans";
+import PriceChangeNotice from "@/components/billing/PriceChangeNotice";
+import { usePriceClock } from "@/components/billing/usePriceClock";
 import { localeLabels, locales, type Locale } from "@/lib/i18n/config";
 import { setLocale, useI18n } from "@/lib/i18n/client";
 import { landing2 } from "@/lib/landing2";
@@ -472,13 +474,14 @@ function Paths() {
   );
 }
 
-function Pricing({ thoughtEnabled }: { thoughtEnabled: boolean }) {
+function Pricing({ thoughtEnabled, now }: { thoughtEnabled: boolean; now?: number }) {
   const { money, t, d } = useI18n();
   const c = useLanding().pricing;
   return (
     <section id="pricing" className="lp-section" aria-labelledby="lp2-pricing-title">
       <div className="lp-container">
         <div className="lp-section-head"><span className="lp-eyebrow">{c.eyebrow}</span><h2 id="lp2-pricing-title">{c.title}</h2></div>
+        <PriceChangeNotice now={now} link />
         <div className="lp-plans">
           <article className="lp-plan lp-plan--free">
             <h3>{c.freeName}</h3>
@@ -489,7 +492,7 @@ function Pricing({ thoughtEnabled }: { thoughtEnabled: boolean }) {
           </article>
           <article className="lp-plan lp-plan--premium">
             <h3>{c.premiumName}</h3>
-            <p className="lp-plan-price">{money(PRICES.monthly.amount, "HUF")}/hó-tól</p>
+            <p className="lp-plan-price">{money(priceFor("premium", "month", usePriceClock(now ?? Date.now))!.amount, "HUF")}/hó-tól</p>
             <p className="lp-plan-note">{c.premiumNote}</p>
             <ul className="lp-checks">{[...c.premiumPoints, ...(thoughtEnabled ? [t(d.landing.pricing.premiumThoughtPoint, { n: PLAN_LIMITS.premium.thoughtSessions })] : [])].map(x => <li key={x}><Check size={18} strokeWidth={3} aria-hidden /> {x}</li>)}</ul>
             <Link className="btn btn--ghost btn--lg btn--block" href="/pricing">{d.landing.pricing.compare}</Link>
@@ -501,7 +504,7 @@ function Pricing({ thoughtEnabled }: { thoughtEnabled: boolean }) {
 }
 
 /** Signed-out landing page. */
-export default function Welcome({ thoughtEnabled = false }: { thoughtEnabled?: boolean }) {
+export default function Welcome({ thoughtEnabled = false, now }: { thoughtEnabled?: boolean; /** The server's time (which prices apply); left out where only the browser draws the page. */ now?: number }) {
   const { d, locale } = useI18n();
 
   // berripop.com/en is English, also for a visitor who chose Hungarian here
@@ -539,7 +542,7 @@ export default function Welcome({ thoughtEnabled = false }: { thoughtEnabled?: b
         <Relationship />
         <Paths />
         <Privacy />
-        <Pricing thoughtEnabled={thoughtEnabled} />
+        <Pricing thoughtEnabled={thoughtEnabled} now={now} />
         <section className="lp-section" aria-labelledby="lp2-final-title">
           <div className="lp-container">
             <div className="lp-final">

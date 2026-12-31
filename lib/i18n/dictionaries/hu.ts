@@ -146,9 +146,15 @@ export const hu: Dictionary = {
   billing: {
     pricingEyebrow: "Csomagok",
     pricingTitle: "Fejlődj a saját tempódban",
-    pricingIntro: "Az ingyenes csomag örökre ingyenes marad. A Premium több helyet ad a céljaidnak, több AI-segítséget és heti összefoglalókat. A Premium Plus a legmagasabb kereteket adja, ha a fejlődés a mindennapjaid része.",
+    pricingIntro: "Az ingyenes csomag örökre ingyenes marad. A Premium több helyet ad a céljaidnak, több AI-segítséget és heti összefoglalókat. A Premium Plusban nincsenek keretek: annyit használod, amennyit szeretnél.",
     monthly: "Havi",
     annual: "Éves",
+    priceChange: {
+      title: "Ma utoljára a mostani áron 💜",
+      body: "2027. január 1-jétől emelkednek a Premium és a Premium Plus árai. Ha ma előfizetsz, a mostani áron folytatódik az előfizetésed, amíg le nem mondod vagy csomagot nem váltasz.",
+      next: "Január 1-jétől {price}",
+      link: "Megnézem az árakat",
+    },
     perMonth: "{price} / hó",
     perYear: "{price} / év",
     annualEquivalent: "Ez havonta kb. {price}, évente egyszer fizetve.",
@@ -163,7 +169,7 @@ export const hu: Dictionary = {
     premiumTagline: "Értsd meg jobban, mi zajlik benned.",
     plusName: "Premium Plus",
     plusTagline: "Lásd meg a visszatérő mintákat, és kövesd a fejlődésedet.",
-    plusNow: "Jelenleg a Premium minden funkciója, a legmagasabb keretekkel. További Plus-funkciókon dolgozunk; amíg nem készülnek el, nem számítjuk bele őket a csomagba.",
+    plusNow: "A Premium minden funkciója, korlátlanul: célok, körök, szokások, számlálók és AI-segítség. Csak a visszaélésszerű AI-használatot állítjuk meg.",
     currentPlan: "A jelenlegi csomagod",
     compare: {
       bothTitle: "Minden csomagban benne van",
@@ -174,6 +180,7 @@ export const hu: Dictionary = {
         "A válaszaid a tieid: bármikor szerkesztheted vagy törölheted őket",
       ],
       rowsTitle: "Ebben különböznek",
+      unlimited: "Korlátlan",
       forTwo: "A párod is Premiumot kap",
       forTwoHint: "Egy ember a körödből, saját keretekkel",
       goals: "Aktív fejlődési célok",
@@ -225,7 +232,7 @@ export const hu: Dictionary = {
     switchTo: "Váltás erre: {plan}",
     switchNote: "A váltást a Stripe számlázási portálján erősíted meg, ahol terhelés előtt látod az időarányos különbözetet.",
     planChangeError: "Nem sikerült megnyitni a csomagváltást. A Számlázás kezelése gombbal a portálban is válthatsz.",
-    fairUse: "Minden fizetős csomag heti kerettel működik. A keretek a méltányos használatot és a költségeket védik, ezért egyik csomag sem korlátlan.",
+    fairUse: "A Premium AI-keretekkel működik. A Premium Plusban nincs heti vagy havi darabszám; csak egy magas havi költséghatár véd a visszaélésszerű, például automatizált AI-használat ellen, átlagosan kb. 2 000 AI-kérésnél.",
     continueFree: "Maradok az ingyenesnél",
     signInToSubscribe: "Lépj be az előfizetéshez",
     testMode: "Tesztmód: a fizetés a Stripe tesztkörnyezetében történik. Valódi pénzt nem terhelünk.",
@@ -278,6 +285,7 @@ export const hu: Dictionary = {
       },
       intervals: { month: "Havi", year: "Éves" },
       aiTitle: "AI-s kérdések ezen a héten",
+      aiUnlimited: "Korlátlan a Premium Plusban.",
       aiUsage: "{limit} közül {used} felhasználva",
       aiResets: "Újraindul: {date}.",
       trialActive: "4 napos próba: {date}-ig a Premium kereteit használod. Utána magától az ingyenes csomagban folytatod, terhelés nélkül.",
@@ -333,7 +341,7 @@ export const hu: Dictionary = {
     appStore: {
       title: "Válassz csomagot",
       premiumHint: "Több cél egyszerre, heti naplóreflexiók és összefoglalók",
-      plusHint: "Minden, ami a Premiumban, és még több AI-s visszajelzés",
+      plusHint: "Minden, ami a Premiumban, korlátlanul",
       perMonth: "{price} / hó",
       perYear: "{price} / év",
       buy: "Előfizetés",
@@ -2068,6 +2076,17 @@ export const hu: Dictionary = {
   answerArrived: {
     title: "{name} is válaszolt 💜",
     open: "Megnézem, mit írt",
+    titleLocked: "{name} válaszolt 💜",
+    answerToo: "Válaszolok én is",
+    someone: "Valaki a körödből",
+  },
+
+  circlePicker: {
+    label: "Válassz kört:",
+    news: "Új válasz",
+    newsElsewhere: "Új válasz egy másik körben",
+    alone: "Még csak te vagy itt",
+    add: "Új kör vagy csatlakozás",
   },
 
   tomorrowTeaser: {

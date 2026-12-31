@@ -30,7 +30,7 @@ type LegalSet = {
 
 const hu: LegalSet = {
   back: "Vissza a Berripophoz",
-  updated: "Utolsó módosítás: 2026. december 23.",
+  updated: "Utolsó módosítás: 2026. december 31.",
   version: "Dokumentumverzió: {v}",
   nav: { privacy: "Adatkezelési tájékoztató", terms: "Felhasználási feltételek", cookies: "Cookie-tájékoztató", contact: "Kapcsolat" },
   docs: {
@@ -124,10 +124,10 @@ const hu: LegalSet = {
         { heading: "A tartalmaid", body: ["Az általad létrehozott tartalom a tiéd. A köri válaszaidat csak akkor látják a kör tagjai, ha megosztod őket. Ne ossz meg olyat, ami mások jogait sérti."] },
         { heading: "Csomagok és előfizetés", list: [
           "Ingyenes csomag: 1 aktív cél, 1 saját kör, hetente 2 AI-segítség és 1 napló-reflexió, valamint egy Gondolatboncoló-alkalom egyszer, a fiók teljes élettartama alatt (amikor a funkció elérhető).",
-          "Premium: 2 490 Ft/hó vagy 19 990 Ft/év. Premium Plus: 3 990 Ft/hó vagy 31 990 Ft/év. Mindkettő automatikusan megújul, amíg le nem mondod. Egy korábbi áron indult előfizetés a saját árán folytatódik, amíg nem váltasz csomagot.",
+          "2027. január 1-jétől Premium: 3 490 Ft/hó vagy 24 990 Ft/év; Premium Plus: 4 490 Ft/hó vagy 34 990 Ft/év. A weboldalon 2026. december 31-ig indított előfizetés ára Premium: 2 490 Ft/hó vagy 19 990 Ft/év; Premium Plus: 3 990 Ft/hó vagy 31 990 Ft/év. Mindkettő automatikusan megújul, amíg le nem mondod. Egy korábbi áron indult előfizetés a saját árán folytatódik, amíg nem váltasz csomagot.",
           "Egy előfizetés, kettőtöknek: bármelyik fizetős csomagból egy embernek, aki tagja a körödnek, Premiumot adhatsz külön díj nélkül, saját keretekkel. Mást 30 naponta választhatsz, visszavonni bármikor lehet. A hozzáférése addig tart, amíg a csomagod él, és mindketten tagjai vagytok annak a körnek; utána az ingyenes csomagban folytatja, a tartalmai megmaradnak. Ez a weboldalon és az App Store-ban vásárolt csomagokra is érvényes.",
           "Csomagváltás (Premium és Premium Plus között): a számlázási portálon, ahol terhelés előtt látod az időarányos különbözetet.",
-          "A fizetős csomagok is AI-keretekkel működnek (hetente, a Gondolatboncolónál havonta); egyik csomag sem korlátlan. Az aktuális keretek az Árak oldalon láthatók. Rendellenes használat ellen havi költségkorlát is véd; ez a keretek rendeltetésszerű használatánál nem lép működésbe.",
+          "A Premium AI-keretekkel működik (hetente, a Gondolatboncolónál havonta); az aktuális keretek az Árak oldalon láthatók. A Premium Plusban a célok, a saját körök, a szokások, a számlálók és az AI-kérések száma nincs korlátozva. A visszaélésszerű (például automatizált vagy megosztott fiókkal végzett) használat ellen minden csomagban havi AI-költségkorlát és technikai biztonsági határ véd; a Premium Plusban ez átlagosan kb. 2 000 AI-kérés havonta, amit személyes használat nem ér el. Ha mégis eléred, az AI-funkciók a következő hónapban folytatódnak, minden más addig is működik.",
           "Lemondás: bármikor a számlázási portálon (Beállítások → Előfizetésem). A csomagod a kifizetett időszak végéig aktív marad.",
           "A fizetést a Stripe kezeli; a bankkártya-adataidat mi nem látjuk.",
           "A fizetéshez meg kell adnod a nevedet és a számlázási címedet; a számlát ezekkel az adatokkal állítjuk ki. Előfizetni jelenleg magyarországi számlázási címmel lehet.",
@@ -219,7 +219,7 @@ const hu: LegalSet = {
 
 const en: LegalSet = {
   back: "Back to Berripop",
-  updated: "Last updated: 23 December 2026",
+  updated: "Last updated: 31 December 2026",
   version: "Document version: {v}",
   nav: { privacy: "Privacy policy", terms: "Terms of service", cookies: "Cookie policy", contact: "Contact" },
   docs: {
@@ -313,10 +313,10 @@ const en: LegalSet = {
         { heading: "Your content", body: ["Content you create is yours. Circle members only see your circle answers if you share them. Don't share anything that infringes others' rights."] },
         { heading: "Plans and subscription", list: [
           "Free plan: 1 active goal, 1 circle of your own, 2 AI assists and 1 journal reflection a week, plus one Thought Dissector session once for the lifetime of your account (when the feature is available).",
-          "Premium: HUF 2,490 per month or HUF 19,990 per year. Premium Plus: HUF 3,990 per month or HUF 31,990 per year. Both renew automatically until you cancel. A subscription started at an earlier price continues at that price until you switch plans.",
+          "From 1 January 2027, Premium: HUF 3,490 per month or HUF 24,990 per year; Premium Plus: HUF 4,490 per month or HUF 34,990 per year. For a subscription started on the website by 31 December 2026, Premium: HUF 2,490 per month or HUF 19,990 per year; Premium Plus: HUF 3,990 per month or HUF 31,990 per year. Both renew automatically until you cancel. A subscription started at an earlier price continues at that price until you switch plans.",
           "One subscription for two: from any paid plan you can give Premium to one person in your circle at no extra cost, with their own allowances. You can choose someone else every 30 days and take it back any time. Their access lasts while your plan is live and you are both in that circle; after that they continue on Free and keep their content. This applies to plans bought on the website and in the App Store.",
           "Switching plans (between Premium and Premium Plus): in the billing portal, where you see the prorated difference before anything is charged.",
-          "Paid plans also have AI allowances (weekly; monthly for the Thought Dissector); no plan is unlimited. The current allowances are shown on the Pricing page. A monthly cost limit also protects against abnormal use; it doesn't come into play when the allowances are used as intended.",
+          "Premium has AI allowances (weekly; monthly for the Thought Dissector); the current ones are shown on the Pricing page. In Premium Plus the number of goals, own circles, habits, counters and AI requests is not limited. Every plan has a monthly AI cost limit and technical safety ceilings against abusive use (for example automated use or a shared account); in Premium Plus this is about 2,000 AI requests a month on average, which personal use does not reach. If you do reach it, AI features continue the next month and everything else keeps working.",
           "Cancellation: any time in the billing portal (Settings → My subscription). Your plan stays active until the end of the paid period.",
           "Payments are handled by Stripe; we never see your card details.",
           "To pay, you give your name and billing address; the invoice is issued with these details. For now, you can subscribe with a billing address in Hungary.",

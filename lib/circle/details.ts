@@ -10,6 +10,10 @@ export const CIRCLE_KINDS = ["partner", "parent", "siblings", "friends", "family
 export type CircleKind = (typeof CIRCLE_KINDS)[number];
 export const isCircleKind = (v: unknown): v is CircleKind => CIRCLE_KINDS.includes(v as CircleKind);
 
+const KIND_ICONS: Record<CircleKind, string> = { partner: "💜", parent: "🧡", siblings: "🤝", friends: "🫶", family: "🏡", other: "✨" };
+/** The circle's symbol in the picker; a circle without a kind gets the general one. */
+export const kindIcon = (kind: CircleKind | null | undefined) => KIND_ICONS[kind ?? "other"];
+
 /** One counter: what it is called and the day it counts from or to. */
 export type CounterDate = { id: string; title: string; date: string };
 /** `label`: with the kind "other", what they are to each other in their own words. */
@@ -18,6 +22,9 @@ export type CircleDetails = { kind: CircleKind | null; label: string | null; dat
 /** Free: one counter in the circle and one of their own. Premium: this many in each. */
 export const FREE_DATES = 1;
 export const MAX_DATES = 5;
+/** Premium Plus: no limit for the member; only stops a broken request. */
+export const PLUS_DATES = 200;
+export const maxDates = (tier: string) => (tier === "premium_plus" ? PLUS_DATES : MAX_DATES);
 export const MAX_DATE_TITLE = 40;
 export const MAX_KIND_LABEL = 30;
 export const EARLIEST_DAY = "1900-01-01";

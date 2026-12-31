@@ -6,6 +6,9 @@ describe("daily habits", () => {
   it("Free keeps three, Premium more", () => {
     expect(habitLimit(false)).toBe(FREE_HABITS);
     expect(habitLimit(true)).toBe(MAX_HABITS);
+    const many = Array.from({ length: 30 }, (_, i) => ({ title: `Szokás ${i}` }));
+    expect(cleanHabitPicks(many, true)).toHaveLength(MAX_HABITS);
+    expect(cleanHabitPicks(many, true, true)).toHaveLength(30);
     const all = HABIT_KEYS.map(key => ({ key }));
     expect(cleanHabitPicks(all, false)).toHaveLength(3);
     expect(cleanHabitPicks(all, true)).toHaveLength(MAX_HABITS);

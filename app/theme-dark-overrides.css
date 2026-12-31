@@ -80,3 +80,6 @@ html[data-theme="dark"]:has(.app) .counter-tone--rose { --counter-tone: linear-g
 html[data-theme="dark"]:has(.app) .counter-tone--mint { --counter-tone: linear-gradient(#e6f9ef, #c3ecd7); }
 html[data-theme="dark"]:has(.app) .counter-tone--sky { --counter-tone: linear-gradient(#e6f3ff, #c5e0fb); }
 html[data-theme="dark"]:has(.app) .counter-tone--night { --counter-tone: linear-gradient(#3b2f63, #1f1838); color: #fff; }
+
+/* Dark words on the coral "new answer" label, as by day. */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .circle-picker-new { color: #2b0f0c; }
