@@ -314,6 +314,31 @@ export async function leaveCircle(userId: string, circleId: string): Promise<Act
   return result(userId);
 }
 
+/**
+ * The owner ends the circle for everyone. What people wrote stays theirs: every
+ * answer goes back to its author's own path, private again (the newer one stays
+ * if they answered in both places). Everything shared goes with the circle.
+ */
+export async function deleteCircle(userId: string, circleId: string): Promise<ActionResult> {
+  if ((await roleIn(userId, circleId)) !== "owner") return fail("not_member");
+  const db = getDb();
+  const rows = await db.select({ id: answers.id, userId: answers.userId, ref: answers.questionRef, updatedAt: answers.updatedAt }).from(answers).where(eq(answers.circleId, circleId));
+  if (rows.length) {
+    const own = await db.select({ id: answers.id, userId: answers.userId, ref: answers.questionRef, updatedAt: answers.updatedAt }).from(answers)
+      .where(and(isNull(answers.circleId), inArray(answers.userId, [...new Set(rows.map(r => r.userId))]), inArray(answers.questionRef, [...new Set(rows.map(r => r.ref))])));
+    const twin = (r: (typeof rows)[number]) => own.find(o => o.userId === r.userId && o.ref === r.ref);
+    const keep = rows.filter(r => { const o = twin(r); return !o || o.updatedAt < r.updatedAt; });
+    const older = keep.flatMap(r => twin(r)?.id ?? []);
+    if (older.length) await db.delete(answers).where(inArray(answers.id, older));
+    if (keep.length) {
+      await db.update(answers).set({ circleId: null, sharedAt: null }).where(inArray(answers.id, keep.map(r => r.id)));
+      await db.delete(answerReactions).where(inArray(answerReactions.answerId, keep.map(r => r.id)));
+    }
+  }
+  await db.delete(circles).where(eq(circles.id, circleId));
+  return result(userId);
+}
+
 /* ---------- Questions ---------- */
 
 async function canUseQuestion(userId: string, circleId: string, ref: QuestionRef) {

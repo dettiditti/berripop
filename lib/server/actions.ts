@@ -339,6 +339,12 @@ export async function leaveCircleAction(circleId: string): Promise<ActionResult>
   return service.leaveCircle(userId, circleId);
 }
 
+export async function deleteCircleAction(circleId: string): Promise<ActionResult> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false, error: "unauthorized" } as const;
+  return service.deleteCircle(userId, circleId);
+}
+
 export async function createQuestionAction(circleId: string, text: string, category: string, addToCircle: boolean): Promise<ActionResult<QuestionRef>> {
   const userId = await requireUserId();
   if (!userId) return { ok: false, error: "unauthorized" } as const;

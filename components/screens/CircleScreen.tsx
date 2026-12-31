@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Crown, Heart, Lock, LogOut, MessageCircle, Route, ShieldCheck, Trophy, UserMinus, UserPlus } from "lucide-react";
+import { Crown, Heart, Lock, LogOut, MessageCircle, Route, ShieldCheck, Trash2, Trophy, UserMinus, UserPlus } from "lucide-react";
 import { milestoneDefs } from "@/lib/domain/rules";
 import { useI18n } from "@/lib/i18n/client";
 import {
-  leaveCircleAction, removeMemberAction, renameCircleAction, switchCircleAction,
+  deleteCircleAction, leaveCircleAction, removeMemberAction, renameCircleAction, switchCircleAction,
 } from "@/lib/server/actions";
 import BerripopMascot from "../berripop/BerripopMascot";
 import Feed from "../Feed";
@@ -121,6 +121,15 @@ export default function CircleScreen({ view, run, notify, go, openQuestion, onIn
           ))}
         </ul>
         <div><NewCircleButton onClick={onNewCircle} /></div>
+        {isOwner && (
+          <Confirm
+            label={c.end}
+            icon={<Trash2 size={14} />}
+            question={t(circle.members.length > 1 ? c.endConfirm : c.endConfirmAlone, { name: circle.name })}
+            yes={c.endYes}
+            onConfirm={async () => { if (await run(deleteCircleAction(circle.id))) { notify(c.ended); go("home"); } }}
+          />
+        )}
         {!isOwner && (
           <Confirm
             label={c.leave}
