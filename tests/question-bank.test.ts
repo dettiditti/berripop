@@ -8,9 +8,9 @@ import { hu } from "../lib/i18n/dictionaries/hu";
 const qs = (d: typeof en) => d.content.questions as Record<string, { text: string; prompts: string[] }>;
 
 describe("question bank", () => {
-  it("has 133 questions with unique ids, text in both languages and no banned words", () => {
-    expect(bankQuestions).toHaveLength(133);
-    expect(new Set(bankQuestions.map(b => b.id)).size).toBe(133);
+  it("has 170 questions with unique ids, text in both languages and no banned words", () => {
+    expect(bankQuestions).toHaveLength(170);
+    expect(new Set(bankQuestions.map(b => b.id)).size).toBe(170);
     for (const b of bankQuestions) {
       for (const d of [hu, en]) expect(qs(d)[b.id]?.text, b.id).toBeTruthy();
       expect(qs(hu)[b.id].text).not.toMatch(/\b(mindig|soha|csak azért|trauma|toxikus|nárcisztikus)\b/i);
@@ -60,8 +60,11 @@ describe("question bank", () => {
 
   it("has couple and other circle-kind questions with text and two follow-ups in both languages", () => {
     expect(coupleQuestions).toHaveLength(15);
-    for (const kind of ["partner", "parent", "siblings", "friends", "family"] as const) expect(kindLevels[kind]!.map(x => x.length), kind).toEqual([5, 5, 5]);
-    expect(new Set(kindQuestions.map(x => x.id)).size).toBe(75);
+    for (const kind of ["partner", "parent", "siblings", "friends", "family"] as const) {
+      expect(kindLevels[kind]!.slice(0, 3).map(x => x.length), kind).toEqual([5, 5, 5]);
+      expect(kindLevels[kind], kind).toHaveLength(9);
+    }
+    expect(new Set(kindQuestions.map(x => x.id)).size).toBe(219);
     for (const q of kindQuestions) {
       expect(resolveQuestion(q.id, null), q.id).toBeTruthy();
       for (const d of [hu, en]) {

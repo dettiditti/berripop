@@ -119,7 +119,7 @@ describe("personal daily question", () => {
 
 describe("circle daily question", () => {
   it("only uses ⭕ questions and the circle's own", () => {
-    expect(circleDailyPool.length).toBe(24);
+    expect(circleDailyPool.length).toBe(61);
     const seen: SeenQuestion[] = [];
     for (let i = 0; i < 40; i++) {
       const date = addDays(day, i);
@@ -185,7 +185,14 @@ describe("circle questions by what the members are to each other", () => {
   });
 
   it("never goes deeper while nobody answers", () => {
-    for (const kind of kinds) for (const ref of run(kind, 200, false)) expect(levelOf(kind, ref), ref).toBeLessThanOrEqual(1);
+    for (const kind of kinds) for (const ref of run(kind, 200, false)) if (isKindQuestion(ref)) expect(levelOf(kind, ref) % 3, ref).toBe(1);
+  });
+
+  it("still brings new light questions when the circle answers rarely", () => {
+    for (const kind of kinds) {
+      const light = kindLevels[kind]!.filter((_, i) => i % 3 === 0).flat().length;
+      expect(new Set(run(kind, 60, false).filter(isKindQuestion).map(baseRef)).size, kind).toBe(light);
+    }
   });
 
   it("stays general without a kind and with \"other\"", () => {

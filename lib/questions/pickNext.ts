@@ -53,6 +53,8 @@ const LIGHT_DAYS = 6;
 const LIGHT_MIN = 3;
 /** A deeper level of the circle-kind questions opens after this many answers on the level before it. */
 export const KIND_LEVEL_ANSWERS = 2;
+/** The levels come in rounds of three: light, understanding, deeper. */
+export const KIND_DEPTHS = 3;
 
 /** Bank questions that may come as the member's own daily question. */
 export const personalDailyPool: BankQuestion[] = bankQuestions.filter(b =>
@@ -155,8 +157,9 @@ export function pickCircleQuestion(input: CirclePickInput): string {
   // only once the one before it was really answered. When none is open, a general one comes.
   const last = seen.filter(s => s.date < input.date).sort((a, b) => b.date.localeCompare(a.date))[0];
   if (kindRefs.length && !(last && kindRefs.includes(last.base))) {
-    const closed = levels.findIndex(level => level.filter(r => answeredBase.has(r)).length < KIND_LEVEL_ANSWERS);
-    const open = (closed < 0 ? levels : levels.slice(0, closed + 1))
+    const enough = (level: string[]) => level.filter(r => answeredBase.has(r)).length >= Math.min(KIND_LEVEL_ANSWERS, level.length);
+    // The light level of each round is always open, so a circle that answers rarely still gets new ones.
+    const open = levels.filter((_, i) => i % KIND_DEPTHS === 0 || enough(levels[i - 1]))
       .map(level => level.filter(r => !seen.some(s => s.base === r && within(s.date, input.date, FAMILY_DAYS))));
     const fresh = open.map(level => level.filter(r => !answeredBase.has(r) && !askedBase.has(r))).find(level => level.length);
     if (fresh) return pickOne(fresh, input.seed, input.date);

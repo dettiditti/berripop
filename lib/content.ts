@@ -130,14 +130,14 @@ export const coupleQuestions: Question[] = [
  * What a circle's shared daily question can be about once its members said what they are to each
  * other (circle_details.kind), in three depths that open one after the other (lib/questions/pickNext):
  * connecting (memories, likeness, appreciation), understanding (other views, roles, things unsaid)
- * and going deeper (needs, what to keep or change). Without a kind, or with "other", only the
+ * and going deeper (needs, what to keep or change); then the three depths again, twice. Without a kind, or with "other", only the
  * general questions come. These are exercises for talking, not a validated instrument.
  */
 const levels3 = (prefix: string, rows: [CategoryId, QuestTheme][]): Question[][] =>
   [0, 5, 10].map(from => rows.slice(from, from + 5).map(([category, theme], i) => l(`${prefix}${String(from + i + 1).padStart(2, "0")}`, category, theme)));
 const couple = (...ids: string[]) => ids.map(id => coupleQuestions.find(q => q.id === id)!);
 
-export const kindLevels: Partial<Record<CircleKind, Question[][]>> = {
+const firstLevels = {
   partner: [
     couple("p01", "p03", "p04", "p09", "p10"),
     couple("p02", "p06", "p11", "p13", "p14"),
@@ -164,10 +164,57 @@ export const kindLevels: Partial<Record<CircleKind, Question[][]>> = {
     ["listening", "connect"], ["needs", "feel"], ["boundaries", "grow"], ["emotions", "feel"], ["intentions", "grow"],
   ]),
 };
+
+/** Two more rounds of the same three depths, after the first fifteen of each kind. */
+const moreLevels: Record<keyof typeof firstLevels, Question[][]> = {
+  partner: [
+    [l("p16", "curiosity", "discover"), l("p17", "friendship", "connect"), l("p18", "gratitude", "connect"), l("p19", "playful", "recharge"), l("p20", "gratitude", "connect"), l("p21", "strengths", "grow"), l("p22", "needs", "feel")],
+    [l("p30", "understanding", "discover"), l("p31", "understanding", "discover"), l("p32", "needs", "feel"), l("p33", "understanding", "discover"), l("p34", "boundaries", "recharge"), l("p35", "communication", "connect"), l("p36", "confidence", "grow"), l("p37", "listening", "connect")],
+    [l("p45", "intentions", "grow"), l("p46", "intentions", "grow"), l("p47", "confidence", "grow"), l("p48", "intentions", "grow"), l("p49", "communication", "connect"), l("p50", "needs", "feel"), l("p51", "needs", "feel")],
+    [l("p23", "gratitude", "connect"), l("p24", "playful", "recharge"), l("p25", "friendship", "connect"), l("p26", "playful", "recharge"), l("p27", "strengths", "grow"), l("p28", "listening", "connect"), l("p29", "intentions", "grow")],
+    [l("p38", "communication", "connect"), l("p39", "understanding", "discover"), l("p40", "understanding", "discover"), l("p41", "communication", "connect"), l("p42", "needs", "feel"), l("p43", "communication", "connect"), l("p44", "emotions", "feel")],
+    [l("p52", "strengths", "grow"), l("p53", "curiosity", "discover"), l("p54", "needs", "feel"), l("p55", "communication", "connect"), l("p56", "listening", "connect"), l("p57", "curiosity", "discover")],
+  ],
+  parent: [
+    [l("kp16", "playful", "recharge"), l("kp17", "playful", "recharge"), l("kp18", "friendship", "connect"), l("kp19", "gratitude", "connect"), l("kp20", "curiosity", "discover"), l("kp21", "friendship", "connect"), l("kp22", "curiosity", "discover")],
+    [l("kp30", "understanding", "discover"), l("kp31", "needs", "feel"), l("kp32", "listening", "connect"), l("kp33", "understanding", "discover"), l("kp34", "boundaries", "recharge"), l("kp35", "understanding", "discover"), l("kp36", "understanding", "discover")],
+    [l("kp43", "intentions", "grow"), l("kp44", "communication", "connect"), l("kp45", "needs", "feel"), l("kp46", "listening", "connect"), l("kp47", "emotions", "feel"), l("kp48", "communication", "connect")],
+    [l("kp23", "gratitude", "connect"), l("kp24", "friendship", "connect"), l("kp25", "playful", "recharge"), l("kp26", "strengths", "grow"), l("kp27", "friendship", "connect"), l("kp28", "communication", "connect"), l("kp29", "listening", "connect")],
+    [l("kp37", "emotions", "feel"), l("kp38", "confidence", "grow"), l("kp39", "boundaries", "recharge"), l("kp40", "gratitude", "connect"), l("kp41", "communication", "connect"), l("kp42", "strengths", "grow")],
+    [l("kp49", "intentions", "grow"), l("kp50", "needs", "feel"), l("kp51", "gratitude", "connect"), l("kp52", "curiosity", "discover"), l("kp53", "communication", "connect")],
+  ],
+  siblings: [
+    [l("ks16", "playful", "recharge"), l("ks17", "playful", "recharge"), l("ks18", "strengths", "grow"), l("ks19", "playful", "recharge"), l("ks20", "curiosity", "discover")],
+    [l("ks25", "understanding", "discover"), l("ks26", "needs", "feel"), l("ks27", "understanding", "discover")],
+    [l("ks30", "communication", "connect"), l("ks31", "communication", "connect"), l("ks32", "intentions", "grow")],
+    [l("ks21", "understanding", "discover"), l("ks22", "friendship", "connect"), l("ks23", "gratitude", "connect"), l("ks24", "playful", "recharge")],
+    [l("ks28", "emotions", "feel"), l("ks29", "understanding", "discover")],
+    [l("ks33", "listening", "connect"), l("ks34", "intentions", "grow")],
+  ],
+  friends: [
+    [l("kb16", "playful", "recharge"), l("kb17", "playful", "recharge"), l("kb18", "playful", "recharge"), l("kb19", "friendship", "connect"), l("kb20", "friendship", "connect")],
+    [l("kb25", "understanding", "discover"), l("kb26", "communication", "connect"), l("kb27", "understanding", "discover"), l("kb28", "listening", "connect"), l("kb29", "understanding", "discover")],
+    [l("kb34", "intentions", "grow")],
+    [l("kb21", "gratitude", "connect"), l("kb22", "curiosity", "discover"), l("kb23", "listening", "connect"), l("kb24", "intentions", "grow")],
+    [l("kb30", "confidence", "grow"), l("kb31", "boundaries", "recharge"), l("kb32", "friendship", "connect"), l("kb33", "curiosity", "discover")],
+    [l("kb35", "boundaries", "recharge")],
+  ],
+  family: [
+    [l("kf16", "curiosity", "discover"), l("kf17", "friendship", "connect"), l("kf18", "gratitude", "connect"), l("kf19", "understanding", "discover"), l("kf20", "playful", "recharge"), l("kf21", "curiosity", "discover")],
+    [l("kf27", "understanding", "discover"), l("kf28", "understanding", "discover"), l("kf29", "gratitude", "connect"), l("kf30", "understanding", "discover")],
+    [l("kf34", "friendship", "connect"), l("kf35", "communication", "connect"), l("kf36", "confidence", "grow"), l("kf37", "intentions", "grow")],
+    [l("kf22", "playful", "recharge"), l("kf23", "strengths", "grow"), l("kf24", "strengths", "grow"), l("kf25", "gratitude", "connect"), l("kf26", "playful", "recharge")],
+    [l("kf31", "needs", "feel"), l("kf32", "curiosity", "discover"), l("kf33", "boundaries", "recharge")],
+    [l("kf38", "needs", "feel"), l("kf39", "communication", "connect"), l("kf40", "listening", "connect")],
+  ],
+};
+
+export const kindLevels: Partial<Record<CircleKind, Question[][]>> = Object.fromEntries(
+  (Object.keys(firstLevels) as (keyof typeof firstLevels)[]).map(k => [k, [...firstLevels[k], ...moreLevels[k]]]));
 export const kindQuestions: Question[] = Object.values(kindLevels).flat(2);
 
 const kindIds = new Set(kindQuestions.map(q => q.id));
-const deepIds = new Set(Object.values(kindLevels).flatMap(x => x[2]).map(q => q.id));
+const deepIds = new Set(Object.values(kindLevels).flatMap(x => x.filter((_, i) => i % 3 === 2).flat()).map(q => q.id));
 /** A question about what the members are to each other (also as a repeat, `p01:r2`). */
 export const isKindQuestion = (ref: string) => kindIds.has(baseRef(ref));
 /** One of the deepest of them: the member is reminded that sharing is up to them. */

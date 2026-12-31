@@ -1,5 +1,5 @@
 /**
- * The question bank (zz-kerdesrendszer-koncepcio.md, section 4): 133 questions in 9 themes.
+ * The question bank (zz-kerdesrendszer-koncepcio.md, section 4, plus 37 added later): 170 questions in 9 themes.
  * Text lives in the dictionaries (lib/i18n/dictionaries/bank), keyed by these ids.
  * Generated from the reviewed concept; edit there first, then here.
  */
@@ -169,6 +169,44 @@ export const bankQuestions: BankQuestion[] = [
   q("I3.2", 2, { circleSafe: true, resource: true, family: "hard-day" }),
   q("I4.1", 1, { circleSafe: true, resource: true }),
   q("I4.2", 2, { circleSafe: true, resource: true }),
+  // Added on 31 Dec 2026: general questions for circles (and members on their own).
+  q("A1.8", 1, { circleSafe: true, resource: true }),
+  q("I3.3", 1, { circleSafe: true, resource: true }),
+  q("I3.4", 1, { circleSafe: true, resource: true }),
+  q("B1.5", 1, { circleSafe: true }),
+  q("I2.4", 1, { circleSafe: true, resource: true }),
+  q("G4.6", 1, { circleSafe: true, resource: true }),
+  q("I2.5", 1, { circleSafe: true, resource: true }),
+  q("B1.6", 1, { circleSafe: true }),
+  q("I2.6", 1, { circleSafe: true, resource: true }),
+  q("I2.7", 1, { circleSafe: true, resource: true }),
+  q("G4.7", 1, { circleSafe: true, resource: true }),
+  q("I2.8", 1, { circleSafe: true, resource: true }),
+  q("G4.8", 1, { circleSafe: true, resource: true }),
+  q("E1.5", 1, { circleSafe: true }),
+  q("E1.6", 1, { circleSafe: true }),
+  q("I4.3", 1, { circleSafe: true, resource: true }),
+  q("B1.7", 1, { circleSafe: true }),
+  q("H1.6", 1, { circleSafe: true }),
+  q("B4.3", 1, { circleSafe: true }),
+  q("I3.5", 1, { circleSafe: true, resource: true }),
+  q("E1.7", 1, { circleSafe: true }),
+  q("D2.6", 2, { circleSafe: true }),
+  q("E4.5", 2, { circleSafe: true }),
+  q("B1.8", 2, { circleSafe: true }),
+  q("B3.4", 2, { circleSafe: true }),
+  q("E1.8", 2, { circleSafe: true }),
+  q("E3.4", 2, { circleSafe: true }),
+  q("D2.7", 2, { circleSafe: true }),
+  q("D4.5", 2, { circleSafe: true }),
+  q("D2.8", 2, { circleSafe: true }),
+  q("E2.5", 2, { circleSafe: true }),
+  q("H4.3", 2, { circleSafe: true }),
+  q("H1.7", 2, { circleSafe: true }),
+  q("H1.8", 2, { circleSafe: true }),
+  q("C1.5", 2, { circleSafe: true }),
+  q("I2.9", 2, { circleSafe: true, resource: true }),
+  q("H1.9", 2, { circleSafe: true }),
 ];
 
 /** The question a repeat stands for: `A1.3:r2` → `A1.3` (a repeat keeps the old answer and gets a new one). */
