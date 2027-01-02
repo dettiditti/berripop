@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, CalendarHeart, Check, Clock, Compass, HeartHandshake, Lock, NotebookPen, Sparkles, Sprout, UserPlus, Users } from "lucide-react";
+import { ArrowRight, CalendarHeart, Check, Clock, Compass, HeartHandshake, Lightbulb, Lock, NotebookPen, Sparkles, Sprout, UserPlus, Users } from "lucide-react";
 import { chapterNodes, chapterOf, journeyNodes } from "@/lib/content";
 import { berripopSays, type MessageKey } from "@/lib/berripop-messages";
 import { pathStartsToday, recommendNext } from "@/lib/domain/next";
@@ -296,7 +296,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
           <CalmButton from="home" tile />
           <button type="button" className="card home-tool lift" onClick={() => go("journal")}><NotebookPen size={20} aria-hidden /> {td.choiceJournal}</button>
           <button type="button" className="card home-tool lift" onClick={() => go("goals")}><Sprout size={20} aria-hidden /> {d.navigation.goals}</button>
-          <button type="button" className="card home-tool lift" onClick={() => go("explore")}><Compass size={20} aria-hidden /> {d.navigation.explore}</button>
+          <button type="button" className="card home-tool lift" onClick={() => go("self")}><Lightbulb size={20} aria-hidden /> {d.navigation.self}</button>
         </nav>
       </section>
 

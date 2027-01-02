@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, LogOut, Sparkles } from "lucide-react";
+import { ArrowRight, LogOut, Settings, Shield, Sparkles } from "lucide-react";
 import { useClerk } from "@clerk/nextjs";
 import { XP_RULES } from "@/lib/content";
 import { achievementDefs, SHARED_XP } from "@/lib/domain/rules";
@@ -48,6 +49,11 @@ export default function ProfileScreen({ onInvite, view, run, notify, go, milesto
       </header>
 
       <BerriKnows open={berriKnowsOpen} onOpenChange={open => setBerriKnowsOpen?.(open)} go={go} notify={notify} relationshipEnabled={relationshipEnabled} />
+
+      <nav className="card card--tight self-rows" aria-label={d.account.settings}>
+        <Link className="self-row" href="/settings"><span className="self-row-icon" aria-hidden><Settings size={20} /></span><span><strong>{d.account.settings}</strong></span><ArrowRight size={17} aria-hidden /></Link>
+        <Link className="self-row" href="/privacy"><span className="self-row-icon" aria-hidden><Shield size={20} /></span><span><strong>{d.account.privacy}</strong></span><ArrowRight size={17} aria-hidden /></Link>
+      </nav>
 
       <LanguageSelector onChanged={notify} persist />
 

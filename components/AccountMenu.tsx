@@ -6,8 +6,11 @@ import { useClerk, useUser } from "@clerk/nextjs";
 import { CreditCard, LogOut, Settings, Shield } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 
-/** Account menu for signed-in pages: settings, subscription, privacy and sign-out (Clerk). */
-export default function AccountMenu() {
+/**
+ * Account menu for signed-in pages: settings, subscription, privacy and sign-out (Clerk).
+ * In the app itself the same button opens the Profile, where all of these are.
+ */
+export default function AccountMenu({ onProfile, active = false }: { onProfile?: () => void; active?: boolean }) {
   const { d } = useI18n();
   const a = d.account;
   const { signOut } = useClerk();
@@ -25,6 +28,16 @@ export default function AccountMenu() {
   }, [open]);
 
   const initial = (user?.firstName || user?.primaryEmailAddress?.emailAddress || "?").slice(0, 1).toUpperCase();
+
+  if (onProfile) {
+    return (
+      <div className="account-menu">
+        <button type="button" className={`account-menu-btn ${active ? "is-active" : ""}`} aria-current={active ? "page" : undefined} aria-label={d.navigation.profile} onClick={onProfile}>
+          <span aria-hidden>{initial}</span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="account-menu" ref={ref}>

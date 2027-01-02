@@ -1094,3 +1094,29 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-tone--mint {
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-tone--sky { --counter-tone: linear-gradient(#17212b, #0b1c2c) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-tone--night { --counter-tone: linear-gradient(#453a6f, #3d375a) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-tone--night.counter-tone { color: #ffffff }
+@media (max-width: 899px) {
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .app-nav-item.is-parent { color: var(--tone-text) } }
+@media (max-width: 899px) {
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .app-nav-item.is-parent .app-nav-icon { background: var(--tone-soft); color: var(--tone-text) } }
+@media (max-width: 899px) {
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .app .app-nav-item.is-parent .app-nav-icon { background: rgba(38, 33, 46, 0.9); box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.6) } }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .account-menu-btn.is-active { outline: 3px solid var(--lavender-line); outline-offset: 2px }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .path-goals-link > span { border-radius: 13px; background: var(--mint-soft); color: var(--mint-text) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .path-goals-link > svg, html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-row > svg { color: var(--muted) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test { border-radius: 26px; color: var(--ink); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test small { color: var(--ink-2) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--love { background: linear-gradient(160deg, #2c120a, #201c29) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--attach { background: linear-gradient(160deg, #1b112e, #231a2b) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-free { background: var(--mint-soft); color: var(--mint-text) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-done { color: var(--purple-text) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-snap { border-radius: 26px; color: #ffffff; background: linear-gradient(120deg, #5b36cf, #8450e0); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme { border-radius: 20px; background: #26212e; color: var(--ink); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme svg { color: var(--purple-text) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--discover { background: #281f02 }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--feel { background: #2b1711 }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--connect { background: #14212b }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--recharge { background: #0d241a }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--grow { background: #1f192c }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-row { color: var(--ink) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-row + .self-row { border-top: 1px solid var(--line) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-row-icon { border-radius: 14px; background: var(--lavender); color: var(--purple-text) }

@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Bookmark, Check, Lock, Plus, Users } from "lucide-react";
+import { ArrowLeft, Bookmark, Check, Lock, Plus, Users } from "lucide-react";
 import { categoryTone, coupleQuestions, libraryQuestions, questThemes } from "@/lib/content";
 import type { QuestionRef } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
 import { questionText } from "@/lib/i18n/content";
 import { toggleSavedAction } from "@/lib/server/actions";
+import { SELF_COPY, type ExploreStart } from "@/lib/selfScreen";
 import type { QuestTheme } from "@/lib/types";
 import BerripopMascot from "../berripop/BerripopMascot";
 import ThemeGlyph from "../world/ThemeGlyph";
@@ -17,12 +18,12 @@ const coupleIds = new Set(coupleQuestions.map(x => x.id));
 
 type TabId = "browse" | "circle" | "saved" | "mine";
 
-export default function ExploreScreen({ view, run, openQuestion, onCompose }: ScreenProps & { onCompose: () => void }) {
-  const { d, plural, relativeDay } = useI18n();
+export default function ExploreScreen({ view, run, go, openQuestion, onCompose, start }: ScreenProps & { onCompose: () => void; start?: ExploreStart | null }) {
+  const { d, locale, plural, relativeDay } = useI18n();
   const e = d.questions.explore;
   const q = d.qa;
-  const [tab, setTab] = useState<TabId>("browse");
-  const [theme, setTheme] = useState<Filter>("all");
+  const [tab, setTab] = useState<TabId>(start?.tab ?? "browse");
+  const [theme, setTheme] = useState<Filter>(questThemes.find(x => x === start?.theme) ?? "all");
   const { circle } = view;
 
   const customRefs = circle?.customQuestions.map(c => c.ref) ?? [];
@@ -39,6 +40,7 @@ export default function ExploreScreen({ view, run, openQuestion, onCompose }: Sc
 
   return (
     <div className="stack">
+      <button type="button" className="btn btn--text self-back" onClick={() => go("self")}><ArrowLeft size={16} /> {SELF_COPY[locale === "en" ? "en" : "hu"].back}</button>
       <header className="page-head">
         <div>
           <span className="eyebrow">{e.eyebrow}</span>

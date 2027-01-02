@@ -64,6 +64,10 @@ export default function JourneyScreen({ view, run, notify, go, startQuest, openQ
         </div>
       </header>
 
+      <button type="button" className="card card--tight path-goals-link lift" onClick={() => go("goals")}>
+        <span aria-hidden><Sprout size={20} /></span> <strong>{d.navigation.goals}</strong> <ArrowRight size={17} aria-hidden />
+      </button>
+
       {circle && goalJourney && (
         <div className="segmented" role="tablist" aria-label={j.title}>
           {(["own", "shared"] as const).map(m => (

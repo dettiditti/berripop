@@ -7,6 +7,7 @@ import { clearMini, prefillFromMini, readMini } from "@/lib/relationship/miniTes
 import { ATTACHMENT_ITEMS, dailyQuestionIndex } from "@/lib/relationship/scoring";
 import type { Likert, RelationshipState } from "@/lib/relationship/types";
 import { deleteAllRelationshipAction, getRelationshipStateAction } from "@/lib/server/actions";
+import { firstView, type RelStart, type RelView as View } from "@/lib/selfScreen";
 import { BerriStill } from "../berripop/BerriVideo";
 import type { ScreenProps } from "../screens/types";
 import { AttachmentQuiz, LoveLanguageQuiz } from "./Quizzes";
@@ -17,14 +18,12 @@ import Translator from "./Translator";
 import Growth from "./Growth";
 import { PremiumBadge, RelContext, RelationshipPaywall, trackOnce, useRel, useRelCopy, type RelCtx } from "./shared";
 
-type View = "home" | "love" | "loveQuiz" | "attach" | "attachQuiz" | "trigger" | "translator" | "growth" | "snap" | "snapQuiz" | "snapSafety";
-
 /**
  * Kapcsolati világ: two free self-discovery tests with result cards, a daily
  * question, and the Premium layer (detailed analyses, AI reflection, trigger
  * map, translator) shown with real previews and contextual paywalls.
  */
-export default function RelationshipScreen({ go, notify, writeInJournal, view: app }: ScreenProps) {
+export default function RelationshipScreen({ go, notify, writeInJournal, view: app, start }: ScreenProps & { start?: RelStart | null }) {
   const c = useRelCopy();
   const [state, setState] = useState<RelationshipState | null>(null);
   const [failed, setFailed] = useState(false);
@@ -45,7 +44,7 @@ export default function RelationshipScreen({ go, notify, writeInJournal, view: a
     const l = c.loading;
     return (
       <div className="stack">
-        <button type="button" className="btn btn--text world-back" onClick={() => go("home")}><ArrowLeft size={16} /> {c.back}</button>
+        <button type="button" className="btn btn--text world-back" onClick={() => go("self")}><ArrowLeft size={16} /> {c.back}</button>
         {failed ? (
           <div className="card empty rel-loading" role="alert">
             <BerriStill pose="care" className="rel-empty-berri" />
@@ -68,20 +67,22 @@ export default function RelationshipScreen({ go, notify, writeInJournal, view: a
       </div>
     );
   }
-  return <RelationshipWorld initial={state} goToday={() => go("home")} notify={notify} writeInJournal={writeInJournal} today={app.today} />;
+  return <RelationshipWorld initial={state} onExit={() => go("self")} start={start} notify={notify} writeInJournal={writeInJournal} today={app.today} />;
 }
 
 /** The module itself, from a loaded state (also used by the local design preview with sample data). */
-export function RelationshipWorld({ initial, goToday, notify, writeInJournal, today }: {
-  initial: RelationshipState; goToday: () => void; notify: (m: string) => void; writeInJournal: (s: string) => void; today: string;
+export function RelationshipWorld({ initial, onExit, start = null, notify, writeInJournal, today }: {
+  /** `start`: opened straight at one test or tool, whose way back leaves the module. */
+  initial: RelationshipState; onExit: () => void; start?: RelStart | null; notify: (m: string) => void; writeInJournal: (s: string) => void; today: string;
 }) {
   const c = useRelCopy();
   const [state, setState] = useState(initial);
-  const [view, setView] = useState<View>("home");
-  const [paywall, setPaywall] = useState<PremiumFeature | null>(null);
+  const [view, setView] = useState<View>(() => firstView(start, initial));
+  // The snapshot cannot be peeked into: without Premium its card opens the offer, and closing it leads back.
+  const [paywall, setPaywall] = useState<PremiumFeature | null>(start === "snap" && initial.snapshotEnabled && !initial.premium && !initial.snapshot ? "snapshot" : null);
   const show = useCallback((v: View) => { setView(v); window.scrollTo({ top: 0 }); }, []);
   const ctx = useMemo<RelCtx>(() => ({ state, setState, paywall: f => setPaywall(f), notify }), [state, notify]);
-  const home = () => show("home");
+  const home = () => (start ? onExit() : show("home"));
   // Just finished: the safety card opens in full once; on later visits it stays folded.
   const [snapFresh, setSnapFresh] = useState(false);
   const snapDone = () => { setSnapFresh(true); show("snap"); };
@@ -89,7 +90,7 @@ export function RelationshipWorld({ initial, goToday, notify, writeInJournal, to
   const [prefill, setPrefill] = useState<Likert[] | undefined>(undefined);
   useEffect(() => {
     const mini = readMini();
-    if (!mini) return;
+    if (!mini || (start && start !== "attach")) return;
     if (initial.attachment) return clearMini();
     setPrefill(prefillFromMini(mini, ATTACHMENT_ITEMS.length));
     setView("attachQuiz");
@@ -98,7 +99,7 @@ export function RelationshipWorld({ initial, goToday, notify, writeInJournal, to
   return (
     <RelContext.Provider value={ctx}>
       <div className="rel-world">
-        {view === "home" && <Home onOpen={show} goToday={goToday} writeInJournal={writeInJournal} today={today} />}
+        {view === "home" && <Home onOpen={show} onExit={onExit} writeInJournal={writeInJournal} today={today} />}
         {view === "loveQuiz" && <LoveLanguageQuiz onBack={home} onDone={() => show("love")} />}
         {view === "attachQuiz" && <AttachmentQuiz key={prefill ? "mini" : "full"} prefill={prefill} onBack={home} onDone={() => { setPrefill(undefined); show("attach"); }} />}
         {view === "love" && (state.loveLanguage ? <LoveLanguageResultView record={state.loveLanguage} onBack={home} onRetake={() => show("loveQuiz")} /> : <LoveLanguageQuiz onBack={home} onDone={() => show("love")} />)}
@@ -117,12 +118,12 @@ export function RelationshipWorld({ initial, goToday, notify, writeInJournal, to
         )}
         {view === "growth" && <Growth onBack={home} writeInJournal={writeInJournal} onTrigger={() => show("trigger")} />}
       </div>
-      {paywall && (!state.premium || state.teaser) && <RelationshipPaywall feature={paywall} onClose={() => setPaywall(null)} />}
+      {paywall && (!state.premium || state.teaser) && <RelationshipPaywall feature={paywall} onClose={() => { setPaywall(null); if (start === "snap" && view === "home") onExit(); }} />}
     </RelContext.Provider>
   );
 }
 
-function Home({ onOpen, goToday, writeInJournal, today }: { onOpen: (v: View) => void; goToday: () => void; writeInJournal: (s: string) => void; today: string }) {
+function Home({ onOpen, onExit, writeInJournal, today }: { onOpen: (v: View) => void; onExit: () => void; writeInJournal: (s: string) => void; today: string }) {
   const c = useRelCopy();
   const { state, setState, notify } = useRel();
   const question = c.daily.questions[dailyQuestionIndex(today, c.daily.questions.length)];
@@ -131,7 +132,7 @@ function Home({ onOpen, goToday, writeInJournal, today }: { onOpen: (v: View) =>
 
   return (
     <div className="stack">
-      <button type="button" className="btn btn--text world-back" onClick={goToday}><ArrowLeft size={16} /> {c.back}</button>
+      <button type="button" className="btn btn--text world-back" onClick={onExit}><ArrowLeft size={16} /> {c.back}</button>
       <header className="rel-head">
         <div>
           <span className="eyebrow"><HeartHandshake size={13} /> {c.name}</span>

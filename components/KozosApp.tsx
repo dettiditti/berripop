@@ -65,6 +65,8 @@ import ProfileScreen from "./screens/ProfileScreen";
 import CircleSetup from "./CircleSetup";
 import NewCircle from "./circle/NewCircle";
 import GoalsScreen from "./screens/GoalsScreen";
+import SelfScreen from "./screens/SelfScreen";
+import type { ExploreStart, RelStart } from "@/lib/selfScreen";
 import type { JourneyMode } from "./screens/types";
 import { useRun } from "./useRun";
 import Celebration, { type CelebrationItem } from "./Celebration";
@@ -177,6 +179,9 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     const wanted = new URLSearchParams(window.location.search).get("tab");
     return TABS.find(x => x === wanted) ?? "home";
   });
+  // What a card on Önismeret opens inside the relationship module or the question bank (null: their own first screen).
+  const [relStart, setRelStart] = useState<RelStart | null>(null);
+  const [exploreStart, setExploreStart] = useState<ExploreStart | null>(null);
   const [quest, setQuest] = useState<ActiveQuest | null>(null);
   const [detail, setDetail] = useState<QuestionRef | null>(null);
   const [reward, setReward] = useState<RewardDTO | null>(null);
@@ -485,6 +490,8 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
 
   const go = useCallback((next: Tab) => {
     if (next !== "journal") { setStarter(null); setReflectRequest(null); }
+    setRelStart(null);
+    setExploreStart(null);
     setTab(next);
     window.scrollTo({ top: 0 });
     // Steps and journal entries earn XP outside the snapshot: pick it up when moving on.
@@ -650,21 +657,28 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     <OfferContext.Provider value={offerRules}>
     <NotesLayer openRequest={noteRequest} onAlone={openInvite} circle={circle ?? null} account={snapshot.account} notify={notify} hold={askReminder || startOffer || !!quest || !!reward || !!nextCelebration || composerOpen || !!inviteOpen || newCircle}>
     <div className={`app${winter ? " app--winter" : ""}`}>
-      <BottomNavigation active={tab} onChange={go} hidden={relationshipEnabled ? [] : ["relationship"]} />
-      <div className="app-topbar"><AccountMenu /></div>
+      <BottomNavigation active={tab} onChange={go} />
+      <div className="app-topbar"><AccountMenu onProfile={() => go("profile")} active={tab === "profile"} /></div>
       <main className="screen" key={tab}>
         {tab === "home" && <HomeScreen {...screenProps} />}
         {tab === "goals" && (
           <GoalsScreen
-            account={snapshot.account} assessment={assessment} onAssessment={setAssessment} onResume={() => setAssessing(true)}
+            go={go} account={snapshot.account} assessment={assessment} onAssessment={setAssessment} onResume={() => setAssessing(true)}
             journal={journal} run={run} notify={notify} onWrite={writeInJournal} onFeedback={askFeedback} onTogether={() => go("circle")}
           />
         )}
         {tab === "journal" && <JournalGate><JournalScreen reload={journalRound} account={snapshot.account} today={view.today} notify={notify} starter={starter} reflectRequest={reflectRequest} onJournalState={setJournal} onOpenBerriKnows={() => { setBerriKnowsOpen(true); setTab("profile"); window.scrollTo({ top: 0 }); }} /></JournalGate>}
         {tab === "journey" && <JourneyScreen {...screenProps} />}
         {tab === "world" && <InnerWorldScreen {...screenProps} />}
-        {tab === "relationship" && (relationshipEnabled ? <RelationshipScreen {...screenProps} /> : <HomeScreen {...screenProps} />)}
-        {tab === "explore" && <ExploreScreen {...screenProps} onCompose={() => setComposerOpen(true)} />}
+        {tab === "self" && (
+          <SelfScreen
+            view={view} go={go} relationshipEnabled={relationshipEnabled}
+            openRelationship={start => { go("relationship"); setRelStart(start); }}
+            openQuestions={start => { go("explore"); setExploreStart(start); }}
+          />
+        )}
+        {tab === "relationship" && (relationshipEnabled ? <RelationshipScreen {...screenProps} start={relStart} /> : <HomeScreen {...screenProps} />)}
+        {tab === "explore" && <ExploreScreen {...screenProps} start={exploreStart} onCompose={() => setComposerOpen(true)} />}
         {tab === "circle" && (circle ? <CircleScreen {...screenProps} /> : <TogetherSetup onInvite={() => setInviteOpen("home")} onSnapshot={s => { setSnapshot(s); setTab("circle"); }} />)}
         {tab === "profile" && <ProfileScreen {...screenProps} />}
       </main>
