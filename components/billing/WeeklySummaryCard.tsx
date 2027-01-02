@@ -8,7 +8,7 @@ import { useAiConsent } from "../AiConsent";
 import { weeklySummaryAction } from "@/lib/server/actions";
 import UpgradePrompt from "./UpgradePrompt";
 
-/** Premium weekly summary of the member's own answers. Free members see a dismissible suggestion. */
+/** Premium weekly summary of the member's own answers. Free members see what it is and how to get it, once they open its row on Profil. */
 export default function WeeklySummaryCard({ account, circleId, notify }: { account: AccountDTO; circleId: string | null; notify: (m: string) => void }) {
   const { d, t, date } = useI18n();
   const withAiConsent = useAiConsent();
@@ -31,7 +31,7 @@ export default function WeeklySummaryCard({ account, circleId, notify }: { accou
     else notify(a.unavailable);
   }
 
-  if (!premium) return <UpgradePrompt kind="summary" />;
+  if (!premium) return <><p className="muted">{a.summaryBody}</p><UpgradePrompt kind="summary" force /></>;
 
   return (
     <section className="card summary-card" aria-labelledby="summary-title">

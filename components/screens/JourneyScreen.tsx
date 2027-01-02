@@ -8,6 +8,7 @@ import { HOME_COPY } from "@/lib/homeLayout";
 import { useI18n } from "@/lib/i18n/client";
 import { questionText, weekText, stopTitle } from "@/lib/i18n/content";
 import { goalNodes, goalQuestion, goalRef } from "@/lib/journey/goal";
+import { openFold } from "@/lib/openFold";
 import { currentWeek, openWeeks, TRAIL_COPY } from "@/lib/journey/trail";
 import AchievementBadge from "../AchievementBadge";
 import CirclePicker from "../circle/CirclePicker";
@@ -194,7 +195,7 @@ export default function JourneyScreen({ view, run, notify, go, startQuest, openQ
               <AchievementBadge def={view.nextAchievement.def} unlocked={false} current={view.nextAchievement.current} />
             </div>
           )}
-          <button type="button" className="self-row path-badges" onClick={() => go("profile")}>
+          <button type="button" className="self-row path-badges" onClick={() => { go("profile"); openFold("profile-badges"); }}>
             <span className="self-row-icon" aria-hidden><Trophy size={20} /></span>
             <span><strong>{c.badges}</strong><small className="muted">{c.badgesSub}</small></span>
             <ArrowRight size={17} aria-hidden />

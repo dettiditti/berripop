@@ -3901,3 +3901,34 @@ details > .first-steps-head::-webkit-details-marker { display: none; }
 details > .first-steps-head::after { content: ""; position: absolute; right: 6px; top: 50%; width: 9px; height: 9px; border: solid var(--muted); border-width: 0 2.5px 2.5px 0; transform: translateY(-70%) rotate(45deg); }
 details[open] > .first-steps-head::after { transform: translateY(-20%) rotate(225deg); }
 details.path-card > * + * { margin-top: 10px; }
+
+/* Rows that open their card in place (Együtt, Profil). */
+.fold + .self-row, .self-row + .fold, .fold + .fold { border-top: 1px solid var(--line); }
+.fold { scroll-margin-top: 16px; }
+.fold:has(> .fold-body--live:empty) { display: none; }
+.row-group:not(:has(.self-rows > .self-row, .self-rows > .fold > .fold-body:not(.fold-body--live:empty))) { display: none; }
+.self-rows > .fold:first-child:has(> .fold-body--live:empty) + * { border-top: 0; }
+.fold > summary { cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary > svg { color: var(--muted); flex: none; transition: transform 0.2s ease; }
+.fold[open] > summary > svg { transform: rotate(180deg); }
+.fold-body { display: flex; flex-direction: column; gap: 14px; padding: 6px 0 16px; }
+.fold-body > .card, .fold-body > .circle-setup { padding: 0; border: 0; background: none; box-shadow: none; }
+.fold-body > .card > h2:first-child, .fold-body > .note-box > .section-head { display: none; }
+.fold-body > .principles { grid-template-columns: 1fr; }
+.row-tone-coral { background: #ffe6df; color: #b23c20; }
+.row-tone-mint { background: #dcf7ea; color: #0b5d43; }
+.row-tone-sun { background: #fff3cf; color: #8a5a00; }
+.row-tone-sky { background: #e1f1ff; color: #1f5f96; }
+.row-tone-grey { background: #f3f0f8; color: #6a6180; }
+.together-hero {
+  display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 28px;
+  background: linear-gradient(170deg, #ffd3c6, #ffeed9 55%, #ffffff); box-shadow: 0 12px 30px rgba(200, 90, 60, 0.12);
+}
+.together-hero h2 { font-size: 24px; line-height: 1.25; }
+.together-hero p { color: var(--ink-2); font-weight: 700; }
+.together-pair { align-self: center; }
+.together-hero--alone { align-items: center; text-align: center; }
+.together-berri { width: 112px; height: 112px; object-fit: contain; }
+.profile-title { display: flex; align-items: center; gap: 8px; }
+.profile-title h1 { min-width: 0; overflow-wrap: anywhere; font-size: 28px; }

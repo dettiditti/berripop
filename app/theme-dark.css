@@ -1106,3 +1106,14 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .trail-trophy.is-done
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .progress-card .journey-summary { border-top: 1px solid var(--line) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .path-badges { border-top: 1px solid var(--line) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) details > .first-steps-head::after { border: solid var(--muted); border-width: 0 2.5px 2.5px 0 }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .fold + .self-row, html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-row + .fold, html[data-theme="dark"]:has(.app, .splash, .settings-page) .fold + .fold { border-top: 1px solid var(--line) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-rows > .fold:first-child:has(> .fold-body--live:empty) + * { border-top: 0 }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .fold > summary > svg { color: var(--muted) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .fold-body > .card, html[data-theme="dark"]:has(.app, .splash, .settings-page) .fold-body > .circle-setup { border: 0; background: none; box-shadow: none }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .row-tone-coral { background: #2b1a16; color: #ffa38a }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .row-tone-mint { background: #11241c; color: #9be4c4 }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .row-tone-sun { background: #282009; color: #f0bb73 }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .row-tone-sky { background: #15212b; color: #91d0ff }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .row-tone-grey { background: #221e2b; color: #c8bee1 }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .together-hero { border-radius: 28px; background: linear-gradient(170deg, #2c140d, #221e2a 55%, #26212e); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .together-hero p { color: var(--ink-2) }

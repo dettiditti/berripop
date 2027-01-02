@@ -7,6 +7,7 @@ import { journeyNodes } from "@/lib/content";
 import { currentWeek, openWeeks, startMode, TRAIL_HEIGHT, trailPoint } from "@/lib/journey/trail";
 import { PARENT_TAB, TABS } from "@/lib/menu";
 import type { RelationshipState } from "@/lib/relationship/types";
+import { dailyState, nameList, PROFILE_COPY, TOGETHER_COPY } from "@/lib/togetherScreen";
 import { firstView, SELF_COPY } from "@/lib/selfScreen";
 
 const nav = readFileSync("components/BottomNavigation.tsx", "utf8");
@@ -73,5 +74,32 @@ describe("Utam's trail", () => {
 
   it("opens on the circle's side only when the member has no journey of their own", () => {
     expect([startMode(false, false), startMode(false, true), startMode(true, false), startMode(true, true)]).toEqual(["own", "own", "shared", "own"]);
+  });
+});
+
+describe("Együtt and Profil", () => {
+  it("says where today's shared question stands", () => {
+    expect(dailyState("me", [])).toBe("answer");
+    expect(dailyState("me", ["you"])).toBe("answer");
+    expect(dailyState("me", ["me"])).toBe("wait");
+    expect(dailyState("me", ["me", "you"])).toBe("read");
+  });
+
+  it("lists names naturally", () => {
+    expect(nameList([], "és")).toBe("");
+    expect(nameList(["Bence"], "és")).toBe("Bence");
+    expect(nameList(["Bence", "Anna", "Kata"], "és")).toBe("Bence, Anna és Kata");
+  });
+
+  it("has the same words in both languages", () => {
+    expect(Object.keys(TOGETHER_COPY.en)).toEqual(Object.keys(TOGETHER_COPY.hu));
+    expect(Object.keys(PROFILE_COPY.en)).toEqual(Object.keys(PROFILE_COPY.hu));
+  });
+
+  it("keeps every card of the two screens", () => {
+    const profile = readFileSync("components/screens/ProfileScreen.tsx", "utf8");
+    for (const card of ["BerriKnows", "LanguageSelector", "SubscriptionCard", "WeeklySummaryCard", "NoteBox", "OwnCountersCard", "LockCard", "IconCard", "XPProgress", "StreakIndicator", "MilestonesSection", "AchievementBadge"]) expect(profile, card).toContain(`<${card}`);
+    const circle = readFileSync("components/screens/CircleScreen.tsx", "utf8");
+    for (const part of ["<CirclePicker", "<TogetherCard", "<Feed", "onInvite", "onNewCircle", "removeMemberAction(", "renameCircleAction(", "switchCircleAction(", "deleteCircleAction(", "leaveCircleAction(", "principles"]) expect(circle, part).toContain(part);
   });
 });

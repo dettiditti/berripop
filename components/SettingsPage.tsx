@@ -129,14 +129,15 @@ export default function SettingsPage() {
 
             <AboutYouCard notify={notify} />
 
+            <div id="look" className="settings-anchor"><ThemeSelector onChanged={notify} /></div>
             <SceneCard initial={snapshot.me.scene} seed={snapshot.berriGrowth?.stage === "seed"} notify={notify} />
 
             <LanguageSelector persist onChanged={notify} />
 
-            <ThemeSelector onChanged={notify} />
-
-            <ReminderCard notify={notify} />
-            <EmailReminderCard notify={notify} />
+            <div id="reminders" className="settings-anchor stack">
+              <ReminderCard notify={notify} />
+              <EmailReminderCard notify={notify} />
+            </div>
 
             <AiConsentCard notify={notify} />
 

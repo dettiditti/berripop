@@ -14,6 +14,7 @@ import { getRelationshipStateAction, trackAction } from "@/lib/server/actions";
 import { goalRef } from "@/lib/journey/goal";
 import type { Meal } from "@/lib/berriHunger";
 import { prefersReducedMotion } from "@/lib/motion";
+import { openFold } from "@/lib/openFold";
 import AdventCard from "../AdventCard";
 import BerriGrowth from "../world/BerriGrowth";
 import UpgradePrompt from "../billing/UpgradePrompt";
@@ -110,7 +111,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
   const openChest = (from = "home") => {
     void trackAction("chest_opened", from).catch(() => {});
     go("world");
-    scrollToId("chest");
+    openFold("chest");
   };
   const feed = (meal: Meal) => {
     if (meal === "checkin") return toCheckin();
@@ -291,17 +292,6 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       <HomeCards memberId={view.me.id} relationshipEnabled={relationshipEnabled} openRelationship={openRelationship} openQuestions={openQuestions} />
     </div>
   );
-}
-
-/** Brings a part of the screen just opened into view, once it is there. */
-function scrollToId(id: string) {
-  let tries = 0;
-  const find = () => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
-    else if (++tries < 20) window.requestAnimationFrame(find);
-  };
-  window.requestAnimationFrame(find);
 }
 
 /**

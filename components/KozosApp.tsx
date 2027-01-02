@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { UserPlus } from "lucide-react";
 import { isKindQuestion, journeyNodes, XP_RULES } from "@/lib/content";
 import type { AnswerContext, QuestionRef, RewardDTO, Snapshot } from "@/lib/domain/types";
 import { assessmentOpen } from "@/lib/domain/next";
@@ -29,7 +28,6 @@ import StartOffer, { startOfferDue } from "./billing/StartOffer";
 import NotesLayer from "./notes/NotesLayer";
 import BottomNavigation, { TABS, type Tab } from "./BottomNavigation";
 import BerripopCelebration, { type NextStep } from "./berripop/BerripopCelebration";
-import BerripopMascot from "./berripop/BerripopMascot";
 import Splash, { SplashBerri } from "./Splash";
 import { winterLookActive } from "@/lib/advent";
 import { QuestionComposer, Toast } from "./Modals";
@@ -63,6 +61,9 @@ import { openPlace } from "@/lib/device/open";
 import JourneyScreen from "./screens/JourneyScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import CircleSetup from "./CircleSetup";
+import TogetherInvite from "./circle/TogetherInvite";
+import { TOGETHER_COPY } from "@/lib/togetherScreen";
+import { openFold } from "@/lib/openFold";
 import NewCircle from "./circle/NewCircle";
 import type { GoalsData } from "./journey/GoalsSection";
 import { startMode } from "@/lib/journey/trail";
@@ -379,7 +380,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
         // An entry already open in the journal stays as it is.
         if (tabNow.current !== "journal") { setStarter({ prompt: "", id: r.at }); setTab("journal"); window.scrollTo({ top: 0 }); }
       } else {
-        if (place === "circle") { if (tabNow.current !== "journal") { setTab(inCircleNow.current ? "circle" : "profile"); window.scrollTo({ top: 0 }); } return; }
+        if (place === "circle") { if (tabNow.current !== "journal") { setTab(inCircleNow.current ? "circle" : "profile"); openFold(inCircleNow.current ? "circle-counters" : "profile-counters"); } return; }
         if (tabNow.current !== "journal") setTab("home");
         if (place === "calm") setCalmOpen(true);
         else setNoteRequest(r.at);
@@ -784,24 +785,17 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   );
 }
 
-/** Közös út without a circle yet: start one or join with an invite code. Everything personal stays as it is. */
+/** Együtt without a circle yet: invite somebody, join with a code or start a named circle. Everything personal stays as it is. */
 function TogetherSetup({ onInvite, onSnapshot }: { onInvite: () => void; onSnapshot: (s: Snapshot) => void }) {
-  const { d } = useI18n();
+  const { locale } = useI18n();
+  const c = TOGETHER_COPY[locale === "en" ? "en" : "hu"];
+  const [more, setMore] = useState(false);
   return (
     <div className="stack">
-      <header className="page-head">
-        <div>
-          <span className="eyebrow">{d.navigation.circle}</span>
-          <h1>{d.onboarding.sharedTitle}</h1>
-          <p>{d.personal.togetherIntro}</p>
-        </div>
-      </header>
-      <section className="card stack-sm">
-        <BerripopMascot pair mood="curious" size={72} />
-        <button type="button" className="btn btn--coral btn--block" onClick={onInvite}><UserPlus size={18} /> {d.partnerInvite.cta}</button>
-        <p className="muted">{d.partnerInvite.orSetup}</p>
-        <CircleSetup onSnapshot={onSnapshot} />
-      </section>
+      <header className="page-head"><div><span className="eyebrow">{c.aloneEyebrow}</span><h1>{c.aloneTitle}</h1></div></header>
+      <TogetherInvite onInvite={onInvite}>
+        {more ? <CircleSetup onSnapshot={onSnapshot} /> : <button type="button" className="btn btn--text btn--inline" onClick={() => setMore(true)}>{c.haveCode}</button>}
+      </TogetherInvite>
     </div>
   );
 }
