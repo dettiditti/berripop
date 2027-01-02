@@ -21,7 +21,7 @@ type Together = {
   circles: string; members: string; invite: string; inviteSub: string; newCircle: string; newCircleSub: string;
   settings: string; settingsSub: string; how: string; howSub: string; allMoments: string;
   aloneEyebrow: string; aloneTitle: string; aloneHead: string; aloneBody: string; haveCode: string; gives: string;
-  giveList: { question: string; notes: string; path: string; counters: string };
+  giveList: { question: string; game: string; /** Starting one is Premium: said here too. */ gameSub: string; notes: string; path: string; counters: string };
 };
 
 export const TOGETHER_COPY: Record<"hu" | "en", Together> = {
@@ -35,7 +35,7 @@ export const TOGETHER_COPY: Record<"hu" | "en", Together> = {
     settings: "Köreim és beállítások", settingsSub: "Váltás, név, kilépés", how: "Így működik a kör", howSub: "Mi privát, és mit lát a másik", allMoments: "Mutasd mindet",
     aloneEyebrow: "Még egyedül vagy itt", aloneTitle: "Együtt", aloneHead: "Hívd meg, aki fontos neked", aloneBody: "A párod, egy barát vagy a családod. Ugyanarra a kérdésre válaszoltok, és te döntöd el, mit osztasz meg.",
     haveCode: "Van egy meghívókódom, vagy saját nevű kört kezdek", gives: "Ezt kapjátok együtt",
-    giveList: { question: "Napi közös kérdés", notes: "Cetlik egymásnak", path: "Közös utazás, napról napra", counters: "Számláló a fontos napjaitokhoz" },
+    giveList: { question: "Napi közös kérdés", game: "Játsszatok együtt", gameSub: "Titkos válaszok, közös eredmény. Premiummal indítható, a másik ingyen játszik.", notes: "Cetlik egymásnak", path: "Közös utazás, napról napra", counters: "Számláló a fontos napjaitokhoz" },
   },
   en: {
     daily: "Today's shared question", and: "and", answered: n => `${n} already answered.`, nobody: "Nobody has answered yet today. You go first!", opensAfter: "It opens after yours.",
@@ -47,7 +47,7 @@ export const TOGETHER_COPY: Record<"hu" | "en", Together> = {
     settings: "My circles and settings", settingsSub: "Switch, name, leave", how: "How a circle works", howSub: "What is private, and what others see", allMoments: "Show all",
     aloneEyebrow: "Just you here so far", aloneTitle: "Together", aloneHead: "Invite someone who matters to you", aloneBody: "Your partner, a friend or family. You answer the same question, and you decide what you share.",
     haveCode: "I have an invite code, or want to name my own circle", gives: "What you get together",
-    giveList: { question: "A shared question every day", notes: "Notes to each other", path: "A shared journey, day by day", counters: "A counter for your big days" },
+    giveList: { question: "A shared question every day", game: "Play together", gameSub: "Secret answers, one result. Starting a game is Premium, the other plays for free.", notes: "Notes to each other", path: "A shared journey, day by day", counters: "A counter for your big days" },
   },
 };
 
