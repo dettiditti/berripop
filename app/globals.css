@@ -3772,8 +3772,10 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 }
 .self-test strong { font-size: 17px; line-height: 1.2; }
 .self-test small { font-size: 13px; font-weight: 700; color: var(--ink-2); }
-.self-test--love { background: linear-gradient(160deg, #ffcfc0, #ffe7cf); }
-.self-test--attach { background: linear-gradient(160deg, #d6c8ff, #f1e4ff); }
+/* One family of soft tints around the purple, each with a low hill for Berri to stand on. */
+.self-test, .self-theme { background: radial-gradient(130% 58px at 72% 100%, var(--s-hill) 98.5%, transparent) var(--s-sky); }
+.self-test--love { --s-sky: #ffe4ec; --s-hill: #ffd0de; }
+.self-test--attach { --s-sky: #ebe3ff; --s-hill: #dacdff; }
 .self-test .tag { margin-top: 2px; }
 .self-free { background: var(--mint-soft); color: var(--mint-dark); }
 .self-done { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin-top: 2px; font-size: 13px; line-height: 1.25; font-weight: 900; color: var(--purple-dark); }
@@ -3798,15 +3800,16 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 /* The first topic is a wide card, so five topics fill the grid. */
 .self-theme:first-child { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; min-height: 124px; padding: 14px; }
 .self-theme:first-child > span:first-child { flex: 1; }
+.self-theme:first-child { background: radial-gradient(48% 54px at 86% 100%, var(--s-hill) 98.5%, transparent) var(--s-sky); }
 .self-theme:first-child strong { font-size: 20px; }
 .self-theme:first-child small { font-size: 14px; }
 .self-theme:first-child .self-theme-berri { width: 104px; height: 104px; margin: 0; flex: none; }
 .self-theme:active { transform: scale(0.97); }
-.self-theme--discover { background: linear-gradient(120deg, #ffe39a, #fff3d2); }
-.self-theme--feel { background: linear-gradient(160deg, #ffc9ba, #ffe7dd); }
-.self-theme--connect { background: linear-gradient(160deg, #bfe0ff, #e6f3ff); }
-.self-theme--recharge { background: linear-gradient(160deg, #b5efd1, #e0f9ec); }
-.self-theme--grow { background: linear-gradient(160deg, #d0bfff, #efe6ff); }
+.self-theme--discover { --s-sky: #ebe3ff; --s-hill: #dacdff; }
+.self-theme--feel { --s-sky: #ffe4ec; --s-hill: #ffd0de; }
+.self-theme--connect { --s-sky: #e1eaff; --s-hill: #cad9ff; }
+.self-theme--recharge { --s-sky: #dcf3ef; --s-hill: #bfe6de; }
+.self-theme--grow { --s-sky: #f5e2fa; --s-hill: #e9cbf3; }
 .self-all { align-self: flex-start; min-height: 44px; }
 .self-rows { display: flex; flex-direction: column; }
 .self-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0; text-align: left; color: var(--ink); text-decoration: none; }
@@ -3849,7 +3852,7 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .step-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .step-row-text small { font-size: 13px; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .step-row > svg { flex: none; color: var(--muted); }
-.self-test--calm { background: linear-gradient(160deg, #d3ecff, #e9e2ff); }
+.self-test--calm { --s-sky: #e1eaff; --s-hill: #cad9ff; }
 #path-progress { scroll-margin-top: 16px; }
 
 .self-row > svg { color: var(--muted); flex: none; }
@@ -3926,7 +3929,7 @@ details.path-card > * + * { margin-top: 10px; }
 .fold-body > .card, .fold-body > .circle-setup { padding: 0; border: 0; background: none; box-shadow: none; }
 .fold-body > .card > h2:first-child, .fold-body > .note-box > .section-head { display: none; }
 .fold-body > .principles { grid-template-columns: 1fr; }
-.row-tone-coral { background: #ffe6df; color: #b23c20; }
+.row-tone-coral { background: #ffe4ec; color: #ad2f5b; }
 .row-tone-mint { background: #dcf7ea; color: #0b5d43; }
 .row-tone-sun { background: #fff3cf; color: #8a5a00; }
 .row-tone-sky { background: #e1f1ff; color: #1f5f96; }

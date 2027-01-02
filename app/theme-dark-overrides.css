@@ -92,16 +92,19 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .trail-line { stroke:
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .trail-line.is-lit { stroke: #2fd3a0; stroke-opacity: 1; }
 
 /* The picture cards (Önismeret, Ma) keep their own colour at night, deeper, never muddy. */
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--discover { background: linear-gradient(120deg, #7a5410, #46310f); }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--feel { background: linear-gradient(160deg, #8a3b30, #4b2224); }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--connect { background: linear-gradient(160deg, #235c8f, #1b3354); }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--recharge { background: linear-gradient(160deg, #1d6c50, #163f34); }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--grow { background: linear-gradient(160deg, #5a41ad, #33265f); }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--love { background: linear-gradient(160deg, #96412f, #522529); }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--attach { background: linear-gradient(160deg, #5a41ad, #33265f); }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--calm { background: linear-gradient(160deg, #235c8f, #2c2b5c); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--discover { --s-sky: #33285c; --s-hill: #453777; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--feel { --s-sky: #46264a; --s-hill: #5d3360; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--connect { --s-sky: #273161; --s-hill: #35427d; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--recharge { --s-sky: #1f3d4c; --s-hill: #2a5262; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-theme--grow { --s-sky: #41265c; --s-hill: #563577; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--love { --s-sky: #46264a; --s-hill: #5d3360; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--attach { --s-sky: #33285c; --s-hill: #453777; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--calm { --s-sky: #273161; --s-hill: #35427d; }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.self-theme, .self-test) small { color: #ece4fa; }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-done { color: #fff; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-snap { background: linear-gradient(120deg, #43307f, #5c3f96); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.self-snap, .self-screen) .tag--sun { background: rgba(255, 217, 138, 0.16); color: #ffd98a; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.self-test, .self-theme) { box-shadow: none; }
 
 /* The counter's backgrounds at night: the same places after dusk. */
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-scene { box-shadow: none; }
@@ -114,3 +117,13 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--night { 
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-sky-eye { fill: #ffc933; }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .look-bg i { background: linear-gradient(transparent 62%, var(--c-hill) 62%), var(--c-sky); }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .together-hero { background: linear-gradient(170deg, #5a2f5e, #352650 55%, #26212e); }
+/* Row icons at night: the same family as the cards, no browns. */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-row-icon.row-tone-coral { background: #46264a; color: #ffb0c8; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-row-icon.row-tone-sun { background: #3b2f5e; color: #ffd98a; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-row-icon.row-tone-mint { background: #1f3d4c; color: #9be3d0; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-row-icon.row-tone-sky { background: #273161; color: #adc4ff; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .berri-chest { background: #3b2f5e; color: #ffd98a; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .step-row.tone-coral .step-row-icon { background: #46264a; color: #ffb0c8; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .step-row.tone-sun .step-row-icon { background: #3b2f5e; color: #ffd98a; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .step-row.tone-mint .step-row-icon { background: #1f3d4c; color: #9be3d0; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .step-row.tone-sky .step-row-icon { background: #273161; color: #adc4ff; }
