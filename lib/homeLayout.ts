@@ -10,7 +10,7 @@ type Copy = {
   checkinSub: string; habits: string; habitsPick: string; habitsDone: string; habitsLeft: string; collapse: string;
   calm: string; calmSub: string; questions: string; questionsSub: string;
   chest: string; feed: string;
-  progress: string; progressSub: string;
+  progress: string;
 };
 
 export const HOME_COPY: Record<"hu" | "en", Copy> = {
@@ -19,14 +19,14 @@ export const HOME_COPY: Record<"hu" | "en", Copy> = {
     checkinSub: "Pár koppintás az egész", habits: "Szokásaim", habitsPick: "Válassz egy-két apróságot", habitsDone: "Kész", habitsLeft: "Hátravan", collapse: "Összecsukom",
     calm: "Most nehéz?", calmSub: "Lélegezz Berrivel", questions: "Mire vagy kíváncsi?", questionsSub: "Kérdések téma szerint",
     chest: "Kincsesláda", feed: "Megetetem",
-    progress: "Haladásom", progressSub: "Szint, következő jelvény, a heted",
+    progress: "Haladásom",
   },
   en: {
     steps: "Your three steps today", stepsCount: (d, t) => `${d}/${t} done`,
     checkinSub: "Just a few taps", habits: "My habits", habitsPick: "Pick one or two small things", habitsDone: "Done", habitsLeft: "To go", collapse: "Collapse",
     calm: "Having a hard time?", calmSub: "Breathe with Berri", questions: "What are you curious about?", questionsSub: "Questions by topic",
     chest: "Treasure chest", feed: "Feed Berri",
-    progress: "My progress", progressSub: "Level, next badge, your week",
+    progress: "My progress",
   },
 };
 

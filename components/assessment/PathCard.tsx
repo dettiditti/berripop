@@ -53,17 +53,17 @@ export default function PathCard({ state, account, onState, onResume, notify }: 
   const hiddenGoals = (plan?.goals.length ?? 0) > account.entitlements.limits.activeGoals;
 
   return (
-    <section className="card path-card" aria-labelledby="path-title">
-      <span className="eyebrow"><Compass size={13} /> {a.path.eyebrow}</span>
-      <h2 id="path-title">{a.plan.title}</h2>
+    <details className="card path-card">
+      <summary className="first-steps-head">
+        <span className="eyebrow"><Compass size={13} /> {a.path.eyebrow}</span>
+        <h2>{a.plan.title}</h2>
+        {state.steps.length > 0 && <small className="muted">{a.path.steps}: {t(a.path.stepsDone, { done, total: state.steps.length })}</small>}
+      </summary>
       {plan?.summary && <p className="muted">{plan.summary}</p>}
 
       {state.steps.length > 0 && (
         <>
-          <div className="path-progress-row">
-            <span className="eyebrow">{a.path.steps}</span>
-            <small className="muted">{t(a.path.stepsDone, { done, total: state.steps.length })}</small>
-          </div>
+          <span className="eyebrow">{a.path.steps}</span>
           <ul className="path-steps">
             {state.steps.map(s => (
               <li key={s.id} className={s.done ? "is-done" : ""}>
@@ -87,6 +87,6 @@ export default function PathCard({ state, account, onState, onResume, notify }: 
       {account.entitlements.plan === "free" && hiddenGoals && (
         <UpgradePrompt kind="path" vars={{ goals: PLAN_LIMITS.premium.activeGoals, journal: PLAN_LIMITS.premium.journalAiPerPeriod }} />
       )}
-    </section>
+    </details>
   );
 }

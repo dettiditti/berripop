@@ -15,7 +15,7 @@ const HIDE_KEY = "berripop-first-steps-hidden";
 /**
  * Guided start built only on working features: pick a goal, write a short
  * first exercise in the journal, ask for an AI reflection, then see how to
- * continue. Progress is derived from real data (goals, entries, reflections).
+ * continue. Folded until opened. Progress is derived from real data (goals, entries, reflections).
  */
 export default function FirstSteps({ account, journal, run, notify, onWrite, onFeedback, onTogether }: {
   account: AccountDTO;
@@ -72,15 +72,15 @@ export default function FirstSteps({ account, journal, run, notify, onWrite, onF
   const feedbackBlocked = !!journal && (!journal.aiConfigured || journal.usage.reached);
 
   return (
-    <section className="card first-steps" aria-labelledby="first-steps-title">
-      <div className="first-steps-head">
+    <details className="card first-steps">
+      <summary className="first-steps-head">
         <span className="eyebrow"><Sparkles size={13} /> {s.eyebrow}</span>
         <h2 id="first-steps-title">{allDone ? s.doneTitle : s.title}</h2>
         <div className="first-steps-progress" role="progressbar" aria-valuemin={0} aria-valuemax={4} aria-valuenow={done} aria-label={t(s.progress, { done })}>
           <span style={{ width: `${(done / 4) * 100}%` }} />
         </div>
         <small className="muted">{t(s.progress, { done })}</small>
-      </div>
+      </summary>
 
       <ol className="first-steps-list">
         <li className={goal ? "is-done" : "is-current"}>
@@ -152,6 +152,6 @@ export default function FirstSteps({ account, journal, run, notify, onWrite, onF
 
       {allDone && !premium && <UpgradePrompt kind="start" vars={{ goals: PLAN_LIMITS.premium.activeGoals, journal: PLAN_LIMITS.premium.journalAiPerPeriod }} />}
       {allDone && <button type="button" className="btn btn--text btn--inline first-steps-hide" onClick={hide}>{s.hide}</button>}
-    </section>
+    </details>
   );
 }

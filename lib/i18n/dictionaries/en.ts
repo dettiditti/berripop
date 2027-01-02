@@ -1850,7 +1850,6 @@ export const en = {
     intro: "Work on your goals and write your journal here. You can start growing together with someone any time.",
     navLabel: "Your path menu",
     goalsEyebrow: "Your own path",
-    backToPath: "Back to my path",
     goalsIntro: "Your goals, steps and plan. Only you can see them, with or without a circle.",
     tabs: { goals: "My goals", journal: "Journal", together: "Grow together" },
     togetherIntro: "If you'd like to grow with someone, create a shared circle or join one with an invite code. Your goals and journal stay exactly as they are.",

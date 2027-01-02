@@ -83,3 +83,10 @@ html[data-theme="dark"]:has(.app) .counter-tone--night { --counter-tone: linear-
 
 /* Dark words on the coral "new answer" label, as by day. */
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .circle-picker-new { color: #2b0f0c; }
+
+/* Utam: the trail stays visible at night, over dark hills. */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .trail { background: linear-gradient(180deg, #2c2350 0%, #3a2540 48%, #123a2c 100%); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .trail-hill { fill: #1f6b4b; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .trail-hill--back { fill: #17503a; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .trail-line { stroke: #8a7db3; stroke-opacity: 0.55; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .trail-line.is-lit { stroke: #2fd3a0; stroke-opacity: 1; }

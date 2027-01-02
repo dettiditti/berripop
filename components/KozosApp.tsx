@@ -64,7 +64,8 @@ import JourneyScreen from "./screens/JourneyScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import CircleSetup from "./CircleSetup";
 import NewCircle from "./circle/NewCircle";
-import GoalsScreen from "./screens/GoalsScreen";
+import type { GoalsData } from "./journey/GoalsSection";
+import { startMode } from "@/lib/journey/trail";
 import SelfScreen from "./screens/SelfScreen";
 import type { ExploreStart, RelStart } from "@/lib/selfScreen";
 import type { JourneyMode } from "./screens/types";
@@ -197,7 +198,8 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   const [reflectRequest, setReflectRequest] = useState<{ entryId: string; id: number } | null>(null);
   const [assessment, setAssessment] = useState<AssessmentState | null>(null);
   const [assessing, setAssessing] = useState(false);
-  const [journeyMode, setJourneyMode] = useState<JourneyMode>("own");
+  // Which side of Utam is open; until picked, it follows what the member has (lib/journey/trail).
+  const [pickedMode, setJourneyMode] = useState<JourneyMode | null>(null);
   const [journeyBuilding, setJourneyBuilding] = useState(false);
   const [journeyTranslating, setJourneyTranslating] = useState(false);
   const [askReminder, setAskReminder] = useState(false);
@@ -210,6 +212,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   // December: a wintry light and slow snow behind everything (the advent calendar's month).
   const winter = winterLookActive(view.today);
   const circle = view.circle;
+  const journeyMode: JourneyMode = tab === "goals" ? "own" : pickedMode ?? startMode(!!circle, !!view.goalJourney);
 
   const notify = useCallback((message: string) => {
     const id = Date.now();
@@ -627,6 +630,10 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     covered: !!quest || !!reward || !!detail || !!streakWelcome || widgetTip,
     dayOneReminder, askReminder: offerReminder,
   };
+  const goalsData: GoalsData = {
+    account: snapshot.account, assessment, onAssessment: setAssessment, onResume: () => setAssessing(true),
+    journal, onWrite: writeInJournal, onFeedback: askFeedback, onTogether: () => go("circle"),
+  };
   const openers = {
     openRelationship: (start: RelStart) => { go("relationship"); setRelStart(start); },
     openQuestions: (start: ExploreStart) => { go("explore"); setExploreStart(start); },
@@ -665,14 +672,8 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
       <div className="app-topbar"><AccountMenu onProfile={() => go("profile")} active={tab === "profile"} /></div>
       <main className="screen" key={tab}>
         {tab === "home" && <HomeScreen {...screenProps} {...openers} />}
-        {tab === "goals" && (
-          <GoalsScreen
-            go={go} account={snapshot.account} assessment={assessment} onAssessment={setAssessment} onResume={() => setAssessing(true)}
-            journal={journal} run={run} notify={notify} onWrite={writeInJournal} onFeedback={askFeedback} onTogether={() => go("circle")}
-          />
-        )}
         {tab === "journal" && <JournalGate><JournalScreen reload={journalRound} account={snapshot.account} today={view.today} notify={notify} starter={starter} reflectRequest={reflectRequest} onJournalState={setJournal} onOpenBerriKnows={() => { setBerriKnowsOpen(true); setTab("profile"); window.scrollTo({ top: 0 }); }} /></JournalGate>}
-        {tab === "journey" && <JourneyScreen {...screenProps} />}
+        {(tab === "journey" || tab === "goals") && <JourneyScreen {...screenProps} goals={goalsData} showGoals={tab === "goals"} />}
         {tab === "world" && <InnerWorldScreen {...screenProps} />}
         {tab === "self" && (
           <SelfScreen

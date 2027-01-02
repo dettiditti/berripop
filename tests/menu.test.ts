@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { en } from "@/lib/i18n/dictionaries/en";
 import { hu } from "@/lib/i18n/dictionaries/hu";
+import { journeyNodes } from "@/lib/content";
+import { currentWeek, openWeeks, startMode, TRAIL_HEIGHT, trailPoint } from "@/lib/journey/trail";
 import { PARENT_TAB, TABS } from "@/lib/menu";
 import type { RelationshipState } from "@/lib/relationship/types";
 import { firstView, SELF_COPY } from "@/lib/selfScreen";
@@ -47,5 +49,29 @@ describe("what an Önismeret card opens", () => {
     expect(firstView("translator", empty)).toBe("translator");
     expect(firstView("trigger", empty)).toBe("trigger");
     expect(firstView(null, empty)).toBe("home");
+  });
+});
+
+describe("Utam's trail", () => {
+  it("draws every stop above the one before, inside the picture", () => {
+    for (let i = 0; i < 8; i++) {
+      const p = trailPoint(i);
+      expect(p.x).toBeGreaterThan(15); expect(p.x).toBeLessThan(85);
+      expect(p.y).toBeGreaterThan(0); expect(p.y).toBeLessThan(TRAIL_HEIGHT);
+      if (i) expect(p.y).toBeLessThan(trailPoint(i - 1).y);
+    }
+  });
+
+  it("opens the week of the next stop, and pages only through open chapters", () => {
+    expect(currentWeek(journeyNodes, 1)).toBe(1);
+    expect(currentWeek(journeyNodes, 8)).toBe(2);
+    expect(currentWeek(journeyNodes, undefined)).toBe(9);
+    expect(openWeeks(false, 1)).toEqual([1, 2, 3]);
+    expect(openWeeks(false, 2)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(openWeeks(true, 3)).toEqual([1, 2, 3]);
+  });
+
+  it("opens on the circle's side only when the member has no journey of their own", () => {
+    expect([startMode(false, false), startMode(false, true), startMode(true, false), startMode(true, true)]).toEqual(["own", "own", "shared", "own"]);
   });
 });

@@ -1843,7 +1843,6 @@ export const hu: Dictionary = {
     intro: "Itt dolgozhatsz a céljaidon és írhatod a naplódat. Bármikor elindíthatsz közös fejlődést is valakivel.",
     navLabel: "A saját utad menüje",
     goalsEyebrow: "A saját utad",
-    backToPath: "Vissza az utamhoz",
     goalsIntro: "A céljaid, a lépéseid és a terved. Csak te látod őket, körrel vagy anélkül.",
     tabs: { goals: "Céljaim", journal: "Napló", together: "Közös fejlődés" },
     togetherIntro: "Ha szeretnél valakivel együtt haladni, hozz létre egy közös kört, vagy csatlakozz egy meghívókóddal. A céljaid és a naplód ugyanúgy megmaradnak.",

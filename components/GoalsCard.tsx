@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Plus, Target, Trash2 } from "lucide-react";
 import { PLAN_LIMITS } from "@/lib/billing/plans";
 import type { AccountDTO } from "@/lib/domain/types";
@@ -13,10 +13,16 @@ import type { Run } from "./screens/types";
 type Source = "guided" | "reflection" | "custom";
 
 /** Growth goals: three ways to start, one active goal on Free, more on Premium. Own goals are never locked. */
-export default function GoalsCard({ account, run, notify }: { account: AccountDTO; run: Run; notify: (m: string) => void }) {
+export default function GoalsCard({ account, run, notify, addRequest = 0, empty }: { account: AccountDTO; run: Run; notify: (m: string) => void; /** Each new number opens the "new goal" sheet. */ addRequest?: number; /** What to say while there is no goal yet. */ empty?: string }) {
   const { d, t } = useI18n();
   const g = d.goals;
   const [open, setOpen] = useState(false);
+  const asked = useRef(addRequest);
+  useEffect(() => {
+    if (asked.current === addRequest) return;
+    asked.current = addRequest;
+    setOpen(true);
+  }, [addRequest]);
   const [source, setSource] = useState<Source>("guided");
   const [title, setTitle] = useState("");
   const [details, setDetails] = useState("");
@@ -59,7 +65,7 @@ export default function GoalsCard({ account, run, notify }: { account: AccountDT
         <span className="pill tabular">{t(g.limit, { active, limit })}</span>
       </div>
 
-      {account.goals.length === 0 ? <p className="muted">{g.empty}</p> : (
+      {account.goals.length === 0 ? <p className="muted">{empty ?? g.empty}</p> : (
         <ul className="goal-list">
           {account.goals.map(goal => (
             <li key={goal.id} className={goal.status === "paused" ? "is-paused" : ""}>
@@ -82,7 +88,7 @@ export default function GoalsCard({ account, run, notify }: { account: AccountDT
       )}
 
       {limitHit && account.entitlements.plan === "free" && <UpgradePrompt kind="goals" vars={{ n: PLAN_LIMITS.premium.activeGoals }} force />}
-      <button className="btn btn--ghost btn--sm" onClick={() => setOpen(true)}><Plus size={16} /> {g.add}</button>
+      <button className={`btn ${account.goals.length ? "btn--ghost" : "btn--primary"} btn--sm`} onClick={() => setOpen(true)}><Plus size={16} /> {g.add}</button>
 
       {open && (
         <Sheet kicker={g.eyebrow} title={g.add} onClose={() => setOpen(false)}>

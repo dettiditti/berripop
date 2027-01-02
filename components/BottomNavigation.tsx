@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, Lightbulb, Map, NotebookPen, Sparkles, Sprout, User, Users, type LucideIcon } from "lucide-react";
+import { Home, Lightbulb, Map, NotebookPen, Sparkles, User, Users, type LucideIcon } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { PARENT_TAB, type Tab } from "@/lib/menu";
 import BerripopMascot from "./berripop/BerripopMascot";
@@ -12,7 +12,6 @@ const items: { id: Tab; icon: LucideIcon; tone: string; desktopOnly?: boolean }[
   { id: "home", icon: Home, tone: "purple" },
   { id: "world", icon: Sparkles, tone: "purple", desktopOnly: true },
   { id: "journey", icon: Map, tone: "mint" },
-  { id: "goals", icon: Sprout, tone: "mint", desktopOnly: true },
   { id: "journal", icon: NotebookPen, tone: "coral" },
   { id: "self", icon: Lightbulb, tone: "sky" },
   { id: "circle", icon: Users, tone: "coral" },
