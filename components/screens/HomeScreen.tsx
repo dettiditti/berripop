@@ -279,7 +279,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
         </ol>
       </section>
 
-      {circle && !firstDay && <CircleKindAsk key={circle.id} circle={circle} run={run} notify={notify} />}
+      {circle && !firstDay && <CircleKindAsk key={`kind-${circle.id}`} circle={circle} run={run} notify={notify} />}
 
       {/* One card for right now: only the first of these that has something to say is shown (the rest render nothing or are hidden by CSS). */}
       <div className="home-now">

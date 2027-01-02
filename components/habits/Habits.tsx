@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ListChecks, Lock, Pencil, Plus, X } from "lucide-react";
+import { Check, ChevronUp, ListChecks, Lock, Pencil, Plus, X } from "lucide-react";
 import type { AccountDTO, HabitDTO } from "@/lib/domain/types";
 import { CUSTOM_ICON, CUSTOM_MAX, HABIT_ICONS, HABIT_KEYS, HABITS_COPY, cleanHabitTitle, habitLimit, popupDue, type HabitKey, type HabitPick } from "@/lib/habits";
 import { HOME_COPY } from "@/lib/homeLayout";
@@ -82,7 +82,7 @@ export function HabitsCard({ habits, account, run }: Props) {
       : [done > 0 && `${h.habitsDone}: ${names(true)}`, `${h.habitsLeft}: ${names(false)}`].filter(Boolean).join(" · ");
     return (
       <>
-        <StepRow icon={<ListChecks size={20} />} tone="mint" title={h.habits} sub={sub} onOpen={() => (list.length === 0 ? setEditing(true) : setOpen(true))} />
+        <StepRow icon={<ListChecks size={20} />} tone="mint" title={h.habits} sub={sub} sheet={list.length === 0} onOpen={() => (list.length === 0 ? setEditing(true) : setOpen(true))} />
         {picker}
       </>
     );
@@ -93,7 +93,7 @@ export function HabitsCard({ habits, account, run }: Props) {
         <h2 id="habits-title">{h.habits}</h2>
         <span className="pill habits-count">{c.progress(done, list.length)}</span>
         <button type="button" className="habits-edit" onClick={() => setEditing(true)}><Pencil size={14} aria-hidden /> {c.edit}</button>
-        <button type="button" className="icon-btn" aria-label={h.collapse} onClick={() => setOpen(false)}><X size={18} /></button>
+        <button type="button" className="icon-btn" aria-label={h.collapse} onClick={() => setOpen(false)}><ChevronUp size={22} aria-hidden /></button>
       </div>
       <HabitRows list={list} onToggle={x => void toggle(x, "card")} />
       {all && <p className="habits-all"><strong>{c.allDone}</strong> <span className="muted">{c.allDoneBody}</span></p>}

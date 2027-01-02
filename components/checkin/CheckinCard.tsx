@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, HeartHandshake, NotebookPen, Pencil, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronUp, HeartHandshake, NotebookPen, Pencil, Sparkles, Trash2, X } from "lucide-react";
 import { CHECKIN_NEEDS, CHECKIN_STATES, CHECKIN_TOPICS, MAX_NOTE, MAX_TOPICS, cleanCheckin, responseKeys, type CheckinNeed, type CheckinState, type CheckinTopic } from "@/lib/checkin/checkin";
 import type { CheckinDTO } from "@/lib/domain/types";
 import { HOME_COPY } from "@/lib/homeLayout";
@@ -113,7 +113,7 @@ export default function CheckinCard({ checkin, run, notify, onJournal, openReque
       <section className="card checkin-card" aria-labelledby="checkin-title">
         <div className="checkin-top">
           <span className="eyebrow"><HeartHandshake size={14} /> {c.doneTitle}</span>
-          {!urgent && <button type="button" className="icon-btn" aria-label={h.collapse} onClick={() => setOpen(false)}><X size={18} /></button>}
+          {!urgent && <button type="button" className="icon-btn" aria-label={h.collapse} onClick={() => setOpen(false)}><ChevronUp size={22} aria-hidden /></button>}
         </div>
         {summary && <h2 id="checkin-title" className="checkin-summary">{summary}</h2>}
         {shown.note && <p className="checkin-note">{shown.note}</p>}

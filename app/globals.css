@@ -3405,6 +3405,7 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .calm-entry-text { display: flex; flex-direction: column; gap: 2px; }
 .calm-entry-text strong { font-size: 16px; }
 .calm-offer { margin: 2px 0; }
+.calm-offer > svg { flex: none; width: 20px; height: 20px; }
 .calm { display: flex; flex-direction: column; gap: 14px; }
 .calm-tabs { display: flex; gap: 8px; }
 .calm-tabs .chip { display: inline-flex; align-items: center; gap: 6px; }
