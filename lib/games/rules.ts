@@ -3,8 +3,10 @@
  * Two games, one machinery: "vote" (Titkos szavazás, 3–10 players, everyone
  * names one of them) and "pair" (Egyezünk vagy versenyzünk?, exactly two, a
  * point whenever both choose the same). Question by question: the next one
- * opens only when everyone has voted, and until then nobody's vote is sent out.
- * Played live: it starts by itself once every player is in the waiting room.
+ * opens when everyone has voted or the time is up, and until then nobody's vote
+ * is sent out. Played live: it starts by itself once every player is in the
+ * waiting room. From then on the clock moves it: whoever leaves or runs out of
+ * time gets no point for that question, and may come back for the next one.
  */
 import { PAIR_CATEGORIES, PAIR_QUESTIONS, VOTE_CATEGORIES, VOTE_QUESTIONS, pairQuestion, voteQuestion, type GameCategory } from "./bank";
 
@@ -21,6 +23,12 @@ export const GAME_XP = { question: 2, dailyCap: 20 } as const;
 export const LOBBY = -1;
 /** Someone whose device has not asked for the game for this long has left it. */
 export const AWAY_MS = 20_000;
+/** The start, before the first question; then how long a question can be answered, and a result is shown before the next one. */
+export const READY_MS = 4_000;
+export const ANSWER_MS = 20_000;
+export const REVEAL_MS = 15_000;
+/** A vote sent at the last moment still arrives in this time; the question closes just after it. */
+export const LATE_MS = 1_000;
 /** An open game nobody is in for this long is over: a new one can start. */
 export const IDLE_MS = 15 * 60_000;
 
@@ -30,14 +38,15 @@ export const gameKind = (players: number): GameKind => (players === 2 ? "pair" :
 export const categoriesOf = (kind: GameKind): readonly GameCategory[] => (kind === "pair" ? PAIR_CATEGORIES : VOTE_CATEGORIES);
 
 /** One question's result. `counts`: votes per choice (a player's id, or "a"/"b"). Who voted how is only known for two, where it is the point of the game. */
-export type GameResult = { ref: string; counts: Record<string, number>; choices?: Record<string, string>; mine: string | null; reactions: Partial<Record<GameReaction, number>>; myReaction: GameReaction | null };
-export type GamePlayer = { id: string; name: string; isMe: boolean; /** Left the circle, or the host went on without them. */ out: boolean };
+export type GameResult = { ref: string; counts: Record<string, number>; choices?: Record<string, string>; /** Who voted in time: a point in the secret vote. */ voted: string[]; mine: string | null; reactions: Partial<Record<GameReaction, number>>; myReaction: GameReaction | null };
+export type GamePlayer = { id: string; name: string; isMe: boolean; /** Left the circle. */ out: boolean };
 export type GameDTO = {
   id: string; circleId: string; kind: GameKind; mode: GameMode; category: GameCategory | null; status: "open" | "done" | "closed";
-  players: GamePlayer[]; /** May go on without someone, or end the game. */ iHost: boolean; hostName: string;
+  players: GamePlayer[]; /** May end the game. */ iHost: boolean; hostName: string;
   /** Still in the waiting room: nobody has seen a question. */ lobby: boolean; /** Who is in the game right now. */ here: string[];
   total: number; /** The open question, if any. The ones after it are never sent. */ question: string | null;
   results: GameResult[]; myVote: string | null; /** Who has not voted on the open question yet. */ waiting: string[];
+  /** Milliseconds from when this was sent: until the question opens (the last result is shown until then), and until it closes. */ opensIn: number; closesIn: number;
 };
 /** `busy`: others in the circle are playing without this member. */
 export type GameState = { game: GameDTO | null; busy: boolean };
@@ -103,17 +112,19 @@ export function summarize(kind: GameKind, results: readonly GameResult[], player
   };
 }
 
-/** What a player sees now. `seen`: how many reveals this device has already shown. */
-export type GamePhase = { at: "lobby" } | { at: "pause" } | { at: "reveal"; n: number } | { at: "vote" } | { at: "wait" } | { at: "summary" } | { at: "closed" };
-/** Who the others cannot go on without: gone, with no vote on the open question yet. */
-export const missingIn = (game: GameDTO) => (game.lobby ? [] : game.players.filter(p => !p.isMe && game.waiting.includes(p.id) && !game.here.includes(p.id)));
-export function phaseOf(game: GameDTO, seen: number): GamePhase {
-  if (seen < game.results.length) return { at: "reveal", n: seen };
+/** One point for both when two choose the same; in the secret vote, one for every vote cast in time. */
+export const pointsOf = (kind: GameKind, results: readonly GameResult[], id: string) => results.filter(r => (kind === "pair" ? agreed(r) : r.voted.includes(id))).length;
+
+/** What a player sees now. `seen`: how many results this device is done with (only the last one waits for that). `left`: what is left of opensIn and closesIn. */
+export type GamePhase = { at: "lobby" } | { at: "ready" } | { at: "reveal"; n: number } | { at: "vote" } | { at: "wait" } | { at: "late" } | { at: "summary" } | { at: "closed" };
+export function phaseOf(game: GameDTO, seen: number, left: { opens: number; closes: number }): GamePhase {
+  const n = game.results.length;
   if (game.status === "closed") return { at: "closed" };
-  if (game.status === "done") return { at: "summary" };
+  if (game.status === "done") return left.opens > 0 && seen < n ? { at: "reveal", n: n - 1 } : { at: "summary" };
   if (game.lobby) return { at: "lobby" };
-  if (missingIn(game).length) return { at: "pause" };
-  return game.myVote !== null || game.players.find(p => p.isMe)?.out ? { at: "wait" } : { at: "vote" };
+  if (left.opens > 0) return n ? { at: "reveal", n: n - 1 } : { at: "ready" };
+  if (game.myVote !== null) return { at: "wait" };
+  return left.closes > 0 ? { at: "vote" } : { at: "late" };
 }
 
 /** The same small number for the same text: Berri's line stays the same when the result is opened again. */

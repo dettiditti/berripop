@@ -3,7 +3,7 @@
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { pairQuestion } from "@/lib/games/bank";
 import { GAME_COPY } from "@/lib/games/copy";
-import { agreed, GAME_REACTIONS, pickLine, questionWords, summarize, winners, type GameDTO, type GameReaction } from "@/lib/games/rules";
+import { agreed, GAME_REACTIONS, pickLine, pointsOf, questionWords, REVEAL_MS, summarize, winners, type GameDTO, type GameReaction } from "@/lib/games/rules";
 import { useI18n } from "@/lib/i18n/client";
 import { nameList, TOGETHER_COPY } from "@/lib/togetherScreen";
 import { BerriStill } from "../berripop/BerriVideo";
@@ -18,7 +18,7 @@ function useWords(game: GameDTO) {
 }
 
 /** One opened question: who got the votes (or whether the two agreed), Berri's word, reactions, and something to talk about. */
-export default function GameResultView({ game, n, busy, onReact, onNext }: { game: GameDTO; n: number; busy: boolean; onReact: (r: GameReaction) => void; onNext: () => void }) {
+export default function GameResultView({ game, n, left, busy, onReact, onNext }: { game: GameDTO; n: number; /** Until the next question, in ms. */ left: number; busy: boolean; onReact: (r: GameReaction) => void; onNext: () => void }) {
   const { lang, c, name, names } = useWords(game);
   const r = game.results[n];
   const key = `${game.id}:${n}`;
@@ -35,17 +35,23 @@ export default function GameResultView({ game, n, busy, onReact, onNext }: { gam
   const talk = pair ? pick(all ? c.talks.same : c.talks.different, "t") : top.length > 1 ? pick(c.talks.tie, "t") : pick(c.talks.one, "t")(one);
   const q = pairQuestion(r.ref);
   const label = (choice: string) => (choice === "a" ? q?.a?.[lang] : choice === "b" ? q?.b?.[lang] : name(choice)) ?? "?";
+  // Names only: who was late is no secret, how anyone voted is.
+  const late = game.players.filter(p => !p.out && !r.voted.includes(p.id)).map(p => p.id);
+  const few = !top.length || (pair && late.length > 0);
   const most = Math.max(1, ...Object.values(r.counts));
   return (
     <>
+      {!last && <p className="game-next" role="timer"><i aria-hidden><b style={{ transform: `scaleX(${Math.min(1, left / REVEAL_MS)})` }} /></i><strong className="tabular">{c.nextIn(Math.ceil(left / 1000))}</strong></p>}
       <p className="muted game-asked">{questionWords(r.ref, lang)}</p>
       {pair ? (
         <div className={`game-reveal ${all ? "is-same" : ""}`}>
           <BerripopMascot pair mood={all ? "excited" : "curious"} size={84} />
-          <h3>{all ? c.same : c.different}</h3>
-          <small>{all ? c.sameSub : c.differentSub}</small>
+          <h3>{few ? c.few : all ? c.same : c.different}</h3>
+          <small>{few ? c.missing : all ? c.sameSub : c.differentSub}</small>
           <div className="game-two">{game.players.map(p => <span key={p.id}><small>{p.isMe ? c.me : p.name || "?"}</small><strong>{r.choices?.[p.id] ? label(r.choices[p.id]) : "–"}</strong></span>)}</div>
         </div>
+      ) : few ? (
+        <div className="game-reveal"><BerriStill pose="wonder" /><h3>{c.few}</h3><small>{c.fewNote}</small></div>
       ) : (
         <div className="game-reveal is-same">
           <BerriStill pose="celebrate" />
@@ -53,7 +59,7 @@ export default function GameResultView({ game, n, busy, onReact, onNext }: { gam
           <h3>{names(top)}</h3>
         </div>
       )}
-      {!pair && (
+      {!pair && !few && (
         <ul className="game-bars">
           {[...game.players].sort((a, b) => (r.counts[b.id] ?? 0) - (r.counts[a.id] ?? 0)).map(p => {
             const v = r.counts[p.id] ?? 0;
@@ -61,12 +67,13 @@ export default function GameResultView({ game, n, busy, onReact, onNext }: { gam
           })}
         </ul>
       )}
-      <p className="game-berri-says"><span aria-hidden>🫐</span> {line}</p>
+      {late.length > 0 && <p className="muted game-note">{c.missed(names(late))}</p>}
+      {!few && <p className="game-berri-says"><span aria-hidden>🫐</span> {line}</p>}
       <div className="game-reactions" role="group" aria-label={c.react}>
         {GAME_REACTIONS.map(x => <button key={x} type="button" aria-pressed={r.myReaction === x} disabled={busy || r.mine === null} onClick={() => onReact(x)}>{x} {r.reactions[x] ? <b>{r.reactions[x]}</b> : null}</button>)}
       </div>
-      <p className="game-talk"><MessageCircle size={18} aria-hidden /><span><small>{c.talk}</small>{talk}</span></p>
-      <button type="button" className="btn btn--primary btn--lg btn--block" onClick={onNext}>{last ? c.toSummary : c.next} <ArrowRight size={18} aria-hidden /></button>
+      {!few && <p className="game-talk"><MessageCircle size={18} aria-hidden /><span><small>{c.talk}</small>{talk}</span></p>}
+      {last && <button type="button" className="btn btn--primary btn--lg btn--block" onClick={onNext}>{c.toSummary} <ArrowRight size={18} aria-hidden /></button>}
     </>
   );
 }
@@ -84,7 +91,7 @@ export function GameSummaryView({ game, onAgain, onClose }: { game: GameDTO; onA
           <strong className="game-percent tabular">{s.percent}%</strong>
           <small>{c.matches(s.matches, game.results.length)}</small>
         </div>
-      ) : s.favourites && (
+      ) : !!s.favourites?.votes && (
         <div className="game-reveal is-same">
           <BerriStill pose="celebrate" />
           <small>{c.favourite}</small>
@@ -94,8 +101,9 @@ export function GameSummaryView({ game, onAgain, onClose }: { game: GameDTO; onA
       )}
       {game.kind === "pair" ? <p className="game-berri-says"><span aria-hidden>🫐</span> {c.lines.score.find(([from]) => s.percent >= from)![1]}</p> : (
         <dl className="game-facts">
+          <div><dt>{c.points}</dt><dd>{[...game.players].map(p => ({ name: p.name || "?", n: pointsOf(game.kind, game.results, p.id) })).sort((a, b) => b.n - a.n).map(p => `${p.name} ${p.n}`).join(" · ")}</dd></div>
           {s.surprise && <div><dt>{c.surprise}</dt><dd>{names(s.surprise.ids)} · {c.votes(s.surprise.votes)}</dd></div>}
-          {s.everywhere && <div><dt>{c.everywhere}</dt><dd>{names(s.everywhere.ids)} · {c.inQuestions(s.everywhere.questions)}</dd></div>}
+          {!!s.everywhere?.questions && <div><dt>{c.everywhere}</dt><dd>{names(s.everywhere.ids)} · {c.inQuestions(s.everywhere.questions)}</dd></div>}
           {s.mostAgreed && <div><dt>{c.agreed}</dt><dd>{questionWords(s.mostAgreed, lang)}</dd></div>}
           {s.mostDivided && <div><dt>{c.divided}</dt><dd>{questionWords(s.mostDivided, lang)}</dd></div>}
         </dl>

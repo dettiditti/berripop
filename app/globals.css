@@ -4027,6 +4027,15 @@ details.path-card > * + * { margin-top: 10px; }
 .game-center { position: relative; display: flex; justify-content: center; }
 .game-center .berri-video, .game-reveal .berri-video { position: relative; width: 120px; height: 120px; }
 .game-wait { text-align: center; }
+.game-clock { display: flex; align-items: center; gap: 10px; }
+.game-clock i, .game-next i { flex: 1; height: 10px; border-radius: 5px; background: #ece8f6; overflow: hidden; }
+.game-clock b, .game-next b { display: block; height: 100%; border-radius: 5px; background: var(--purple); transform-origin: 0 50%; transition: transform 0.2s linear; }
+.game-clock strong { min-width: 30px; font-size: 22px; text-align: right; }
+.game-clock.is-short b { background: #e0457b; }
+.game-clock.is-short strong { color: #ad2f5b; }
+.game-next { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.game-next i { flex: none; width: 100%; }
+@media (prefers-reduced-motion: reduce) { .game-clock b, .game-next b { transition: none; } }
 .game-lobby { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .game-lobby li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; border: 2px dashed #cad9ff; text-align: left; }
 .game-lobby li.is-in { border: 2px solid transparent; background: #dcf3ef; }

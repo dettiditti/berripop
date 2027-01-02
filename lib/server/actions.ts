@@ -5,7 +5,7 @@ import { currentUser } from "@clerk/nextjs/server";
 import { appOrigin } from "../billing/origin";
 import { isPaidPlan, type BillingInterval, type PaidPlanId } from "../billing/plans";
 import { isBuyerRegion, type BuyerRegion } from "../billing/sales";
-import { castVote, gameNews, gameState, hostGame, reactToResult, startGame, type GameReply } from "./games";
+import { castVote, endGame, gameNews, gameState, reactToResult, startGame, type GameReply } from "./games";
 import type { CounterLook } from "@/lib/circle/look";
 import type { ActionResult, AnswerContext, QuestionRef, RewardDTO } from "../domain/types";
 import { isLocale, LOCALE_COOKIE } from "../i18n/config";
@@ -1038,9 +1038,9 @@ export async function reactToResultAction(gameId: string, question: number, reac
   return userId ? reactToResult(userId, gameId, question, reaction) : { ok: false, error: "not_member" };
 }
 
-export async function hostGameAction(gameId: string, action: { drop?: string; end?: boolean }): Promise<GameReply> {
+export async function endGameAction(gameId: string): Promise<GameReply> {
   const userId = await requireUserId();
-  return userId ? hostGame(userId, gameId, action) : { ok: false, error: "not_member" };
+  return userId ? endGame(userId, gameId) : { ok: false, error: "not_member" };
 }
 
 export async function notesStateAction() {

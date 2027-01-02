@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import type { AccountDTO, CircleDTO } from "@/lib/domain/types";
 import { GAME_COPY } from "@/lib/games/copy";
-import { gameKind, phaseOf, type GameState } from "@/lib/games/rules";
+import { gameKind, type GameState } from "@/lib/games/rules";
 import { useI18n } from "@/lib/i18n/client";
 import BerripopMascot from "../berripop/BerripopMascot";
 import { BerriStill } from "../berripop/BerriVideo";
@@ -34,23 +34,23 @@ export default function GameCard({ circle, account, notify, openRequest = 0, onR
 
   const kind = game?.kind ?? gameKind(circle.members.length);
   const over = !!game && game.status !== "open" && seen > game.results.length;
-  const phase = game && !over ? phaseOf(game, seen) : null;
+  const current = over ? null : game;
   const on = game?.status === "open";
-  const line = state.busy ? c.busy : !phase || !game ? c.teaser[kind]
-    : on ? (game.lobby ? c.inside(game.here.length, game.players.filter(p => !p.out).length) : c.running)
-    : phase.at === "reveal" ? c.result : c.finished;
-  const cta = !phase || !game ? c.play : on ? (game.lobby ? c.join : c.resume) : c.seeResult;
+  const line = state.busy ? c.busy : !current ? c.teaser[kind]
+    : on ? (current.lobby ? c.inside(current.here.length, current.players.filter(p => !p.out).length) : c.running)
+    : c.finished;
+  const cta = !current ? c.play : on ? (current.lobby ? c.join : c.resume) : c.seeResult;
   return (
-    <section className={`game-card ${phase ? "is-hot" : ""}`} aria-labelledby="game-card-title">
+    <section className={`game-card ${current ? "is-hot" : ""}`} aria-labelledby="game-card-title">
       <span className="game-card-berri" aria-hidden>{kind === "pair" ? <BerripopMascot pair mood="excited" size={72} /> : <BerriStill pose="wonder" />}</span>
       <div className="game-card-words">
         <span className="eyebrow">{c.eyebrow}</span>
         <h2 id="game-card-title">{c.name[kind]}</h2>
         <p>{line}</p>
-        {!phase && !state.busy && account.entitlements.tier === "free" && <span className="tag">{c.premium}</span>}
+        {!current && !state.busy && account.entitlements.tier === "free" && <span className="tag">{c.premium}</span>}
       </div>
       {!state.busy && <button type="button" className="btn btn--block btn--primary" onClick={() => setOpen(true)}>{cta} <ArrowRight size={18} aria-hidden /></button>}
-      {open && <GameSheet circle={circle} account={account} game={over ? null : game} seen={seen} onSeen={setSeen} onState={setState} notify={notify} onClose={() => setOpen(false)} />}
+      {open && <GameSheet circle={circle} account={account} game={current} seen={seen} onSeen={setSeen} onState={setState} notify={notify} onClose={() => setOpen(false)} />}
     </section>
   );
 }

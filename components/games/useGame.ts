@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { GameState } from "@/lib/games/rules";
+import type { GameDTO, GameState } from "@/lib/games/rules";
 import { gameStateAction } from "@/lib/server/actions";
 
 const seenKey = (gameId: string) => `berripop.gameSeen.${gameId}`;
@@ -14,7 +14,7 @@ export function markSeen(gameId: string, n: number) {
 }
 
 /** How often a device in the game asks for news, which also tells the others it is there (AWAY_MS in lib/games/rules). */
-const EVERY_MS = 2500;
+const EVERY_MS = 2000;
 
 /**
  * The circle's game: there from the app's own load, then read again on open and
@@ -55,4 +55,25 @@ export function useGame(circleId: string | undefined, live: boolean, loaded: Gam
     };
   }, [circleId, initial, live, take]);
   return [state, setState] as const;
+}
+
+/** What is left until the open question opens and closes, counted on this device from when the server sent it. */
+export function useTimeLeft(game: GameDTO | null, live: boolean) {
+  const [left, setLeft] = useState({ opens: game?.opensIn ?? 0, closes: game?.closesIn ?? 0 });
+  const [of, setOf] = useState(game);
+  // A newer answer counts from its first render on.
+  if (of !== game) {
+    setOf(game);
+    setLeft({ opens: game?.opensIn ?? 0, closes: game?.closesIn ?? 0 });
+  }
+  useEffect(() => {
+    if (!game || !live || (!game.opensIn && !game.closesIn)) return;
+    const from = Date.now();
+    const t = window.setInterval(() => {
+      const gone = Date.now() - from;
+      setLeft({ opens: Math.max(0, game.opensIn - gone), closes: Math.max(0, game.closesIn - gone) });
+    }, 200);
+    return () => window.clearInterval(t);
+  }, [game, live]);
+  return left;
 }

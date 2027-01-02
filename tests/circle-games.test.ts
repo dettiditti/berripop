@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PAIR_QUESTIONS, VOTE_CATEGORIES, VOTE_QUESTIONS } from "@/lib/games/bank";
 import { GAME_COPY } from "@/lib/games/copy";
-import { agreed, gameKind, MODE_LENGTH, phaseOf, pickLine, pickQuestions, summarize, validChoice, winners, type GameDTO, type GameResult } from "@/lib/games/rules";
+import { agreed, gameKind, MODE_LENGTH, phaseOf, pickLine, pickQuestions, pointsOf, summarize, validChoice, winners, type GameDTO, type GameResult } from "@/lib/games/rules";
 import { gameInviteAlert } from "@/lib/push/partner";
 
-const res = (ref: string, counts: Record<string, number>): GameResult => ({ ref, counts, mine: null, reactions: {}, myReaction: null });
+const res = (ref: string, counts: Record<string, number>): GameResult => ({ ref, counts, voted: [], mine: null, reactions: {}, myReaction: null });
 
 describe("the questions", () => {
   it("has ten in each of the five categories and thirty for two, all different and in both languages", () => {
@@ -60,21 +60,23 @@ describe("the rules", () => {
     expect(s.everywhere).toEqual({ ids: ["a"], questions: 3 });
     expect([s.mostAgreed, s.mostDivided]).toEqual(["v1", "v2"]);
   });
-  it("shows each result once before the next question", () => {
-    const g = { status: "open", lobby: false, here: ["a", "b"], waiting: ["b"], results: [res("v1", { a: 2 })], myVote: null, players: [{ id: "a", name: "A", isMe: true, out: false }, { id: "b", name: "B", isMe: false, out: false }] } as unknown as GameDTO;
-    expect(phaseOf(g, 0)).toEqual({ at: "reveal", n: 0 });
-    expect(phaseOf(g, 1)).toEqual({ at: "vote" });
-    expect(phaseOf({ ...g, myVote: "a" }, 1)).toEqual({ at: "wait" });
-    expect(phaseOf({ ...g, status: "done" }, 0)).toEqual({ at: "reveal", n: 0 });
-    expect(phaseOf({ ...g, status: "done" }, 1)).toEqual({ at: "summary" });
-    expect(phaseOf({ ...g, players: [{ ...g.players[0], out: true }] }, 1)).toEqual({ at: "wait" });
+  it("waits for everyone at the start, then the clock moves it", () => {
+    const g = { status: "open", lobby: true, results: [], myVote: null, players: [] } as unknown as GameDTO;
+    const on = { ...g, lobby: false, results: [res("v1", { a: 2 })] };
+    expect(phaseOf(g, 0, { opens: 0, closes: 0 })).toEqual({ at: "lobby" });
+    expect(phaseOf({ ...on, results: [] }, 0, { opens: 3000, closes: 23000 })).toEqual({ at: "ready" });
+    expect(phaseOf(on, 0, { opens: 9000, closes: 29000 })).toEqual({ at: "reveal", n: 0 });
+    expect(phaseOf(on, 0, { opens: 0, closes: 9000 })).toEqual({ at: "vote" });
+    expect(phaseOf({ ...on, myVote: "a" }, 0, { opens: 0, closes: 9000 })).toEqual({ at: "wait" });
+    expect(phaseOf(on, 0, { opens: 0, closes: 0 })).toEqual({ at: "late" });
+    expect(phaseOf({ ...on, status: "done" }, 0, { opens: 9000, closes: 0 })).toEqual({ at: "reveal", n: 0 });
+    expect(phaseOf({ ...on, status: "done" }, 1, { opens: 9000, closes: 0 })).toEqual({ at: "summary" });
+    expect(phaseOf({ ...on, status: "closed" }, 0, { opens: 0, closes: 0 })).toEqual({ at: "closed" });
   });
-  it("waits for everyone at the start, and pauses only while someone who has not voted is gone", () => {
-    const g = { status: "open", lobby: true, here: ["a"], waiting: ["a", "b"], results: [], myVote: null, players: [{ id: "a", name: "A", isMe: true, out: false }, { id: "b", name: "B", isMe: false, out: false }] } as unknown as GameDTO;
-    expect(phaseOf(g, 0)).toEqual({ at: "lobby" });
-    expect(phaseOf({ ...g, lobby: false }, 0)).toEqual({ at: "pause" });
-    expect(phaseOf({ ...g, lobby: false, waiting: ["a"] }, 0)).toEqual({ at: "vote" });
-    expect(phaseOf({ ...g, lobby: false, here: ["a", "b"] }, 0)).toEqual({ at: "vote" });
+  it("gives a point for a vote in time, and for two only when they match", () => {
+    const r = [{ ...res("v1", { a: 2 }), voted: ["a", "b"] }, { ...res("v2", { a: 1 }), voted: ["a"] }];
+    expect(["a", "b"].map(id => pointsOf("vote", r, id))).toEqual([2, 1]);
+    expect(["a", "b"].map(id => pointsOf("pair", r, id))).toEqual([1, 1]);
   });
   it("Berri's line stays the same for the same result, and every score has one", () => {
     expect(pickLine("g:1", 4)).toBe(pickLine("g:1", 4));

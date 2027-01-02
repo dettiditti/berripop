@@ -1152,6 +1152,10 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-card-words p { 
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-dots i { border-radius: 3px; background: #191d2b }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-dots i.is-done { background: #8ea6ee }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-dots i.is-now { background: var(--purple) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-clock i, html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-next i { border-radius: 5px; background: #201c27 }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-clock b, html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-next b { border-radius: 5px; background: var(--purple) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-clock.is-short b { background: #e0457b }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-clock.is-short strong { color: #ffa0bb }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-lobby li { border-radius: 18px; border: 2px dashed #374362 }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-lobby li.is-in { border: 2px solid transparent; background: #112321 }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-lobby i { border-radius: 50%; background: var(--game-tone) }

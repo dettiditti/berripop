@@ -829,7 +829,8 @@ export const loveNotes = pgTable("love_notes", {
 /**
  * Circle games (lib/games): Titkos szavazás and, for two, Egyezünk vagy
  * versenyzünk?. Only ids of players and built-in questions. `current` is the
- * open question; it moves on once everyone still playing has voted. -1: still
+ * open question; it moves on once everyone has voted or the time since
+ * moved_at is up. -1: still
  * in the waiting room (then a vote row of question -1 is a player being there,
  * created_at when last seen).
  */
@@ -841,7 +842,7 @@ export const circleGames = pgTable("circle_games", {
   mode: text("mode", { enum: ["quick", "full", "surprise"] }).notNull(),
   category: text("category"),
   players: jsonb("players").$type<string[]>().notNull(),
-  /** Players the host went on without. */
+  /** Not used any more: whoever leaves simply gets no points. */
   dropped: jsonb("dropped").$type<string[]>().notNull().default([]),
   questions: jsonb("questions").$type<string[]>().notNull(),
   current: integer("current").notNull().default(0),
