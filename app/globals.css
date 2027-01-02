@@ -3917,6 +3917,8 @@ details.path-card > * + * { margin-top: 10px; }
 
 /* Rows that open their card in place (Együtt, Profil). */
 .fold + .self-row, .self-row + .fold, .fold + .fold { border-top: 1px solid var(--line); }
+.profile-gear { flex: none; margin-left: auto; background: var(--paper); color: var(--purple-dark); }
+.self-title { scroll-margin-top: 20px; }
 .fold { scroll-margin-top: 16px; }
 .fold:has(> .fold-body--live:empty) { display: none; }
 .row-group:not(:has(.self-rows > .self-row, .self-rows > .fold > .fold-body:not(.fold-body--live:empty))) { display: none; }

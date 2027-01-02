@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AppWindow, Award, Bell, CalendarHeart, CreditCard, Flame, Languages, LockKeyhole, LogOut, Palette, Pencil, Shield, Sparkles, StickyNote, Trophy, UserRound } from "lucide-react";
+import { AppWindow, Award, Bell, CalendarHeart, CreditCard, Flame, Languages, LockKeyhole, LogOut, Palette, Pencil, Settings, Shield, Sparkles, StickyNote, Trophy, UserRound } from "lucide-react";
 import { useClerk } from "@clerk/nextjs";
 import { XP_RULES } from "@/lib/content";
 import { achievementDefs, SHARED_XP } from "@/lib/domain/rules";
@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { localeLabels } from "@/lib/i18n/config";
 import { levelName } from "@/lib/i18n/content";
 import { milestonesFrom } from "@/lib/milestones";
+import { openFold } from "@/lib/openFold";
 import { setDisplayNameAction } from "@/lib/server/actions";
 import { PROFILE_COPY } from "@/lib/togetherScreen";
 import AchievementBadge from "../AchievementBadge";
@@ -61,6 +62,7 @@ export default function ProfileScreen({ onInvite, view, run, notify, go, milesto
           )}
           <span className="muted">{t(pr.summary, { level: view.level.level, name: lvlName, xp: num(view.xp) })}</span>
         </div>
+        {!editing && <button type="button" className="icon-btn profile-gear" aria-label={g.settings} title={g.settings} onClick={() => openFold("profile-settings")}><Settings size={22} /></button>}
       </header>
 
       <BerriKnows open={berriKnowsOpen} onOpenChange={open => setBerriKnowsOpen?.(open)} go={go} notify={notify} relationshipEnabled={relationshipEnabled} />
