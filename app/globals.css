@@ -3950,33 +3950,24 @@ details.path-card > * + * { margin-top: 10px; }
 .counter-strip--many li { flex-basis: 82%; scroll-snap-align: start; }
 .counter-strip--many li { flex-basis: 90%; }
 .counter-scene {
-  position: relative; isolation: isolate; overflow: hidden; display: block; width: 100%; height: 218px; border-radius: 28px; text-align: left; color: #35215f;
-  background: linear-gradient(180deg, #c8b4ff 0%, #ffc9d8 52%, #ffe2b0 100%); box-shadow: 0 12px 28px rgba(140, 90, 180, 0.2);
+  position: relative; isolation: isolate; overflow: hidden; display: block; width: 100%; height: 176px; border-radius: 28px; text-align: left; color: var(--ink);
+  background: #efe7ff; box-shadow: 0 8px 22px rgba(90, 60, 160, 0.1);
 }
-.counter-sky, .counter-ground { position: absolute; inset: 0; pointer-events: none; }
-.counter-sky i { position: absolute; border-radius: 50%; background: #fff; animation: counter-twinkle 3.2s ease-in-out infinite; }
-@keyframes counter-twinkle { 50% { opacity: 0.25; scale: 0.7; } }
-.counter-ground { top: auto; height: 116px; }
+.counter-ground { position: absolute; inset: auto 0 0; height: 74px; pointer-events: none; }
 .counter-ground > svg:not(.counter-goal) { position: absolute; inset: 0; width: 100%; height: 100%; }
-.counter-orb { position: absolute; right: 5%; bottom: 52%; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle, #fff6d6 0 34%, rgba(255, 226, 138, 0.55) 52%, rgba(255, 226, 138, 0) 72%); }
-.counter-hill--back { fill: #b9a2f5; }
-.counter-hill { fill: #7fd6a8; }
-.counter-path { fill: none; stroke: rgba(255, 255, 255, 0.75); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.1 13; vector-effect: non-scaling-stroke; }
-.counter-path.is-lit { stroke: #ffc933; }
-.counter-goal { position: absolute; width: 38px; height: 57px; translate: -50% 4px; overflow: visible; filter: drop-shadow(0 0 10px rgba(255, 120, 150, 0.7)); }
-.counter-goal path:first-child { stroke: #fff; stroke-width: 4; stroke-linecap: round; }
-.counter-goal path:last-child { fill: #ff5f87; transform-origin: 20px 30px; animation: counter-beat 1.8s ease-in-out infinite; }
-@keyframes counter-beat { 0%, 60%, 100% { transform: none; } 30% { transform: scale(1.14); } }
-.counter-berri { position: absolute; translate: -50% 8px; }
-.counter-berri .berri-video { width: 66px; height: 66px; }
-.counter-scene.is-today .berri-video { width: 92px; height: 92px; }
-.counter-words { position: absolute; left: 18px; right: 18px; top: 14px; display: flex; flex-direction: column; gap: 2px; }
+.counter-hill { fill: #dccdff; }
+.counter-path { fill: none; stroke: var(--purple); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.counter-goal { position: absolute; width: 24px; height: 21px; translate: -50% -6px; }
+.counter-goal path { fill: #ff6f91; }
+.counter-berri { position: absolute; translate: -50% 6px; }
+.counter-berri .berri-video { width: 62px; height: 62px; }
+.counter-scene.is-today .berri-video, .counter-scene.is-past .berri-video { width: 88px; height: 88px; }
+.counter-words { position: absolute; left: 20px; right: 20px; top: 16px; display: flex; flex-direction: column; gap: 3px; }
 .counter-number { display: flex; align-items: baseline; gap: 8px; }
-.counter-number strong { font-family: var(--font-display, inherit); font-size: 54px; line-height: 0.95; }
-.counter-number small { font-size: 16px; font-weight: 800; }
-.counter-words b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 68%; font-size: 18px; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
-.counter-note { position: absolute; left: 14px; bottom: 12px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; background: rgba(255, 255, 255, 0.88); color: #4a2f8f; }
-@media (prefers-reduced-motion: reduce) { .counter-sky i, .counter-goal path:last-child { animation: none; } }
+.counter-number strong { font-family: var(--font-display, inherit); font-size: 46px; line-height: 0.95; color: var(--purple); }
+.counter-number small { font-size: 15px; font-weight: 800; color: var(--ink-2); }
+.counter-words b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 70%; font-size: 17px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.counter-note { font-size: 13px; font-weight: 700; color: var(--ink-2); }
 .counter-strip-add {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 16px; border-radius: 20px;
   border: 2px dashed var(--lavender-line); color: var(--purple-dark); font-weight: 800; text-align: left;
