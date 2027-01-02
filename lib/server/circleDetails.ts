@@ -3,6 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "../db";
 import { circleDetails, circleMembers, pushDevices, pushSends, userCounters, userPrefs } from "../db/schema";
 import { FREE_DATES, isCircleKind, isCounterDay, MAX_DATE_TITLE, maxDates, MAX_KIND_LABEL, roundDay, sharedSince, type CircleDetails, type CounterDate, type RoundDay } from "../circle/details";
+import { parseLook } from "../circle/look";
 import { dateOf } from "../domain/rules";
 import { apnsConfig, sendAlerts } from "../push/apns";
 import { roundAlert, roundHour } from "../push/partner";
@@ -42,11 +43,11 @@ export async function loadOwnCounters(userId: string): Promise<CounterDate[] | u
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, max).trim() : "");
 
-export type CounterPatch = { addDate?: { title?: unknown; date?: unknown }; removeDate?: unknown };
+export type CounterPatch = { addDate?: { title?: unknown; date?: unknown }; removeDate?: unknown; /** Premium: a counter's background and Berri. */ look?: { id?: unknown; bg?: unknown; berri?: unknown } };
 export type DetailsPatch = CounterPatch & { kind?: unknown; /** Only with the kind "other". */ label?: unknown };
 export type DetailsError = "not_member" | "invalid" | "premium";
 
-/** The list with one counter added or removed; null when the patch has neither. Beyond the first one it is Premium. */
+/** The list with one counter added, removed or given a new look; null when the patch has neither. Beyond the first one it is Premium. */
 async function changed(userId: string, now: CounterDate[], patch: CounterPatch): Promise<CounterDate[] | "invalid" | "premium" | null> {
   if (patch.addDate) {
     const title = clean(patch.addDate.title, MAX_DATE_TITLE);
@@ -58,6 +59,13 @@ async function changed(userId: string, now: CounterDate[], patch: CounterPatch):
       if (now.length >= maxDates(tier)) return "invalid";
     }
     return [...now, { id: crypto.randomUUID(), title, date }];
+  }
+  if (patch.look) {
+    const { id } = patch.look;
+    const look = parseLook(patch.look);
+    if (!look || !now.some(d => d.id === id)) return "invalid";
+    if ((await getUserEntitlements(userId)).tier === "free") return "premium";
+    return now.map(d => (d.id === id ? { ...d, look } : d));
   }
   return typeof patch.removeDate === "string" ? now.filter(d => d.id !== patch.removeDate) : null;
 }

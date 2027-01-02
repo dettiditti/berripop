@@ -5,6 +5,7 @@ import { currentUser } from "@clerk/nextjs/server";
 import { appOrigin } from "../billing/origin";
 import { isPaidPlan, type BillingInterval, type PaidPlanId } from "../billing/plans";
 import { isBuyerRegion, type BuyerRegion } from "../billing/sales";
+import type { CounterLook } from "@/lib/circle/look";
 import type { ActionResult, AnswerContext, QuestionRef, RewardDTO } from "../domain/types";
 import { isLocale, LOCALE_COOKIE } from "../i18n/config";
 import { makeI18n } from "../i18n/format";
@@ -309,13 +310,13 @@ export async function renameCircleAction(circleId: string, name: string): Promis
   return service.renameCircle(userId, circleId, name);
 }
 
-export async function setOwnCounterAction(patch: { addDate?: { title: string; date: string }; removeDate?: string }, circleId?: string): Promise<ActionResult> {
+export async function setOwnCounterAction(patch: { addDate?: { title: string; date: string }; removeDate?: string; look?: { id: string } & CounterLook }, circleId?: string): Promise<ActionResult> {
   const userId = await requireUserId();
   if (!userId) return { ok: false, error: "unauthorized" } as const;
   return service.setOwnCounter(userId, patch, circleId);
 }
 
-export async function setCircleDetailsAction(circleId: string, patch: { kind?: string | null; label?: string; addDate?: { title: string; date: string }; removeDate?: string }): Promise<ActionResult> {
+export async function setCircleDetailsAction(circleId: string, patch: { kind?: string | null; label?: string; addDate?: { title: string; date: string }; removeDate?: string; look?: { id: string } & CounterLook }): Promise<ActionResult> {
   const userId = await requireUserId();
   if (!userId) return { ok: false, error: "unauthorized" } as const;
   return service.setCircleDetails(userId, circleId, patch);

@@ -1,14 +1,12 @@
 "use client";
 
 import { CalendarHeart, Plus } from "lucide-react";
-import { dayDiff, type CounterDate } from "@/lib/circle/details";
-import { berriSpot, nextRound, pathLine, pathY, SCENE_COPY } from "@/lib/counterScene";
-import { counterWords, stripCounters, type Counter } from "@/lib/device/counterWidget";
+import type { CounterDate } from "@/lib/circle/details";
+import { stripCounters } from "@/lib/device/counterWidget";
 import type { CircleDTO } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
 import { TOGETHER_COPY } from "@/lib/togetherScreen";
-import { BerriStill } from "../berripop/BerriVideo";
-import BerripopMascot from "../berripop/BerripopMascot";
+import CounterScene from "./CounterScene";
 import { useCounterChoice } from "./useCounterChoice";
 
 /**
@@ -36,41 +34,5 @@ export default function CounterStrip({ circle, own, today, onOpen, onAdd }: {
         return <li key={x.id}><CounterScene counter={x} today={today} pair={!mine} onOpen={() => onOpen(mine)} /></li>;
       })}
     </ul>
-  );
-}
-
-/**
- * One counter, a quiet picture: one hill and Berri. A day to come: Berri walks to the
- * heart, closer every day. A day gone by: Berri (or the two of them) on the
- * hill, with the next round day. The day itself: a party.
- */
-function CounterScene({ counter, today, pair, onOpen }: { counter: Counter; today: string; pair: boolean; onOpen: () => void }) {
-  const { d, num, locale } = useI18n();
-  const c = SCENE_COPY[locale === "en" ? "en" : "hu"];
-  const w = counterWords(counter, today, d.counters);
-  const ago = dayDiff(counter.date, today);
-  const ahead = ago < 0;
-  const at = ahead ? berriSpot(-ago) : ago === 0 ? 0.82 : 0.76;
-  const round = ago > 0 ? nextRound(counter.date, today) : null;
-  const note = ago === 0 ? c.here : ahead ? (ago >= -3 ? c.soon : null) : round && c.next(round.left, round.unit, round.n);
-  const spot = (x: number) => ({ left: `${x * 100}%`, bottom: `${pathY(x) * 100}%` });
-  return (
-    <button type="button" className={`counter-scene ${ahead ? "is-ahead" : ago === 0 ? "is-today" : "is-past"}`} onClick={onOpen}>
-      <span className="counter-ground" aria-hidden>
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path className="counter-hill" d={`${pathLine(0, 1)} L100 100 L0 100 Z`} />
-          {ahead && <path className="counter-path" d={pathLine(0, at)} />}
-        </svg>
-        {ahead && <svg className="counter-goal" style={spot(0.9)} viewBox="0 0 40 34"><path d="M20 32 C2 21 2 3 12 3 C16 3 19 6 20 9 C21 6 24 3 28 3 C38 3 38 21 20 32 Z" /></svg>}
-        <span className="counter-berri" style={spot(at)}>
-          {ago > 0 && pair ? <BerripopMascot pair mood="happy" size={62} /> : <BerriStill pose={ago === 0 ? "celebrate" : ahead && ago < -3 ? "hi" : "joy"} />}
-        </span>
-      </span>
-      <span className="counter-words">
-        <span className="counter-number"><strong className="tabular">{w.n === null ? d.counters.today : num(w.n)}</strong>{w.unit && <small>{w.unit}</small>}</span>
-        <b>{counter.title}</b>
-        {note && <span className="counter-note">{note}</span>}
-      </span>
-    </button>
   );
 }

@@ -103,10 +103,14 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--calm { ba
 html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.self-theme, .self-test) small { color: #ece4fa; }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-done { color: #fff; }
 
-/* The counter at night: two calm plums and a golden number. */
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-scene { background: #2b2347; box-shadow: none; }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-hill { fill: #3a2f60; }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-path { stroke: #a78bfa; }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-goal path { fill: #ff7d9b; }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-number strong { color: #ffd98a; }
+/* The counter's backgrounds at night: the same places after dusk. */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-scene { box-shadow: none; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--lavender { --c-sky: #2b2347; --c-hill: #3a2f60; --c-line: #a78bfa; --c-num: #ffd98a; --c-txt: #ffffff; --c-sub: #d0c4ea; --c-sign: #fff; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--sunrise { --c-sky: linear-gradient(#3a2158, #8a3d68); --c-hill: #a34f70; --c-line: #ffc27a; --c-num: #ffd29a; --c-txt: #ffffff; --c-sub: #f3d3e2; --c-sign: #ffb98a; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--rose { --c-sky: #4f2340; --c-hill: #6d3156; --c-line: #ff9dba; --c-num: #ffc1d3; --c-txt: #ffffff; --c-sub: #f0cbd9; --c-sign: #a34c75; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--meadow { --c-sky: #1b3d34; --c-hill: #275a49; --c-line: #8fe3b4; --c-num: #b9f2cf; --c-txt: #ffffff; --c-sub: #c4e2d3; --c-sign: #a9dcc0; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--sky { --c-sky: linear-gradient(#1c3558, #28507c); --c-hill: #356695; --c-line: #9fd2ff; --c-num: #c4e3ff; --c-txt: #ffffff; --c-sub: #c8dcef; --c-sign: #7fa9d2; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--night { --c-sky: linear-gradient(#1f1a4d, #3b2c74); --c-hill: #4d3b8c; --c-line: #ffd98a; --c-num: #ffd98a; --c-txt: #ffffff; --c-sub: #d6ccf3; --c-sign: #ffe9b8; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-sky-eye { fill: #ffc933; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .look-bg i { background: linear-gradient(transparent 62%, var(--c-hill) 62%), var(--c-sky); }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .together-hero { background: linear-gradient(170deg, #5a2f5e, #352650 55%, #26212e); }

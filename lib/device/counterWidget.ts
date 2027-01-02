@@ -1,5 +1,6 @@
 import { dateOf } from "@/lib/domain/rules";
 import { dayDiff, nextRounds, sharedSince, type CounterDate } from "@/lib/circle/details";
+import type { CounterLook } from "@/lib/circle/look";
 import type { CircleDTO } from "@/lib/domain/types";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { CounterWidgetState } from "@/lib/nativeBridge";
@@ -11,7 +12,7 @@ export const COUNTER_TONES = ["lavender", "rose", "mint", "sky", "night"] as con
 export type CounterTone = (typeof COUNTER_TONES)[number];
 
 /** One thing Berri counts. `title`: null for the days the circle has used the app together, which has its own words. */
-export type Counter = { id: string; title: string | null; date: string };
+export type Counter = { id: string; title: string | null; date: string; look?: CounterLook };
 
 /** The day the circle became shared, as a counter; none while the member is alone in it. */
 export function sharedCounter(circle: Pick<CircleDTO, "members"> | null): Counter[] {

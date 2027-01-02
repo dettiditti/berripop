@@ -1104,8 +1104,8 @@ export const hu: Dictionary = {
     widgetEmpty: "Indíts egy számlálót az appban.",
     widgetParty: "Ma van mit ünnepelni! 🎉",
     premium: "Premium",
-    upgradeTitle: "Több számláló, több szín",
-    upgradeBody: "Egy számláló ingyenes, a körben is és neked is. Premiummal öt-öt számlálót indíthatsz, többet is kitehetsz a kezdőképernyődre, és kiválaszthatod a widget színét.",
+    upgradeTitle: "Több számláló, saját kinézettel",
+    upgradeBody: "Egy számláló ingyenes, a körben is és neked is. Premiummal öt-öt számlálót indíthatsz, hátteret és Berrit választhatsz hozzájuk, többet is kitehetsz a kezdőképernyődre, és kiválaszthatod a widget színét.",
     upgradeCta: "Megnézem a Premiumot",
     round: {
       eyebrow: "Kerek nap!",

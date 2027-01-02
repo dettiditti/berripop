@@ -6,6 +6,8 @@
  * counter widget and the notifications all use the rules here.
  */
 
+import type { CounterLook } from "./look";
+
 export const CIRCLE_KINDS = ["partner", "parent", "siblings", "friends", "family", "other"] as const;
 export type CircleKind = (typeof CIRCLE_KINDS)[number];
 export const isCircleKind = (v: unknown): v is CircleKind => CIRCLE_KINDS.includes(v as CircleKind);
@@ -15,7 +17,7 @@ const KIND_ICONS: Record<CircleKind, string> = { partner: "💜", parent: "🧡"
 export const kindIcon = (kind: CircleKind | null | undefined) => KIND_ICONS[kind ?? "other"];
 
 /** One counter: what it is called and the day it counts from or to. */
-export type CounterDate = { id: string; title: string; date: string };
+export type CounterDate = { id: string; title: string; date: string; look?: CounterLook };
 /** `label`: with the kind "other", what they are to each other in their own words. */
 export type CircleDetails = { kind: CircleKind | null; label: string | null; dates: CounterDate[] };
 

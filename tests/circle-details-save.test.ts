@@ -53,4 +53,14 @@ describe("saving what a circle is", () => {
     expect(await loadOwnCounters("u")).toEqual([]);
     expect(await saveOwnCounter("u", {})).toBe("invalid");
   });
+  it("a counter's look is Premium, only known ones, and stays with the counter", async () => {
+    await saveCircleDetails("u", "c", { addDate: { title: "Találkozás", date: "2027-01-20" } });
+    const { id } = (await loadCircleDetails("c"))!.dates[0];
+    expect(await saveCircleDetails("u", "c", { look: { id, bg: "night", berri: "pair" } })).toBe("premium");
+    expect(await saveCircleDetails("paid", "c", { look: { id, bg: "url(x)", berri: "pair" } })).toBe("invalid");
+    expect(await saveCircleDetails("paid", "c", { look: { id: "other", bg: "night", berri: "pair" } })).toBe("invalid");
+    expect(await saveCircleDetails("stranger", "c", { look: { id, bg: "night", berri: "pair" } })).toBe("not_member");
+    expect(await saveCircleDetails("paid", "c", { look: { id, bg: "night", berri: "pair" } })).toBeNull();
+    expect((await loadCircleDetails("c"))!.dates).toEqual([{ id, title: "Találkozás", date: "2027-01-20", look: { bg: "night", berri: "pair" } }]);
+  });
 });

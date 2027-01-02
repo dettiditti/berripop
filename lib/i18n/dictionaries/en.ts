@@ -1110,8 +1110,8 @@ export const en = {
     widgetEmpty: "Start a counter in the app.",
     widgetParty: "A day to celebrate! 🎉",
     premium: "Premium",
-    upgradeTitle: "More counters, more colours",
-    upgradeBody: "One counter is free, both in the circle and for yourself. With Premium you can have five of each, put several on your Home Screen and pick the widget's colour.",
+    upgradeTitle: "More counters, your own look",
+    upgradeBody: "One counter is free, both in the circle and for yourself. With Premium you can have five of each, choose their background and Berri, put several on your Home Screen and pick the widget's colour.",
     upgradeCta: "See Premium",
     round: {
       eyebrow: "A round day!",

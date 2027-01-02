@@ -1117,11 +1117,25 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .row-tone-sky { backg
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .row-tone-grey { background: #221e2b; color: #c8bee1 }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .together-hero { border-radius: 28px; background: linear-gradient(170deg, #2c140d, #221e2a 55%, #26212e); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .together-hero p { color: var(--ink-2) }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-scene { border-radius: 28px; color: var(--ink); background: #211b2b; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25) }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-hill { fill: #1d132e }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-path { fill: none; stroke: var(--purple) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-scene { border-radius: 28px; color: var(--ink); background: var(--c-sky); color: var(--c-txt); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-hill { fill: var(--c-hill) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-path { fill: none; stroke: var(--c-line) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-goal path { fill: #ff6f91 }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-number strong { color: var(--purple-text) }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-number small { color: var(--ink-2) }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-note { color: var(--ink-2) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-number strong { color: var(--c-num) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-number small { color: var(--c-sub) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-note { color: var(--c-sub) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--lavender { --c-sky: #211b2b; --c-hill: #1d132e; --c-line: #7350d8; --c-num: #7350d8; --c-txt: #433466; --c-sub: #5d4f7c; --c-sign: #26212e }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--sunrise { --c-sky: linear-gradient(#2b190a, #221d2a); --c-hill: #2c1000; --c-line: #e8703a; --c-num: #c2481b; --c-txt: #5e3625; --c-sub: #7d4b34; --c-sign: #ffc56b }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--rose { --c-sky: #2a191e; --c-hill: #2c0f18; --c-line: #d94a75; --c-num: #c42f60; --c-txt: #632d3f; --c-sub: #80485a; --c-sign: #ffb0c5 }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--meadow { --c-sky: #172418; --c-hill: #031f0b; --c-line: #2f8f5b; --c-num: #1f7447; --c-txt: #254d36; --c-sub: #426a53; --c-sign: #26212e }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--sky { --c-sky: linear-gradient(#0e1e2c, #18222a); --c-hill: #00182c; --c-line: #2f7cc4; --c-num: #1f65a8; --c-txt: #274460; --c-sub: #44637f; --c-sign: #26212e }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-bg--night { --c-sky: linear-gradient(#38366c, #44367f); --c-hill: #4a3888; --c-line: #563e00; --c-num: #ffd98a; --c-txt: #26212e; --c-sub: #1a1429; --c-sign: #291d00 }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-sky { fill: var(--c-sign) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-sky-eye { fill: #ffc933 }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .look-sheet .counter-scene { box-shadow: none }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .look-bg, html[data-theme="dark"]:has(.app, .splash, .settings-page) .look-berri { color: var(--ink) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .look-bg i { border-radius: 16px; background: linear-gradient(transparent 62%, var(--c-hill) 62%), var(--c-sky) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .look-bg[aria-checked="true"] i { outline: 3px solid var(--purple); outline-offset: 2px }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .look-berri { border-radius: 18px; background: var(--lavender) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .look-berri[aria-checked="true"] { box-shadow: inset 0 0 0 3px var(--purple) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-strip-add { border-radius: 20px; border: 2px dashed var(--lavender-line); color: var(--purple-text) }

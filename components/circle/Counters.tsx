@@ -2,16 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Lock, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Lock, Palette, Plus, Trash2 } from "lucide-react";
 import { EARLIEST_DAY, FREE_DATES, isCounterDay, LATEST_DAY, MAX_DATE_TITLE, maxDates } from "@/lib/circle/details";
+import { LOOK_COPY, type CounterLook } from "@/lib/circle/look";
 import { counterWords, type Counter } from "@/lib/device/counterWidget";
 import type { AccountDTO } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n/client";
 import AppStorePaywall from "../billing/AppStorePaywall";
 import { Confirm, Sheet } from "../Modals";
 import { useNativeApp } from "../useNativeApp";
+import CounterLookSheet from "./CounterLookSheet";
 
-export type CounterPatch = { addDate?: { title: string; date: string }; removeDate?: string };
+export type CounterPatch = { addDate?: { title: string; date: string }; removeDate?: string; look?: { id: string } & CounterLook };
 
 /** The Premium offer behind a second counter and the widget's other colours. */
 export function CounterUpgrade({ account, notify, onClose }: { account: AccountDTO; notify: (m: string) => void; onClose: () => void }) {
@@ -45,6 +47,8 @@ export default function Counters({ id, dates, fixed = [], ideas, removeQuestion,
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [upgrade, setUpgrade] = useState(false);
+  const [styling, setStyling] = useState<Counter | null>(null);
+  const lc = LOOK_COPY[locale === "en" ? "en" : "hu"];
   const locked = !premium && dates.length >= FREE_DATES;
   const open = (name: string) => { if (locked) return setUpgrade(true); setTitle(name); setAdding(true); };
 
@@ -65,6 +69,7 @@ export default function Counters({ id, dates, fixed = [], ideas, removeQuestion,
               <li key={x.id}>
                 <strong className="tabular">{w.n === null ? c.today : num(w.n)}</strong>
                 <span>{x.title ? <>{w.unit && <small>{w.unit}</small>}{x.title}</> : w.unit}</span>
+                {x.title && <button type="button" className="btn btn--text btn--inline" aria-label={`${lc.edit}: ${x.title}`} onClick={() => setStyling(x)}><Palette size={18} aria-hidden /> {lc.edit}</button>}
                 {x.title && <Confirm label="" ariaLabel={`${c.remove}: ${x.title}`} icon={<Trash2 size={18} aria-hidden />} question={removeQuestion} yes={c.remove} onConfirm={() => void save({ removeDate: x.id })} />}
               </li>
             );
@@ -100,6 +105,11 @@ export default function Counters({ id, dates, fixed = [], ideas, removeQuestion,
             {locked ? <Lock size={16} aria-hidden /> : <Plus size={16} aria-hidden />} {dates.length ? c.addAnother : c.addOwn}{locked && <span className="tag">{c.premium}</span>}
           </button>
         </>
+      )}
+      {styling && (
+        <CounterLookSheet counter={styling} today={today} shared={id === "together"} premium={premium} onClose={() => setStyling(null)}
+          onUpgrade={() => { setStyling(null); setUpgrade(true); }}
+          onSave={async look => { const ok = await save({ look: { id: styling.id, ...look } }); if (ok) notify(lc.saved); return ok; }} />
       )}
       {upgrade && <CounterUpgrade account={account} notify={notify} onClose={() => setUpgrade(false)} />}
     </>
