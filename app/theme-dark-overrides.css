@@ -102,5 +102,9 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--attach { 
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--calm { background: linear-gradient(160deg, #235c8f, #2c2b5c); }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.self-theme, .self-test) small { color: #ece4fa; }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-done { color: #fff; }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-strip button { background: linear-gradient(120deg, #7a5410, #7a3a30); }
-html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-strip small { color: #f3e6d2; }
+
+/* The counter at night: plum with a golden number. */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-strip button { background: linear-gradient(120deg, #3d2f70, #5f3580); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 8px 20px rgba(0, 0, 0, 0.3); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-strip strong { color: #ffd36b; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-strip small { color: #ddd0f5; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .together-hero { background: linear-gradient(170deg, #5a2f5e, #352650 55%, #26212e); }
