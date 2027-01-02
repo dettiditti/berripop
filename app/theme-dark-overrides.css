@@ -102,3 +102,5 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--attach { 
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-test--calm { background: linear-gradient(160deg, #235c8f, #2c2b5c); }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) :is(.self-theme, .self-test) small { color: #ece4fa; }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .self-done { color: #fff; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-strip button { background: linear-gradient(120deg, #7a5410, #7a3a30); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .counter-strip small { color: #f3e6d2; }

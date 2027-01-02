@@ -9,6 +9,7 @@ import { questionText } from "@/lib/i18n/content";
 import {
   deleteCircleAction, leaveCircleAction, removeMemberAction, renameCircleAction, switchCircleAction,
 } from "@/lib/server/actions";
+import { openFold } from "@/lib/openFold";
 import { dailyState, nameList, TOGETHER_COPY } from "@/lib/togetherScreen";
 import BerripopMascot from "../berripop/BerripopMascot";
 import Feed from "../Feed";
@@ -16,6 +17,7 @@ import Fold, { RowButton, RowGroup } from "../Fold";
 import { Confirm } from "../Modals";
 import { useNotes } from "../notes/NotesLayer";
 import CirclePicker from "../circle/CirclePicker";
+import CounterStrip from "../circle/CounterStrip";
 import TogetherCard from "../circle/TogetherCard";
 import TogetherInvite from "../circle/TogetherInvite";
 import type { ScreenProps } from "./types";
@@ -59,6 +61,8 @@ export default function CircleScreen({ view, run, notify, go, startQuest, openQu
           <h1>{circle.name}</h1>
         </div>
       </header>
+
+      {circle.details && !alone && <CounterStrip circle={circle} today={view.today} onOpen={() => openFold("circle-counters")} onAdd={() => openFold("circle-counters")} />}
 
       {alone ? <TogetherInvite onInvite={onInvite} /> : question && (
         <section className="together-hero" aria-labelledby="together-daily">

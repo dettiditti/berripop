@@ -5,6 +5,7 @@ import { en } from "@/lib/i18n/dictionaries/en";
 import { hu } from "@/lib/i18n/dictionaries/hu";
 import { journeyNodes } from "@/lib/content";
 import { currentWeek, openWeeks, startMode, TRAIL_HEIGHT, trailPoint } from "@/lib/journey/trail";
+import { stripCounters } from "@/lib/device/counterWidget";
 import { PARENT_TAB, TABS } from "@/lib/menu";
 import type { RelationshipState } from "@/lib/relationship/types";
 import { dailyState, nameList, PROFILE_COPY, TOGETHER_COPY } from "@/lib/togetherScreen";
@@ -101,5 +102,14 @@ describe("Együtt and Profil", () => {
     for (const card of ["BerriKnows", "LanguageSelector", "SubscriptionCard", "WeeklySummaryCard", "NoteBox", "OwnCountersCard", "LockCard", "IconCard", "XPProgress", "StreakIndicator", "MilestonesSection", "AchievementBadge"]) expect(profile, card).toContain(`<${card}`);
     const circle = readFileSync("components/screens/CircleScreen.tsx", "utf8");
     for (const part of ["<CirclePicker", "<TogetherCard", "<Feed", "onInvite", "onNewCircle", "removeMemberAction(", "renameCircleAction(", "switchCircleAction(", "deleteCircleAction(", "leaveCircleAction(", "principles"]) expect(circle, part).toContain(part);
+  });
+});
+
+describe("the counters on Ma and Együtt", () => {
+  const own = [{ id: "a", title: "Nyaralás", date: "2027-06-01" }, { id: "b", title: "Vizsga", date: "2027-02-01" }];
+  it("shows the named ones, the one picked for the widget first", () => {
+    expect(stripCounters(null, own).map(x => x.id)).toEqual(["a", "b"]);
+    expect(stripCounters(null, own, "b").map(x => x.id)).toEqual(["b", "a"]);
+    expect(stripCounters(null, [])).toEqual([]);
   });
 });

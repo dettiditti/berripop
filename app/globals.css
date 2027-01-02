@@ -3942,3 +3942,23 @@ details.path-card > * + * { margin-top: 10px; }
 .together-berri { width: 112px; height: 112px; object-fit: contain; }
 .profile-title { display: flex; align-items: center; gap: 8px; }
 .profile-title h1 { min-width: 0; overflow-wrap: anywhere; font-size: 28px; }
+
+/* What Berri counts, at the top of Ma and Együtt. */
+.counter-strip { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.counter-strip li { flex: 1 0 100%; min-width: 0; }
+.counter-strip--many { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding: 0 16px 6px; scroll-padding-inline: 16px; }
+.counter-strip--many li { flex-basis: 82%; scroll-snap-align: start; }
+.counter-strip button {
+  display: flex; align-items: center; gap: 14px; width: 100%; height: 100%; min-height: 72px; padding: 12px 18px; border-radius: 24px; text-align: left; color: var(--ink);
+  background: linear-gradient(120deg, #ffe39a, #ffd9c9); box-shadow: 0 8px 20px rgba(200, 130, 40, 0.14);
+}
+.counter-strip strong { flex: none; font-family: var(--font-display, inherit); font-size: 38px; line-height: 1; }
+.counter-strip span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.counter-strip small { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.counter-strip b { font-size: 17px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+.counter-strip svg { flex: none; }
+.counter-strip-add {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 16px; border-radius: 20px;
+  border: 2px dashed var(--lavender-line); color: var(--purple-dark); font-weight: 800; text-align: left;
+}
+.counter-strip-add span { flex: 1; }

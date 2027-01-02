@@ -23,6 +23,12 @@ export function sharedCounter(circle: Pick<CircleDTO, "members"> | null): Counte
 export const countersOf = (circle: Pick<CircleDTO, "details" | "members"> | null, own: readonly CounterDate[]): Counter[] =>
   [...(circle?.details?.dates ?? []), ...own, ...sharedCounter(circle)];
 
+/** The named counters shown on Ma and Együtt, the picked one first. The days spent in the app together stay in the full list only. */
+export function stripCounters(circle: Pick<CircleDTO, "details" | "members"> | null, own: readonly CounterDate[], pick?: string): Counter[] {
+  const named = countersOf(circle, own).filter(x => x.title !== null);
+  return [...named.filter(x => x.id === pick), ...named.filter(x => x.id !== pick)];
+}
+
 /** "214 | napja", "12 | nap múlva", "Ma |". */
 export function counterWords(c: Counter, today: string, w: Words): { n: number | null; unit: string } {
   const n = dayDiff(c.date, today);

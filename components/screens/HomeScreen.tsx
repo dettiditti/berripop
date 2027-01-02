@@ -32,6 +32,7 @@ import { HOME_COPY, todaySteps } from "@/lib/homeLayout";
 import CheckinCard from "../checkin/CheckinCard";
 import AnswerArrived from "../circle/AnswerArrived";
 import CirclePicker from "../circle/CirclePicker";
+import CounterStrip from "../circle/CounterStrip";
 import CircleKindAsk from "../circle/CircleKindAsk";
 import ThemeToggle from "../ThemeToggle";
 import ThemeGlyph from "../world/ThemeGlyph";
@@ -160,6 +161,8 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       <TrialEnding account={view.snapshot.account} />
 
       <BerriHome view={view} covered={!!covered} onWorld={() => go("world")} onChest={openChest} onFeed={feed} fullMessage={berripopSays(d, key, view.today, { n: view.streak.current })} />
+
+      <CounterStrip circle={circle ?? null} own={view.snapshot.counters} today={view.today} onOpen={mine => { go(mine ? "profile" : "circle"); openFold(mine ? "profile-counters" : "circle-counters"); }} />
 
       {firstDay && (
         <DayOneCard
