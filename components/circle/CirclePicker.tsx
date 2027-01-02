@@ -13,7 +13,7 @@ import { useCircleNews } from "./useCircleNews";
  * "Válassz kört:" for members of two or more circles; nothing for everyone
  * else. The dot says another circle has an unread answer.
  */
-export default function CirclePicker({ view, run, onNew }: { view: View; run: Run; onNew: () => void }) {
+export default function CirclePicker({ view, run, onNew, small = false }: { view: View; run: Run; onNew: () => void; /** A small pill above the title (Ma) instead of a full row. */ small?: boolean }) {
   const { d } = useI18n();
   const c = d.circlePicker;
   const [open, setOpen] = useState(false);
@@ -47,8 +47,8 @@ export default function CirclePicker({ view, run, onNew }: { view: View; run: Ru
   }
 
   return (
-    <div className="circle-picker">
-      <span className="circle-picker-label" id="circle-picker-label">{c.label}</span>
+    <div className={`circle-picker ${small ? "circle-picker--small" : ""}`}>
+      <span className={small ? "sr-only" : "circle-picker-label"} id="circle-picker-label">{c.label}</span>
       <div className="circle-picker-box" ref={box}>
         <button ref={button} type="button" id="circle-picker-button" className="circle-picker-button" aria-expanded={open} aria-controls="circle-picker-menu" aria-labelledby="circle-picker-label circle-picker-button" disabled={busy} aria-busy={busy} onClick={() => setOpen(o => !o)}>
           <span aria-hidden>{kindIcon(current.kind)}</span>

@@ -1901,7 +1901,8 @@ export const en = {
     later: "Not now",
     laterHint: "You can invite them any time on the Together tab.",
     giftTitle: "3 days of Premium as a gift",
-    giftBody: "You got it because there are two of you in Berripop. It lasts until {date}, then ends by itself. Try unlimited notes and the Berri stickers!",
+    giftShortNote: "Ends {date}. Send a note!",
+    giftShort: "Ends by itself: {date}",
   },
 
   invite: {

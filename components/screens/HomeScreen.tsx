@@ -143,22 +143,23 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
     <div className="stack">
       <header className="page-head home-head">
         <div>
-          <span className="eyebrow">{td.eyebrow}</span>
+          {view.snapshot.circles.length > 1 && circle ? <CirclePicker small view={view} run={run} onNew={onNewCircle} /> : <span className="eyebrow">{td.eyebrow}</span>}
           <h1>{view.snapshot.me.name ? t(td.titleNamed, { name: view.snapshot.me.name }) : td.title}</h1>
         </div>
         <div className="home-chips"><ThemeToggle /></div>
       </header>
 
-      {/* News from the other person comes before everything else, and only until it is opened. */}
-      <CirclePicker view={view} run={run} onNew={onNewCircle} />
-      <AnswerArrived key={circle?.id} view={view} run={run} onOpen={openQuestion} />
       {/* December's main event: always first on Today, and it pops up on the first visit of the day. */}
       <AdventCard today={view.today} run={run} notify={notify} writeInJournal={writeInJournal} onWorld={() => go("world")} popup />
       <BerriGrowth growth={view.snapshot.berriGrowth} run={run} notify={notify} />
 
-      {canShare(view.snapshot.account.entitlements) && <PremiumShare nudgeFor={view.me.id} notify={notify} onInvite={onInvite} />}
-      <GiftCard account={view.snapshot.account} />
-      <TrialEnding account={view.snapshot.account} />
+      {/* At most one thing above Berri (CSS shows the first): news from the other person, then what is due about the plan. Each can be closed. */}
+      <div className="home-notices">
+        <AnswerArrived key={circle?.id} view={view} run={run} onOpen={openQuestion} />
+        <TrialEnding account={view.snapshot.account} />
+        {canShare(view.snapshot.account.entitlements) && <PremiumShare nudgeFor={view.me.id} notify={notify} onInvite={onInvite} />}
+        <GiftCard account={view.snapshot.account} memberId={view.me.id} />
+      </div>
 
       <BerriHome view={view} covered={!!covered} onWorld={() => go("world")} onChest={openChest} onFeed={feed} fullMessage={berripopSays(d, key, view.today, { n: view.streak.current })} />
 

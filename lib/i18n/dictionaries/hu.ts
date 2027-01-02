@@ -1894,7 +1894,8 @@ export const hu: Dictionary = {
     later: "Most nem",
     laterHint: "Később az Együtt fülön bármikor meghívhatod.",
     giftTitle: "3 nap Premium ajándékba",
-    giftBody: "Azért kaptad, mert ketten vagytok a Berripopban. Magától lejár: {date}. Próbáljátok ki a korlátlan cetliket és a Berri-matricákat!",
+    giftShortNote: "Lejár: {date}. Küldj egy cetlit!",
+    giftShort: "Magától lejár: {date}",
   },
 
   invite: {

@@ -1030,9 +1030,6 @@ button.avatar:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ton
 .premium-share ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .premium-share li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 800; }
 .premium-share .btn { justify-self: start; }
-.gift-card h2 { display: flex; gap: 8px; align-items: center; font-size: 18px; }
-.gift-card h2 svg { flex: none; color: var(--purple); }
-.gift-card .btn { justify-self: start; align-self: flex-start; }
 .invite-code { font-size: 14px; }
 .invite-code strong { letter-spacing: 0.14em; color: var(--purple-dark); }
 .composer-toggle { margin-top: 12px; }
@@ -3380,10 +3377,6 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .journey-walkers li > span:last-child { margin-left: auto; font-weight: 700; color: var(--ink-2); }
 .journey-walkers p { margin: 0; font-size: 14px; }
 .new-circle-code { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
-.answer-arrived { position: relative; display: grid; gap: 12px; border: 2px solid var(--purple); }
-.answer-arrived h2 { margin: 0; font-size: 1.2rem; padding-right: 34px; }
-.answer-arrived p { margin: 0; }
-.answer-arrived-close { position: absolute; top: 8px; right: 8px; }
 .heard-from-head { display: flex; align-items: center; gap: 12px; }
 .heard-from-head strong { display: block; font-size: 17px; }
 .heard-from .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -3487,6 +3480,18 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 /* "Neked most": one card at a time, the first one that has something to say. */
 .home-now > * + * { display: none; }
 .home-now:empty { display: none; }
+.home-notices > :nth-child(n + 2) { display: none; }
+.home-notices:empty { display: none; }
+.home-notice { display: flex; align-items: center; gap: 4px; padding-right: 6px; border-radius: 20px; background: var(--lavender); color: var(--ink); }
+.home-notice-body { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0 8px 12px; text-align: left; color: inherit; }
+.home-notice-body > span:last-child { min-width: 0; display: grid; }
+.home-notice-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; color: var(--purple-dark); }
+.home-notice strong { font-size: 15px; line-height: 1.25; }
+.home-notice small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.home-notice .icon-btn { flex: none; }
+.circle-picker--small .circle-picker-box { flex: none; max-width: 100%; }
+.circle-picker--small .circle-picker-button { width: auto; max-width: 100%; min-height: 36px; gap: 6px; padding: 0 10px; margin-bottom: 4px; border-width: 1px; border-radius: 999px; font-size: 14px; }
+.circle-picker--small .circle-picker-menu { right: auto; width: min(300px, calc(100vw - 32px)); }
 
 /* The one-time "what's new" popup (components/habits/WhatsNew). */
 .review-ask { display: flex; flex-direction: column; gap: 8px; }
