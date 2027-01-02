@@ -6,6 +6,7 @@ import { hu } from "@/lib/i18n/dictionaries/hu";
 import { journeyNodes } from "@/lib/content";
 import { currentWeek, openWeeks, startMode, TRAIL_HEIGHT, trailPoint } from "@/lib/journey/trail";
 import { stripCounters } from "@/lib/device/counterWidget";
+import { berriSpot, nextRound } from "@/lib/counterScene";
 import { PARENT_TAB, TABS } from "@/lib/menu";
 import type { RelationshipState } from "@/lib/relationship/types";
 import { dailyState, nameList, PROFILE_COPY, TOGETHER_COPY } from "@/lib/togetherScreen";
@@ -111,5 +112,16 @@ describe("the counters on Ma and Együtt", () => {
     expect(stripCounters(null, own).map(x => x.id)).toEqual(["a", "b"]);
     expect(stripCounters(null, own, "b").map(x => x.id)).toEqual(["b", "a"]);
     expect(stripCounters(null, [])).toEqual([]);
+  });
+
+  it("brings Berri closer to the day, and never past it", () => {
+    expect(berriSpot(200)).toBe(berriSpot(30));
+    expect(berriSpot(5)).toBeGreaterThan(berriSpot(20));
+    expect(berriSpot(0)).toBeLessThan(0.89);
+  });
+
+  it("names the next round day", () => {
+    expect(nextRound("2026-12-01", "2026-12-18")).toEqual({ left: 83, unit: "days", n: 100 });
+    expect(nextRound("2026-01-10", "2027-01-02")).toEqual({ left: 8, unit: "years", n: 1 });
   });
 });
