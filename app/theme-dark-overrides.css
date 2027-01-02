@@ -152,3 +152,6 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-mode[aria-check
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-option[aria-checked="true"] { border-color: #b79bff; }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-reactions button { background: #26212e; border-color: #35427d; }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-reactions button[aria-pressed="true"] { background: #453777; border-color: #b79bff; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-lobby li { border-color: #35427d; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-lobby li.is-in { background: #1f3d4c; border-color: transparent; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-lobby .is-in small { color: #9be3d0; }

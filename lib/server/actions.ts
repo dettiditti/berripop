@@ -1013,9 +1013,9 @@ export async function tomorrowQuestionAction(): Promise<{ ok: true; ref: string 
 
 const signedOut = { ok: false as const, error: "unauthorized" as const };
 
-export async function gameStateAction(circleId: string) {
+export async function gameStateAction(circleId: string, device: { here?: string; left?: string } = {}) {
   const userId = await requireUserId();
-  return userId ? gameState(userId, circleId) : null;
+  return userId ? gameState(userId, circleId, device) : null;
 }
 
 export async function gameNewsAction() {

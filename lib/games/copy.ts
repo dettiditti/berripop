@@ -4,18 +4,18 @@ import type { GameKind, GameMode } from "./rules";
 
 type Copy = {
   name: Record<GameKind, string>; teaser: Record<GameKind, string>; eyebrow: string; premium: string; free: string;
-  play: string; resume: string; yourTurn: (n: number, total: number) => string; waitingFor: (names: string) => string; seeResult: string; finished: string; busy: string; last: string;
+  play: string; join: string; resume: string; inside: (n: number, total: number) => string; running: string; seeResult: string; finished: string; busy: string; last: string;
   setup: string; how: Record<GameKind, string>; who: string; whoHint: string; modes: Record<GameMode, { name: string; sub: string }>; category: string; categories: Record<GameCategory, string>; mixed: string;
   start: string; upgrade: string; upgradeBody: string; startFailed: string; startBusy: string; failed: string;
   question: (n: number, total: number) => string; me: string; secret: string; pairSecret: string; vote: string; once: string;
-  voted: string; votedOf: (n: number, total: number) => string; waitNote: string; goOn: (name: string) => string; end: string; endAsk: string; endYes: string; out: string;
+  voted: string; votedOf: (n: number, total: number) => string; waitNote: string; lobby: string; lobbyNote: string; isIn: string; notIn: string; pause: string; left: (names: string) => string; pauseNote: string; pauseHost: string; goOn: (name: string) => string; end: string; endAsk: string; endYes: string; out: string;
   result: string; most: string; tie: string; votes: (n: number) => string; same: string; sameSub: string; different: string; differentSub: string; chose: string;
   react: string; talk: string; next: string; toSummary: string;
   over: string; favourite: string; surprise: string; everywhere: string; agreed: string; divided: string; inQuestions: (n: number) => string; howAlike: string; matches: (n: number, total: number) => string;
   again: string; close: string; ended: string; endedBody: string;
   lines: { clear: ((name: string) => string)[]; all: ((name: string) => string)[]; self: ((name: string) => string)[]; tie: string[]; same: string[]; different: string[]; score: [number, string][] };
   talks: { one: ((name: string) => string)[]; tie: string[]; same: string[]; different: string[] };
-  news: { invite: (host: string) => string; turn: string; done: string; open: (game: string, n: number, total: number) => string; doneSub: string };
+  news: { invite: (host: string) => string; on: string; done: string; lobby: (game: string) => string; open: (game: string, n: number, total: number) => string; doneSub: string };
 };
 
 export const GAME_COPY: Record<"hu" | "en", Copy> = {
@@ -23,14 +23,14 @@ export const GAME_COPY: Record<"hu" | "en", Copy> = {
     name: { vote: "Titkos szavazás", pair: "Egyezünk vagy versenyzünk?" },
     teaser: { vote: "Kiderül, mennyire látjátok ugyanúgy egymást.", pair: "Ugyanaz a kérdés, két titkos válasz. Egyre gondoltok?" },
     eyebrow: "Játsszunk!", premium: "Premium", free: "Csatlakozni ingyenes",
-    play: "Új játék", resume: "Folytatom", yourTurn: (n, total) => `Te jössz! ${n}. kérdés / ${total}`, waitingFor: n => `Rá várunk: ${n}`, seeResult: "Megnézem az eredményt", finished: "Vége a játéknak, itt az összesítő.", busy: "Most mások játszanak a körben. Utána ti jöttök!", last: "Legutóbbi eredmény",
-    setup: "Új játék", how: { vote: "Mindenki titokban választ valakit. Ha mindenki szavazott, egyszerre derül ki az eredmény.", pair: "Mindketten titokban választotok. Ha ugyanarra gondoltatok, mindketten kaptok egy pontot." },
+    play: "Új játék", join: "Belépek", resume: "Visszalépek", inside: (n, total) => `Most gyülekezünk: ${n} / ${total} játékos van bent.`, running: "Megy a játék, gyere vissza!", seeResult: "Megnézem az eredményt", finished: "Vége a játéknak, itt az összesítő.", busy: "Most mások játszanak a körben. Utána ti jöttök!", last: "Legutóbbi eredmény",
+    setup: "Új játék", how: { vote: "Egyszerre játsszátok: ha mindenki belépett, indul. Titokban választotok valakit, és együtt látjátok az eredményt.", pair: "Egyszerre játsszátok: ha mindketten beléptetek, indul. Titokban választotok, és ha ugyanarra gondoltatok, mindketten kaptok egy pontot." },
     who: "Kik játszanak?", whoHint: "Ketten páros játékot kaptok, hárman vagy többen titkos szavazást.",
     modes: { quick: { name: "Gyors", sub: "5 kérdés, pár perc" }, full: { name: "Teljes", sub: "10 kérdés egy témából" }, surprise: { name: "Meglepetés", sub: "7 kérdés, Berri keveri" } },
     category: "Miről szóljon?", categories: { adventure: "Spontán és kalandos", funny: "Vicces", habits: "Személyiség és szokások", bonds: "Kapcsolatok és barátság", bold: "Merész", who: "Melyikőtök?", pick: "Mit választanátok?" }, mixed: "Vegyesen",
-    start: "Indulhat a játék", upgrade: "Megnézem a Premiumot", upgradeBody: "Játékot indítani Premiummal lehet. Akit meghívsz, ingyen játszik veled.", startFailed: "Most nem sikerült elindítani. Próbáld újra!", startBusy: "Már megy egy játék ebben a körben.", failed: "Most nem sikerült. Próbáld újra!",
+    start: "Meghívás a váróba", upgrade: "Megnézem a Premiumot", upgradeBody: "Játékot indítani Premiummal lehet. Akit meghívsz, ingyen játszik veled.", startFailed: "Most nem sikerült elindítani. Próbáld újra!", startBusy: "Már megy egy játék ebben a körben.", failed: "Most nem sikerült. Próbáld újra!",
     question: (n, total) => `${n}. kérdés / ${total}`, me: "Én", secret: "A szavazatod titkos. A felfedésnél is csak a számok látszanak.", pairSecret: "A másik nem látja, mit választasz, amíg ő is nem választott.", vote: "Ez a szavazatom", once: "Ha leadtad, már nem változtatható.",
-    voted: "Megvan a szavazatod!", votedOf: (n, total) => `${n} / ${total} szavazott`, waitNote: "Nem kell itt várnod: ha mindenki szavazott, az eredmény megvár.", goOn: n => `Folytatás nélküle: ${n}`, end: "Játék lezárása", endAsk: "Lezárod a játékot mindenkinek?", endYes: "Lezárom", out: "kimaradt",
+    voted: "Megvan a szavazatod!", votedOf: (n, total) => `${n} / ${total} szavazott`, waitNote: "Mindjárt jön az eredmény.", lobby: "Várunk mindenkit", lobbyNote: "Hagyd nyitva ezt a képernyőt. Amint mindenki belépett, a játék magától elindul.", isIn: "Bent", notIn: "Még nincs itt", pause: "Szünet", left: n => `Most nincs itt: ${n}`, pauseNote: "Ha visszatér, innen folytatjátok.", pauseHost: "Ha már nem jön vissza, te döntesz, hogyan tovább.", goOn: n => `Tovább a többiekkel (${n} kimarad)`, end: "Játék lezárása", endAsk: "Lezárod a játékot mindenkinek?", endYes: "Lezárom", out: "kimaradt",
     result: "Megvan az eredmény!", most: "A legtöbben őt választottátok", tie: "Döntetlen! Közös győztesek", votes: n => `${n} szavazat`, same: "Ugyanarra gondoltatok!", sameSub: "+1 pont mindkettőtöknek", different: "Ezt másképp látjátok!", differentSub: "Most nincs pont, de van miről beszélni", chose: "választása",
     react: "Mit szólsz hozzá?", talk: "Beszéljétek meg", next: "Következő kérdés", toSummary: "Jöhet az összesítő",
     over: "Ez volt a játék!", favourite: "A közösség kedvence", surprise: "A legnagyobb meglepetés", everywhere: "A legtöbb kérdésnél felmerült", agreed: "Ebben értettetek leginkább egyet", divided: "Ez osztott meg benneteket leginkább", inQuestions: n => `${n} kérdésnél`, howAlike: "Mennyire gondolkodtok egyformán?", matches: (n, total) => `${n} egyező válasz ${[1, 5].includes(total) ? "az" : "a"} ${total} kérdésből`,
@@ -50,20 +50,20 @@ export const GAME_COPY: Record<"hu" | "en", Copy> = {
       same: ["Mikor derült ez ki először?", "Meséljetek egy történetet, ami ezt bizonyítja!"],
       different: ["Mondjátok el egymásnak, miért így választottatok!", "Melyikőtök lepődött meg jobban?"],
     },
-    news: { invite: h => `${h} játszani hív 🎲`, turn: "Te jössz a játékban 🎲", done: "Vége a játéknak 🎉", open: (g, n, total) => `${g} · ${n}. kérdés / ${total}`, doneSub: "Nézd meg, mi lett a vége" },
+    news: { invite: h => `${h} játszani hív 🎲`, on: "Vár rád a játék 🎲", done: "Vége a játéknak 🎉", lobby: g => `${g} · lépj be a váróba`, open: (g, n, total) => `${g} · ${n}. kérdés / ${total}`, doneSub: "Nézd meg, mi lett a vége" },
   },
   en: {
     name: { vote: "Secret vote", pair: "Same mind or not?" },
     teaser: { vote: "Find out how alike you see each other.", pair: "One question, two secret answers. Are you thinking the same?" },
     eyebrow: "Let's play!", premium: "Premium", free: "Joining is free",
-    play: "New game", resume: "Continue", yourTurn: (n, total) => `Your turn! Question ${n} / ${total}`, waitingFor: n => `Waiting for ${n}`, seeResult: "See the result", finished: "The game is over, here is how it went.", busy: "Others in the circle are playing now. You're next!", last: "Last result",
-    setup: "New game", how: { vote: "Everyone secretly picks someone. Once all votes are in, the result opens for everyone.", pair: "You both choose in secret. If you were thinking the same, you both get a point." },
+    play: "New game", join: "Join", resume: "Go back in", inside: (n, total) => `Getting together: ${n} / ${total} players are in.`, running: "The game is on, come back!", seeResult: "See the result", finished: "The game is over, here is how it went.", busy: "Others in the circle are playing now. You're next!", last: "Last result",
+    setup: "New game", how: { vote: "You play at the same time: it starts when everyone is in. You secretly pick someone and see the result together.", pair: "You play at the same time: it starts when you are both in. You choose in secret, and if you were thinking the same, you both get a point." },
     who: "Who's playing?", whoHint: "Two of you get the game for two, three or more the secret vote.",
     modes: { quick: { name: "Quick", sub: "5 questions, a few minutes" }, full: { name: "Full", sub: "10 questions on one topic" }, surprise: { name: "Surprise", sub: "7 questions, Berri's mix" } },
     category: "What about?", categories: { adventure: "Spontaneous", funny: "Funny", habits: "Personality and habits", bonds: "Bonds and friendship", bold: "Bold", who: "Which of you?", pick: "What would you pick?" }, mixed: "A mix",
-    start: "Start the game", upgrade: "See Premium", upgradeBody: "Starting a game is Premium. Whoever you invite plays for free.", startFailed: "It couldn't start just now. Try again!", startBusy: "A game is already on in this circle.", failed: "That didn't work. Try again!",
+    start: "Invite them to the waiting room", upgrade: "See Premium", upgradeBody: "Starting a game is Premium. Whoever you invite plays for free.", startFailed: "It couldn't start just now. Try again!", startBusy: "A game is already on in this circle.", failed: "That didn't work. Try again!",
     question: (n, total) => `Question ${n} / ${total}`, me: "Me", secret: "Your vote is secret. Even the result only shows numbers.", pairSecret: "They can't see your choice until they have chosen too.", vote: "That's my vote", once: "Once it's in, it can't be changed.",
-    voted: "Your vote is in!", votedOf: (n, total) => `${n} / ${total} voted`, waitNote: "No need to wait here: the result will be waiting for you once everyone has voted.", goOn: n => `Go on without ${n}`, end: "End the game", endAsk: "End the game for everyone?", endYes: "End it", out: "sat out",
+    voted: "Your vote is in!", votedOf: (n, total) => `${n} / ${total} voted`, waitNote: "The result is coming in a moment.", lobby: "Waiting for everyone", lobbyNote: "Keep this screen open. The game starts by itself as soon as everyone is in.", isIn: "Here", notIn: "Not here yet", pause: "Paused", left: n => `Not here right now: ${n}`, pauseNote: "You go on from here when they are back.", pauseHost: "If they are not coming back, you decide what happens.", goOn: n => `Go on with the others (${n} sits out)`, end: "End the game", endAsk: "End the game for everyone?", endYes: "End it", out: "sat out",
     result: "The result is in!", most: "Most of you chose", tie: "It's a tie! Joint winners", votes: n => `${n} ${n === 1 ? "vote" : "votes"}`, same: "You were thinking the same!", sameSub: "+1 point for both of you", different: "You see this differently!", differentSub: "No point this time, but plenty to talk about", chose: "chose",
     react: "What do you think?", talk: "Talk about it", next: "Next question", toSummary: "See how it went",
     over: "That was the game!", favourite: "The circle's favourite", surprise: "The biggest surprise", everywhere: "Came up most often", agreed: "You agreed most on this", divided: "This divided you the most", inQuestions: n => `on ${n} ${n === 1 ? "question" : "questions"}`, howAlike: "How alike do you think?", matches: (n, total) => `${n} matching ${n === 1 ? "answer" : "answers"} out of ${total}`,
@@ -83,6 +83,6 @@ export const GAME_COPY: Record<"hu" | "en", Copy> = {
       same: ["When did you first find this out?", "Tell a story that proves it!"],
       different: ["Tell each other why you chose that!", "Which of you was more surprised?"],
     },
-    news: { invite: h => `${h} wants to play 🎲`, turn: "It's your turn in the game 🎲", done: "Your game is over 🎉", open: (g, n, total) => `${g} · question ${n} / ${total}`, doneSub: "See how it turned out" },
+    news: { invite: h => `${h} wants to play 🎲`, on: "The game is waiting for you 🎲", done: "Your game is over 🎉", lobby: g => `${g} · join the waiting room`, open: (g, n, total) => `${g} · question ${n} / ${total}`, doneSub: "See how it turned out" },
   },
 };

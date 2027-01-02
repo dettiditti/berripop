@@ -56,14 +56,8 @@ export function sharedAlert(locale: string, name: string): { title: string; body
 /** "Bence wants to play": the host's name only. */
 export function gameInviteAlert(locale: string, name: string): { title: string; body: string } {
   const who = name.trim().replace(/\s+/g, " ").slice(0, 30);
-  if (locale === "en") return { title: `${who || "Someone"} wants to play 🎲`, body: "Your secret vote is waiting. The result opens when everyone has voted." };
-  return { title: `${who || "Valaki"} játszani hív 🎲`, body: "Vár a titkos szavazatod. Ha mindenki szavazott, jön az eredmény." };
-}
-
-/** A question of a circle game opened, or the whole game ended. */
-export function gameMovedAlert(locale: string, done: boolean): { title: string; body: string } {
-  if (locale === "en") return { title: done ? "Your game is over 🎉" : "Everyone has voted 👀", body: done ? "See how it turned out." : "See the result, the next question is waiting." };
-  return { title: done ? "Vége a játéknak 🎉" : "Mindenki szavazott 👀", body: done ? "Nézd meg, mi lett a vége." : "Nézd meg az eredményt, már vár a következő kérdés." };
+  if (locale === "en") return { title: `${who || "Someone"} wants to play 🎲`, body: "They are in the waiting room. The game starts when everyone is there." };
+  return { title: `${who || "Valaki"} játszani hív 🎲`, body: "Már a váróban van. Ha mindenki belép, kezdődik a játék." };
 }
 
 /** Morning hours (local) when a round day is announced. */

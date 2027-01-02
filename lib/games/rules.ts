@@ -4,6 +4,7 @@
  * names one of them) and "pair" (Egyezünk vagy versenyzünk?, exactly two, a
  * point whenever both choose the same). Question by question: the next one
  * opens only when everyone has voted, and until then nobody's vote is sent out.
+ * Played live: it starts by itself once every player is in the waiting room.
  */
 import { PAIR_CATEGORIES, PAIR_QUESTIONS, VOTE_CATEGORIES, VOTE_QUESTIONS, pairQuestion, voteQuestion, type GameCategory } from "./bank";
 
@@ -16,8 +17,12 @@ export const GAME_REACTIONS = ["😂", "❤️", "😮"] as const;
 export type GameReaction = (typeof GAME_REACTIONS)[number];
 /** XP for each question played to its reveal, the same for everyone, and at most this much a day. */
 export const GAME_XP = { question: 2, dailyCap: 20 } as const;
-/** An open game nobody moved for this long no longer blocks a new one. */
-export const STALE_DAYS = 7;
+/** `current` of a game still in the waiting room. Players' presence is kept under this question number too. */
+export const LOBBY = -1;
+/** Someone whose device has not asked for the game for this long has left it. */
+export const AWAY_MS = 20_000;
+/** An open game nobody is in for this long is over: a new one can start. */
+export const IDLE_MS = 15 * 60_000;
 
 export const isGameMode = (x: unknown): x is GameMode => GAME_MODES.includes(x as GameMode);
 export const isGameReaction = (x: unknown): x is GameReaction => GAME_REACTIONS.includes(x as GameReaction);
@@ -30,13 +35,14 @@ export type GamePlayer = { id: string; name: string; isMe: boolean; /** Left the
 export type GameDTO = {
   id: string; circleId: string; kind: GameKind; mode: GameMode; category: GameCategory | null; status: "open" | "done" | "closed";
   players: GamePlayer[]; /** May go on without someone, or end the game. */ iHost: boolean; hostName: string;
+  /** Still in the waiting room: nobody has seen a question. */ lobby: boolean; /** Who is in the game right now. */ here: string[];
   total: number; /** The open question, if any. The ones after it are never sent. */ question: string | null;
   results: GameResult[]; myVote: string | null; /** Who has not voted on the open question yet. */ waiting: string[];
 };
 /** `busy`: others in the circle are playing without this member. */
 export type GameState = { game: GameDTO | null; busy: boolean };
 /** A game for the line on Today. */
-export type GameNews = { id: string; circleId: string; circleName: string; kind: "vote" | "pair"; host: string; /** 0: nothing played yet. */ question: number; total: number; done: boolean };
+export type GameNews = { id: string; circleId: string; circleName: string; kind: "vote" | "pair"; host: string; /** -1: in the waiting room. */ question: number; total: number; done: boolean };
 
 /** The questions of a new game: random, the circle's recent ones only when nothing else is left. */
 export function pickQuestions(kind: GameKind, mode: GameMode, category: GameCategory | null, recent: readonly string[], random: () => number = Math.random): string[] {
@@ -98,11 +104,15 @@ export function summarize(kind: GameKind, results: readonly GameResult[], player
 }
 
 /** What a player sees now. `seen`: how many reveals this device has already shown. */
-export type GamePhase = { at: "reveal"; n: number } | { at: "vote" } | { at: "wait" } | { at: "summary" } | { at: "closed" };
+export type GamePhase = { at: "lobby" } | { at: "pause" } | { at: "reveal"; n: number } | { at: "vote" } | { at: "wait" } | { at: "summary" } | { at: "closed" };
+/** Who the others cannot go on without: gone, with no vote on the open question yet. */
+export const missingIn = (game: GameDTO) => (game.lobby ? [] : game.players.filter(p => !p.isMe && game.waiting.includes(p.id) && !game.here.includes(p.id)));
 export function phaseOf(game: GameDTO, seen: number): GamePhase {
   if (seen < game.results.length) return { at: "reveal", n: seen };
   if (game.status === "closed") return { at: "closed" };
   if (game.status === "done") return { at: "summary" };
+  if (game.lobby) return { at: "lobby" };
+  if (missingIn(game).length) return { at: "pause" };
   return game.myVote !== null || game.players.find(p => p.isMe)?.out ? { at: "wait" } : { at: "vote" };
 }
 

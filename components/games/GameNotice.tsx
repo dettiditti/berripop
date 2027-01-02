@@ -7,11 +7,11 @@ import { useI18n } from "@/lib/i18n/client";
 import { gameNewsAction } from "@/lib/server/actions";
 import type { GameNews } from "@/lib/games/rules";
 import HomeNotice from "../home/HomeNotice";
-import { seenOf, votedOf } from "./useGame";
+import { seenOf } from "./useGame";
 
 const closedKey = "berripop.gameNoticeClosed";
 
-/** On Today: a game waits for this member, or has just ended. Closing it hides that question's line only. */
+/** On Today: a game is on with this member, or has just ended. Closing it hides that question's line only. */
 export default function GameNotice({ loaded, onOpen, initial }: { /** From the app's own load. */ loaded?: GameNews[]; onOpen: (circleId: string) => void; /** Sample for the local preview. */ initial?: GameNews[] }) {
   const { locale } = useI18n();
   const c = GAME_COPY[locale === "en" ? "en" : "hu"];
@@ -21,7 +21,7 @@ export default function GameNotice({ loaded, onOpen, initial }: { /** From the a
     let live = true;
     const load = () => {
       if (document.visibilityState !== "visible") return;
-      const show = (list: GameNews[]) => { if (live) setNews(list.filter(g => (g.done ? seenOf(g.id) <= g.total : votedOf(g.id) <= g.question))); };
+      const show = (list: GameNews[]) => { if (live) setNews(list.filter(g => !g.done || seenOf(g.id) <= g.total)); };
       if (initial) return show(initial);
       show(loaded ?? []);
       void gameNewsAction().then(show).catch(() => {});
@@ -38,6 +38,6 @@ export default function GameNotice({ loaded, onOpen, initial }: { /** From the a
     try { window.localStorage.setItem(closedKey, key); } catch { /* comes back next time */ }
     setClosed(key);
   };
-  const title = item.done ? c.news.done : item.question === 0 && item.host ? c.news.invite(item.host) : c.news.turn;
-  return <HomeNotice icon={<Dices size={22} />} title={title} sub={item.done ? c.news.doneSub : c.news.open(c.name[item.kind], item.question + 1, item.total)} onOpen={() => onOpen(item.circleId)} onClose={close} />;
+  const title = item.done ? c.news.done : item.question < 0 && item.host ? c.news.invite(item.host) : c.news.on;
+  return <HomeNotice icon={<Dices size={22} />} title={title} sub={item.done ? c.news.doneSub : item.question < 0 ? c.news.lobby(c.name[item.kind]) : c.news.open(c.name[item.kind], item.question + 1, item.total)} onOpen={() => onOpen(item.circleId)} onClose={close} />;
 }

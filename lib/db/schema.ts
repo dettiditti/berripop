@@ -829,7 +829,9 @@ export const loveNotes = pgTable("love_notes", {
 /**
  * Circle games (lib/games): Titkos szavazás and, for two, Egyezünk vagy
  * versenyzünk?. Only ids of players and built-in questions. `current` is the
- * open question; it moves on once everyone still playing has voted.
+ * open question; it moves on once everyone still playing has voted. -1: still
+ * in the waiting room (then a vote row of question -1 is a player being there,
+ * created_at when last seen).
  */
 export const circleGames = pgTable("circle_games", {
   id: uuid("id").primaryKey().defaultRandom(),

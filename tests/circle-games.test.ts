@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PAIR_QUESTIONS, VOTE_CATEGORIES, VOTE_QUESTIONS } from "@/lib/games/bank";
 import { GAME_COPY } from "@/lib/games/copy";
 import { agreed, gameKind, MODE_LENGTH, phaseOf, pickLine, pickQuestions, summarize, validChoice, winners, type GameDTO, type GameResult } from "@/lib/games/rules";
-import { gameInviteAlert, gameMovedAlert } from "@/lib/push/partner";
+import { gameInviteAlert } from "@/lib/push/partner";
 
 const res = (ref: string, counts: Record<string, number>): GameResult => ({ ref, counts, mine: null, reactions: {}, myReaction: null });
 
@@ -61,7 +61,7 @@ describe("the rules", () => {
     expect([s.mostAgreed, s.mostDivided]).toEqual(["v1", "v2"]);
   });
   it("shows each result once before the next question", () => {
-    const g = { status: "open", results: [res("v1", { a: 2 })], myVote: null, players: [{ id: "a", name: "A", isMe: true, out: false }] } as unknown as GameDTO;
+    const g = { status: "open", lobby: false, here: ["a", "b"], waiting: ["b"], results: [res("v1", { a: 2 })], myVote: null, players: [{ id: "a", name: "A", isMe: true, out: false }, { id: "b", name: "B", isMe: false, out: false }] } as unknown as GameDTO;
     expect(phaseOf(g, 0)).toEqual({ at: "reveal", n: 0 });
     expect(phaseOf(g, 1)).toEqual({ at: "vote" });
     expect(phaseOf({ ...g, myVote: "a" }, 1)).toEqual({ at: "wait" });
@@ -69,13 +69,19 @@ describe("the rules", () => {
     expect(phaseOf({ ...g, status: "done" }, 1)).toEqual({ at: "summary" });
     expect(phaseOf({ ...g, players: [{ ...g.players[0], out: true }] }, 1)).toEqual({ at: "wait" });
   });
+  it("waits for everyone at the start, and pauses only while someone who has not voted is gone", () => {
+    const g = { status: "open", lobby: true, here: ["a"], waiting: ["a", "b"], results: [], myVote: null, players: [{ id: "a", name: "A", isMe: true, out: false }, { id: "b", name: "B", isMe: false, out: false }] } as unknown as GameDTO;
+    expect(phaseOf(g, 0)).toEqual({ at: "lobby" });
+    expect(phaseOf({ ...g, lobby: false }, 0)).toEqual({ at: "pause" });
+    expect(phaseOf({ ...g, lobby: false, waiting: ["a"] }, 0)).toEqual({ at: "vote" });
+    expect(phaseOf({ ...g, lobby: false, here: ["a", "b"] }, 0)).toEqual({ at: "vote" });
+  });
   it("Berri's line stays the same for the same result, and every score has one", () => {
     expect(pickLine("g:1", 4)).toBe(pickLine("g:1", 4));
     for (const c of Object.values(GAME_COPY)) for (const p of [0, 29, 30, 70, 100]) expect(c.lines.score.find(([from]) => p >= from)).toBeTruthy();
   });
   it("notifications name the host only", () => {
     expect(gameInviteAlert("hu", "Bence").title).toBe("Bence játszani hív 🎲");
-    expect(JSON.stringify([gameMovedAlert("hu", false), gameMovedAlert("en", true)])).not.toMatch(/Bence|v1/);
   });
   it("is switched off quietly until its tables exist, and deletion clears the games", () => {
     expect(readFileSync("lib/server/games.ts", "utf8")).toContain("42P01");

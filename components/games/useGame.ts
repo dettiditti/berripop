@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameState } from "@/lib/games/rules";
 import { gameStateAction } from "@/lib/server/actions";
 
@@ -13,33 +13,46 @@ export function markSeen(gameId: string, n: number) {
   try { window.localStorage.setItem(seenKey(gameId), String(n)); } catch { /* shown again next time */ }
 }
 
-const votedKey = (gameId: string) => `berripop.gameVoted.${gameId}`;
-/** The question after the last one this device voted on, so the line on Today goes away at once. */
-export function votedOf(gameId: string): number {
-  try { return Number(window.localStorage.getItem(votedKey(gameId))) || 0; } catch { return 0; }
-}
-export function markVoted(gameId: string, question: number) {
-  try { window.localStorage.setItem(votedKey(gameId), String(question + 1)); } catch { /* the line goes with the next load */ }
-}
+/** How often a device in the game asks for news, which also tells the others it is there (AWAY_MS in lib/games/rules). */
+const EVERY_MS = 2500;
 
-/** The circle's game: there from the app's own load, then read again on open and when the app comes back, and every few seconds while `live`. Null: not loaded, or there are no games yet. */
+/**
+ * The circle's game: there from the app's own load, then read again on open and
+ * when the app comes back. While `live`, this device is in the game: it asks
+ * every few seconds, and says so when it leaves. Null: not loaded, or there are
+ * no games yet.
+ */
 export function useGame(circleId: string | undefined, live: boolean, loaded: GameState | null, initial: GameState | null = null) {
   const [state, setState] = useState<GameState | null>(initial ?? loaded);
-  useEffect(() => { if (!initial && loaded) setState(loaded); }, [loaded, initial]);
-  const load = useCallback(() => {
+  const shown = useRef<string | undefined>(undefined);
+  useEffect(() => { shown.current = state?.game?.id; }, [state]);
+  const take = useCallback((next: GameState | null) => {
+    if (!next) return;
+    setState(cur => {
+      const g = cur?.game;
+      // The end of a game is read through before a new one takes its place.
+      const reading = shown.current && g && g.status !== "open" && next.game?.id !== g.id && seenOf(g.id) <= g.results.length;
+      return reading ? cur : next;
+    });
+  }, []);
+  useEffect(() => { if (!initial && loaded) take(loaded); }, [loaded, initial, take]);
+  useEffect(() => {
     if (!circleId || initial) return;
-    void gameStateAction(circleId).then(s => s && setState(s)).catch(() => {});
-  }, [circleId, initial]);
-  useEffect(() => {
+    let waiting = false;
+    const load = () => {
+      // One question at a time, so a slow connection does not pile them up.
+      if (waiting || document.visibilityState !== "visible") return;
+      waiting = true;
+      void gameStateAction(circleId, live ? { here: shown.current } : {}).then(take).catch(() => {}).finally(() => { waiting = false; });
+    };
     load();
-    const back = () => { if (document.visibilityState === "visible") load(); };
-    document.addEventListener("visibilitychange", back);
-    return () => document.removeEventListener("visibilitychange", back);
-  }, [load]);
-  useEffect(() => {
-    if (!live) return;
-    const t = window.setInterval(() => { if (document.visibilityState === "visible") load(); }, 4000);
-    return () => window.clearInterval(t);
-  }, [live, load]);
+    document.addEventListener("visibilitychange", load);
+    const timer = live ? window.setInterval(load, EVERY_MS) : undefined;
+    return () => {
+      document.removeEventListener("visibilitychange", load);
+      window.clearInterval(timer);
+      if (live && shown.current) void gameStateAction(circleId, { left: shown.current }).catch(() => {});
+    };
+  }, [circleId, initial, live, take]);
   return [state, setState] as const;
 }
