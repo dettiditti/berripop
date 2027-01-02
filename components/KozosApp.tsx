@@ -18,7 +18,7 @@ import type { JournalState } from "@/lib/journal/types";
 import {
   aiFollowUpAction, appOpenedAction, trackAction, trackDeviceStateAction, buildGoalJourneyAction, translateGoalJourneyAction, getAssessmentAction, getJournalAction, getLegalStatusAction, getMilestonesAction, getSnapshotAction, importMomentsAction, saveAnswerAction,
   savePersonalAnswerAction, setAsideDailyAction, shareAnswerAction,
-  getEmailReminderAction,
+  getEmailReminderAction, switchCircleAction,
 } from "@/lib/server/actions";
 import { clearDeviceMoments, readDeviceMoments } from "@/lib/store";
 import AccountMenu from "./AccountMenu";
@@ -277,6 +277,8 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   const [streakWelcome, setStreakWelcome] = useState<StreakWelcomeKind | null>(null);
   // Opened from a shortcut on the app icon or the note widget.
   const [calmOpen, setCalmOpen] = useState(false);
+  const [gameRequest, setGameRequest] = useState(0);
+  const gameOpened = useCallback(() => setGameRequest(0), []);
   const [noteRequest, setNoteRequest] = useState<number | null>(null);
   const todayFree = tab === "home" && !newCircle && !calmOpen && !askReminder && !startOffer && !quest && !reward && !detail && !nextCelebration && !inviteOpen && !composerOpen;
   // In the iPhone app, on a later visit (never right after the greeting): Berri can live on the Home Screen too.
@@ -623,7 +625,14 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
   };
   const writeInJournal = (prompt: string) => { setStarter({ prompt, id: Date.now() }); setTab("journal"); };
   const askFeedback = (entryId: string) => { setReflectRequest({ entryId, id: Date.now() }); setTab("journal"); };
+  // From the line on Today: to that game's circle, with the game open.
+  const openGame = async (circleId: string) => {
+    if (circle?.id !== circleId && !(await run(switchCircleAction(circleId)))) return;
+    setGameRequest(Date.now());
+    go("circle");
+  };
   const screenProps = {
+    gameRequest, gameOpened, openGame: (id: string) => void openGame(id),
     view, run, notify, go, startQuest, openQuestion: setDetail, onInvite: () => setInviteOpen("home"), onNewCircle: () => setNewCircle(true),
     journeyMode, openJourney, buildJourney: () => buildJourney(), journeyBuilding, journeyTranslating,
     assessmentStatus: assessment ? assessment.assessment?.status ?? null : undefined, openAssessment,

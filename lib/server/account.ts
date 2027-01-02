@@ -1,5 +1,6 @@
 import "server-only";
 import { loadCircleDetails, loadOwnCounters } from "./circleDetails";
+import { exportGames, forgetGames } from "./games";
 import { exportNotes } from "./notes";
 import { exportShares } from "./share";
 import { clerkClient } from "@clerk/nextjs/server";
@@ -82,6 +83,7 @@ export async function exportAccount(userId: string) {
   const habitHistory = await exportHabits(userId);
   const notes = await exportNotes(userId);
   const shares = await exportShares(userId);
+  const games = await exportGames(userId);
   const ownCounters = (await loadOwnCounters(userId)) ?? [];
   const myCircles = await Promise.all(memberships.map(async ({ id, ...m }) => ({ ...m, details: (await loadCircleDetails(id)) ?? null })));
   return {
@@ -109,6 +111,8 @@ export async function exportAccount(userId: string) {
     habits: habitHistory,
     /** Love notes: the ones you sent, and the ones you kept in your note box. */
     loveNotes: notes,
+    /** Circle games: your own votes and reactions. */
+    games,
     /** One subscription for two: Premium you gave to someone, or got from someone. */
     sharedPremium: shares,
     /** Phones with the daily reminder on (the device token itself is left out). */
@@ -177,6 +181,7 @@ async function purgeAccount(userId: string): Promise<void> {
     }
   }
 
+  await forgetGames(userId);
   // Everything else cascades from the user row (see the header comment).
   await db.delete(users).where(eq(users.id, userId));
   const [left] = await db.select({ id: users.id }).from(users).where(inArray(users.id, [userId])).limit(1);

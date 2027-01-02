@@ -127,3 +127,28 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .step-row.tone-coral 
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .step-row.tone-sun .step-row-icon { background: #3b2f5e; color: #ffd98a; }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .step-row.tone-mint .step-row-icon { background: #1f3d4c; color: #9be3d0; }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .step-row.tone-sky .step-row-icon { background: #273161; color: #adc4ff; }
+/* Circle games. */
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-card { background: linear-gradient(165deg, #273161, #35427d); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-card-words .eyebrow { color: #adc4ff; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-tone-0 { --game-tone: #33285c; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-tone-1 { --game-tone: #46264a; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-tone-2 { --game-tone: #273161; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-tone-3 { --game-tone: #1f3d4c; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-tone-4 { --game-tone: #41265c; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-option i { background: rgba(255, 255, 255, 0.14); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-dots i { background: #35305a; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-dots i.is-done { background: #7d8fd6; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-dots i.is-now { background: #b79bff; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-reveal { background: linear-gradient(165deg, #41265c, #563577); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-reveal.is-same { background: linear-gradient(165deg, #33285c, #453777); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-two span { background: rgba(255, 255, 255, 0.1); }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-bars li > i { background: #35305a; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-bars b { background: #7d8fd6; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-bars .is-top b { background: #b79bff; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-berri-says { background: #273161; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-facts div { background: #273161; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-mode { background: #273161; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-mode[aria-checked="true"] { background: #453777; border-color: #b79bff; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-option[aria-checked="true"] { border-color: #b79bff; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-reactions button { background: #26212e; border-color: #35427d; }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .game-reactions button[aria-pressed="true"] { background: #453777; border-color: #b79bff; }

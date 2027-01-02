@@ -825,3 +825,36 @@ export const loveNotes = pgTable("love_notes", {
   openedAt: timestamp("opened_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, t => [index("love_notes_to_idx").on(t.toId, t.createdAt), index("love_notes_from_idx").on(t.fromId, t.createdAt)]);
+
+/**
+ * Circle games (lib/games): Titkos szavazás and, for two, Egyezünk vagy
+ * versenyzünk?. Only ids of players and built-in questions. `current` is the
+ * open question; it moves on once everyone still playing has voted.
+ */
+export const circleGames = pgTable("circle_games", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  circleId: uuid("circle_id").notNull().references(() => circles.id, { onDelete: "cascade" }),
+  hostId: text("host_id").notNull(),
+  kind: text("kind", { enum: ["vote", "pair"] }).notNull(),
+  mode: text("mode", { enum: ["quick", "full", "surprise"] }).notNull(),
+  category: text("category"),
+  players: jsonb("players").$type<string[]>().notNull(),
+  /** Players the host went on without. */
+  dropped: jsonb("dropped").$type<string[]>().notNull().default([]),
+  questions: jsonb("questions").$type<string[]>().notNull(),
+  current: integer("current").notNull().default(0),
+  status: text("status", { enum: ["open", "done", "closed"] }).notNull().default("open"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  movedAt: timestamp("moved_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [index("circle_games_circle_idx").on(t.circleId, t.createdAt), uniqueIndex("circle_games_open_idx").on(t.circleId).where(sql`status = 'open'`)]);
+
+/** One secret vote per player and question, with the player's reaction to the result once it is open. */
+export const gameVotes = pgTable("game_votes", {
+  gameId: uuid("game_id").notNull().references(() => circleGames.id, { onDelete: "cascade" }),
+  question: integer("question").notNull(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  /** A player's id, or "a" / "b". */
+  choice: text("choice").notNull(),
+  reaction: text("reaction"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [primaryKey({ columns: [t.gameId, t.question, t.userId] }), index("game_votes_user_idx").on(t.userId)]);

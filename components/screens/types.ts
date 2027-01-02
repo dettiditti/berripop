@@ -19,6 +19,10 @@ export type ScreenProps = {
   startQuest: (ref: QuestionRef, context: AnswerContext) => void;
   openQuestion: (ref: QuestionRef) => void;
   onInvite: () => void;
+  /** A game to open on Együtt by itself (the line on Today was tapped), and that it has been opened. */
+  gameRequest?: number;
+  openGame?: (circleId: string) => void;
+  gameOpened?: () => void;
   /** Opens the "Új kör" sheet (components/circle/NewCircle). */
   onNewCircle: () => void;
   journeyMode: JourneyMode;

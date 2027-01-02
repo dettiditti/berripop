@@ -17,6 +17,7 @@ import Fold, { RowButton, RowGroup } from "../Fold";
 import { Confirm } from "../Modals";
 import { useNotes } from "../notes/NotesLayer";
 import CirclePicker from "../circle/CirclePicker";
+import GameCard from "../games/GameCard";
 import CounterStrip from "../circle/CounterStrip";
 import TogetherCard from "../circle/TogetherCard";
 import TogetherInvite from "../circle/TogetherInvite";
@@ -26,7 +27,7 @@ import type { ScreenProps } from "./types";
 const MOMENTS = 3;
 
 /** Együtt: today's shared question first, then what the circle has together, then the circle itself (members, settings) in rows. */
-export default function CircleScreen({ view, run, notify, go, startQuest, openQuestion, onInvite, onNewCircle, openJourney }: ScreenProps) {
+export default function CircleScreen({ view, run, notify, go, startQuest, openQuestion, onInvite, onNewCircle, openJourney, gameRequest, gameOpened }: ScreenProps) {
   const { d, t, num, locale } = useI18n();
   const c = d.circle;
   const g = TOGETHER_COPY[locale === "en" ? "en" : "hu"];
@@ -76,6 +77,8 @@ export default function CircleScreen({ view, run, notify, go, startQuest, openQu
             : <button type="button" className={`btn ${state === "read" ? "btn--primary" : "btn--ghost"} btn--block`} onClick={() => openQuestion(ref)}>{g.look} <ArrowRight size={18} aria-hidden /></button>}
         </section>
       )}
+
+      {!alone && <GameCard key={circle.id} circle={circle} account={view.snapshot.account} notify={notify} openRequest={gameRequest} onRequestDone={gameOpened} />}
 
       <RowGroup id="together-things" title={alone ? g.forOne : others.length === 1 ? g.forTwo : g.forMore}>
         {notes.canSend && <RowButton icon={<MessageCircleHeart size={20} />} tone="coral" title={g.note} sub={g.noteSub} onClick={() => notes.openComposer()} />}

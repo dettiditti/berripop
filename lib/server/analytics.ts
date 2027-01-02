@@ -76,6 +76,9 @@ export const FUNNEL_EVENTS = [
   "note_sent",
   "note_replied",
   "note_kept",
+  // The circle games: started and played to the end (context: vote or pair; never a question or a vote).
+  "game_started",
+  "game_finished",
   // Inviting a partner: the sheet seen (context: prompt or home), the link sent (shared or copied), put off;
   // and the 3-day gift when they join (context: inviter or invited).
   "partner_invite_shown",
@@ -207,6 +210,8 @@ const CONTEXTS = new Set([
   "tiktok", "instagram", "facebook", "friend", "appstore", "google", "skipped", "direct",
   // What a circle is (circle_kind_set; "partner" also serves other events, "other" is listed above).
   "partner", "parent", "siblings", "friends", "family",
+  // The circle games (game_started, game_finished).
+  "vote", "pair",
   // App lock (app_lock) and shortcuts (shortcut_opened, calm_opened).
   "own", "off", "app", "note", "calm", "shortcut", "circle",
   // Theme (theme_chosen, theme_in_use).

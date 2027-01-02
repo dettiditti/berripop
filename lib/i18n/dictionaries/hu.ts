@@ -191,6 +191,8 @@ export const hu: Dictionary = {
       weeklyJournal: "Heti napló-összefoglaló",
       circles: "Saját körök",
       circlesHint: "Csatlakozni bármennyihez lehet",
+      games: "Társasjáték a körödben",
+      gamesHint: "Játékot indítani; csatlakozni bárki ingyen tud",
       assessment: "AI-kérdések a Saját út felméréshez hetente",
       relTests: "Kapcsolati világ: szeretetnyelv- és kötődési teszt",
       relTestsHint: "Eredménykártyák, rövid magyarázat és napi kérdés",

@@ -134,6 +134,7 @@ export default function PricingPage({ from, now: serverNow, testMode, sales, tho
       { label: c.circleSummary, value: l.weeklySummary },
       { label: c.weeklyJournal, value: l.weeklyJournal },
       { label: c.circles, hint: c.circlesHint, value: count(l.ownedCircles) },
+      { label: c.games, hint: c.gamesHint, value: isPaidPlan(plan) },
       { label: c.assessment, value: count(l.assessmentAiPerPeriod) },
       ...(thoughtEnabled ? [
         { label: c.thought, hint: c.thoughtHint, value: thought },

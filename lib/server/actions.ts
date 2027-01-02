@@ -5,6 +5,7 @@ import { currentUser } from "@clerk/nextjs/server";
 import { appOrigin } from "../billing/origin";
 import { isPaidPlan, type BillingInterval, type PaidPlanId } from "../billing/plans";
 import { isBuyerRegion, type BuyerRegion } from "../billing/sales";
+import { castVote, gameNews, gameState, hostGame, reactToResult, startGame, type GameReply } from "./games";
 import type { CounterLook } from "@/lib/circle/look";
 import type { ActionResult, AnswerContext, QuestionRef, RewardDTO } from "../domain/types";
 import { isLocale, LOCALE_COOKIE } from "../i18n/config";
@@ -1011,6 +1012,36 @@ export async function tomorrowQuestionAction(): Promise<{ ok: true; ref: string 
 /* ---------- Love notes (lib/server/notes) ---------- */
 
 const signedOut = { ok: false as const, error: "unauthorized" as const };
+
+export async function gameStateAction(circleId: string) {
+  const userId = await requireUserId();
+  return userId ? gameState(userId, circleId) : null;
+}
+
+export async function gameNewsAction() {
+  const userId = await requireUserId();
+  return userId ? gameNews(userId) : [];
+}
+
+export async function startGameAction(input: { circleId: string; players: string[]; mode: string; category?: string | null }): Promise<GameReply> {
+  const userId = await requireUserId();
+  return userId ? startGame(userId, input) : { ok: false, error: "not_member" };
+}
+
+export async function castVoteAction(gameId: string, question: number, choice: string): Promise<GameReply> {
+  const userId = await requireUserId();
+  return userId ? castVote(userId, gameId, question, choice) : { ok: false, error: "not_member" };
+}
+
+export async function reactToResultAction(gameId: string, question: number, reaction: string): Promise<GameReply> {
+  const userId = await requireUserId();
+  return userId ? reactToResult(userId, gameId, question, reaction) : { ok: false, error: "not_member" };
+}
+
+export async function hostGameAction(gameId: string, action: { drop?: string; end?: boolean }): Promise<GameReply> {
+  const userId = await requireUserId();
+  return userId ? hostGame(userId, gameId, action) : { ok: false, error: "not_member" };
+}
 
 export async function notesStateAction() {
   const userId = await requireUserId();

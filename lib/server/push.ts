@@ -14,7 +14,7 @@ import { apnsConfig, sendAlerts } from "../push/apns";
 import { runPushJob, type PushRunResult, type PushStore } from "../push/job";
 import { isDeviceToken } from "../push/reminder";
 import { cleanPrefs, cleanTimeZone, localClock, type PushPrefs } from "../push/schedule";
-import { joinedAlert, morningHour, sharedAlert, noteAlert, partnerAlert, partnerQuiet } from "../push/partner";
+import { gameInviteAlert, gameMovedAlert, joinedAlert, morningHour, sharedAlert, noteAlert, partnerAlert, partnerQuiet } from "../push/partner";
 
 /*
  * Privacy rule for this file: the notification job reads only that something
@@ -209,6 +209,18 @@ export async function pushPartnerJoined(joinedId: string, ownerId: string, gifte
 /** A paying member gave Premium to someone in their circle: one alert to that person. Not at night. */
 export async function pushPremiumShared(ownerId: string, partnerId: string, now = new Date()): Promise<number> {
   return pushFromMember(ownerId, partnerId, sharedAlert, "berripop-shared", now);
+}
+
+/** Someone started a circle game: one alert to each invited player, with the host's name only. Not at night. */
+export async function pushGameInvite(hostId: string, playerIds: string[], now = new Date()): Promise<number> {
+  const sent = await Promise.all(playerIds.map(id => pushFromMember(hostId, id, gameInviteAlert, "berripop-game", now)));
+  return sent.reduce((a, b) => a + b, 0);
+}
+
+/** Everyone voted: an alert to players who are not looking at the game. Never says how anyone voted. Not at night. */
+export async function pushGameMoved(playerIds: string[], done: boolean, now = new Date()): Promise<number> {
+  const sent = await Promise.all(playerIds.map(id => pushFromMember(id, id, locale => gameMovedAlert(locale, done), "berripop-game", now)));
+  return sent.reduce((a, b) => a + b, 0);
 }
 
 /** A check-in this recent still says something about the member's mood this morning. */

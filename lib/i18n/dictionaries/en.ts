@@ -194,6 +194,8 @@ export const en = {
       weeklyJournal: "Weekly journal summary",
       circles: "Circles you own",
       circlesHint: "Join as many as you like",
+      games: "Games in your circle",
+      gamesHint: "Starting a game; anyone can join for free",
       assessment: "AI questions for the My Path assessment per week",
       relTests: "Relationship World: love language and attachment tests",
       relTestsHint: "Result cards, short explanations and a daily question",

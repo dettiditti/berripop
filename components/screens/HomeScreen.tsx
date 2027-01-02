@@ -30,6 +30,7 @@ import WhatsNew from "../habits/WhatsNew";
 import ReviewAsk from "../ReviewAsk";
 import { HOME_COPY, todaySteps } from "@/lib/homeLayout";
 import CheckinCard from "../checkin/CheckinCard";
+import GameNotice from "../games/GameNotice";
 import AnswerArrived from "../circle/AnswerArrived";
 import CirclePicker from "../circle/CirclePicker";
 import CounterStrip from "../circle/CounterStrip";
@@ -70,7 +71,7 @@ function Avatar({ name, tone = "purple", done }: { name: string; tone?: string; 
 const TONES = ["purple", "coral", "mint", "sky", "sun"];
 
 /** Today ("Ma"): Berri's world, the day's three steps, then two picture cards. Progress lives on Utam, the circle on Együtt. */
-export default function HomeScreen({ view, run, notify, go, startQuest, openQuestion, onInvite, onNewCircle, assessmentStatus, openAssessment, journeyBuilding, writeInJournal, covered, relationshipEnabled, dayOneReminder = "na", askReminder, openRelationship, openQuestions }: ScreenProps & { openRelationship: (start: RelStart) => void; openQuestions: (start: ExploreStart) => void }) {
+export default function HomeScreen({ view, run, notify, go, startQuest, openQuestion, onInvite, onNewCircle, openGame, assessmentStatus, openAssessment, journeyBuilding, writeInJournal, covered, relationshipEnabled, dayOneReminder = "na", askReminder, openRelationship, openQuestions }: ScreenProps & { openRelationship: (start: RelStart) => void; openQuestions: (start: ExploreStart) => void }) {
   const { d, t, plural, locale } = useI18n();
   const h = d.dashboard;
   const td = d.today;
@@ -156,6 +157,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       {/* At most one thing above Berri (CSS shows the first): news from the other person, then what is due about the plan. Each can be closed. */}
       <div className="home-notices">
         <AnswerArrived key={circle?.id} view={view} run={run} onOpen={openQuestion} />
+        {openGame && <GameNotice onOpen={openGame} />}
         <TrialEnding account={view.snapshot.account} />
         {canShare(view.snapshot.account.entitlements) && <PremiumShare nudgeFor={view.me.id} notify={notify} onInvite={onInvite} />}
         <GiftCard account={view.snapshot.account} memberId={view.me.id} />

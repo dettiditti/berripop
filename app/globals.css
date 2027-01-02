@@ -4006,3 +4006,70 @@ details.path-card > * + * { margin-top: 10px; }
   border: 2px dashed var(--lavender-line); color: var(--purple-dark); font-weight: 800; text-align: left;
 }
 .counter-strip-add span { flex: 1; }
+
+/* Circle games: the card on Együtt and the game itself. */
+.game-card {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px 14px; align-items: center; padding: 18px; border-radius: 28px;
+  background: linear-gradient(165deg, #e1eaff, #cad9ff); box-shadow: 0 12px 30px rgba(70, 100, 190, 0.14);
+}
+.game-card-berri { position: relative; display: grid; place-items: center; width: 96px; height: 96px; }
+.game-card-berri .berri-video { width: 104px; height: 104px; }
+.game-card-berri svg { width: 96px; height: auto; }
+.game-card-words { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.game-card-words .eyebrow { color: #3c55a8; }
+.game-card-words h2 { font-size: 22px; line-height: 1.2; }
+.game-card-words p { color: var(--ink-2); font-weight: 700; overflow-wrap: anywhere; }
+.game-card > .btn { grid-column: 1 / -1; }
+.game-dots { display: flex; gap: 6px; }
+.game-dots i { flex: 1; height: 6px; border-radius: 3px; background: #dfe6fb; }
+.game-dots i.is-done { background: #8ea6ee; }
+.game-dots i.is-now { background: var(--purple); }
+.game-center { position: relative; display: flex; justify-content: center; }
+.game-center .berri-video, .game-reveal .berri-video { position: relative; width: 120px; height: 120px; }
+.game-question { font-size: 24px; line-height: 1.25; text-align: center; padding: 8px 4px; }
+.game-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.game-options.is-two { grid-template-columns: 1fr 1fr; }
+.game-option {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 104px; padding: 12px 8px; border-radius: 22px;
+  border: 3px solid transparent; background: var(--game-tone); color: var(--ink); text-align: center; overflow-wrap: anywhere;
+}
+.game-option i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, 0.65); font-style: normal; font-weight: 900; font-size: 18px; }
+.game-option[aria-checked="true"] { border-color: var(--purple); }
+.game-tone-0 { --game-tone: #ebe3ff; }
+.game-tone-1 { --game-tone: #ffe4ec; }
+.game-tone-2 { --game-tone: #e1eaff; }
+.game-tone-3 { --game-tone: #dcf3ef; }
+.game-tone-4 { --game-tone: #f5e2fa; }
+.game-note { text-align: center; font-size: 14px; }
+.game-asked { text-align: center; font-weight: 800; }
+.game-reveal { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px; border-radius: 24px; background: linear-gradient(165deg, #f5e2fa, #e9cbf3); text-align: center; }
+.game-reveal.is-same { background: linear-gradient(165deg, #ebe3ff, #dacdff); }
+.game-reveal h3 { font-size: 24px; overflow-wrap: anywhere; }
+.game-reveal small { font-weight: 800; color: var(--ink-2); }
+.game-percent { font-size: 52px; line-height: 1; }
+.game-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 6px; }
+.game-two span { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.6); overflow-wrap: anywhere; }
+.game-bars { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.game-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
+.game-bars li strong { overflow-wrap: anywhere; }
+.game-bars li > i { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: #ece8f6; overflow: hidden; }
+.game-bars b { display: block; height: 100%; border-radius: 5px; background: #a9b9ee; animation: game-bar 0.6s ease-out both; transform-origin: 0 50%; }
+.game-bars .is-top b { background: var(--purple); }
+@keyframes game-bar { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .game-bars b { animation: none; } }
+.game-berri-says { padding: 12px 14px; border-radius: 18px; background: #e1eaff; font-weight: 700; }
+.game-reactions { display: flex; justify-content: center; gap: 10px; }
+.game-reactions button { min-width: 60px; min-height: 48px; padding: 6px 14px; border-radius: 24px; border: 2px solid #dfe6fb; background: var(--paper); font-size: 20px; }
+.game-reactions button[aria-pressed="true"] { border-color: var(--purple); background: #ebe3ff; }
+.game-reactions b { font-size: 15px; }
+.game-talk { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; }
+.game-talk svg { flex: none; margin-top: 2px; color: var(--purple); }
+.game-talk small { display: block; color: var(--muted); font-weight: 800; }
+.game-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.game-mode { display: flex; flex-direction: column; gap: 4px; padding: 12px 8px; border-radius: 18px; border: 3px solid transparent; background: #e1eaff; text-align: center; overflow-wrap: anywhere; }
+.game-mode small { color: var(--ink-2); font-size: 12px; }
+.game-mode[aria-checked="true"] { border-color: var(--purple); background: #ebe3ff; }
+.game-facts { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.game-facts div { padding: 12px 14px; border-radius: 18px; background: #e1eaff; }
+.game-facts dt { font-size: 13px; font-weight: 800; color: var(--ink-2); }
+.game-facts dd { margin: 2px 0 0; font-weight: 800; overflow-wrap: anywhere; }
