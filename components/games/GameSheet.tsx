@@ -14,7 +14,7 @@ import { BerriStill } from "../berripop/BerriVideo";
 import { Confirm, Sheet } from "../Modals";
 import GameResultView, { GameSummaryView } from "./GameResult";
 import GameSetup from "./GameSetup";
-import { markSeen } from "./useGame";
+import { markSeen, markVoted } from "./useGame";
 
 /** A circle game from start to end, one question at a time: vote in secret, wait, open the result together, next. */
 export default function GameSheet({ circle, account, game, seen, onSeen, onState, notify, onClose }: {
@@ -56,7 +56,11 @@ export default function GameSheet({ circle, account, game, seen, onSeen, onState
         ) : phase.at === "closed" ? (
           <><div className="game-center"><BerriStill pose="calm" /></div><p>{c.endedBody}</p><button type="button" className="btn btn--primary btn--block" onClick={leave}>{c.close}</button></>
         ) : phase.at === "vote" ? (
-          <Ballot key={game.question} game={game} busy={busy} onVote={choice => send(castVoteAction(game.id, game.results.length, choice))} />
+          <Ballot key={game.question} game={game} busy={busy} onVote={async choice => {
+            const ok = await send(castVoteAction(game.id, game.results.length, choice));
+            if (ok) markVoted(game.id, game.results.length);
+            return ok;
+          }} />
         ) : (
           <div className="stack-sm" aria-live="polite">
             <div className="game-center"><BerriStill pose="hi" /></div>

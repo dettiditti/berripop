@@ -1,3 +1,4 @@
+import type { GameNews, GameState } from "../games/rules";
 import type { CircleDetails, CircleKind, CounterDate } from "../circle/details";
 import type { CheckinNeed, CheckinState, CheckinTopic } from "../checkin/checkin";
 import type { WardrobeDTO } from "../wardrobe";
@@ -83,6 +84,8 @@ export type CircleDTO = {
   members: MemberDTO[];
   /** What the circle is and what it counts; missing until its table exists. */
   details?: CircleDetails;
+  /** The circle's game as this member may see it (lib/games); null until its tables exist. */
+  game?: GameState | null;
   /** Circle-local date (Europe/Budapest), "YYYY-MM-DD". */
   today: string;
   daily: { questionRef: QuestionRef; completedBy: string[] };
@@ -220,6 +223,8 @@ export type Snapshot = {
   circle: CircleDTO | null;
   /** The days the member counts for themselves; missing until its table exists. */
   counters?: CounterDate[];
+  /** Games that wait for the member or have just ended, in any circle. */
+  gameNews?: GameNews[];
   saved: QuestionRef[];
   account: AccountDTO;
   progress: ProgressDTO;

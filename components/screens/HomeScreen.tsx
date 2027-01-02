@@ -157,7 +157,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       {/* At most one thing above Berri (CSS shows the first): news from the other person, then what is due about the plan. Each can be closed. */}
       <div className="home-notices">
         <AnswerArrived key={circle?.id} view={view} run={run} onOpen={openQuestion} />
-        {openGame && <GameNotice onOpen={openGame} />}
+        {openGame && <GameNotice loaded={view.snapshot.gameNews} onOpen={openGame} />}
         <TrialEnding account={view.snapshot.account} />
         {canShare(view.snapshot.account.entitlements) && <PremiumShare nudgeFor={view.me.id} notify={notify} onInvite={onInvite} />}
         <GiftCard account={view.snapshot.account} memberId={view.me.id} />

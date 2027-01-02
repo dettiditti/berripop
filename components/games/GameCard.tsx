@@ -22,7 +22,7 @@ export default function GameCard({ circle, account, notify, openRequest = 0, onR
   const lang = locale === "en" ? "en" : "hu";
   const c = GAME_COPY[lang];
   const [open, setOpen] = useState(false);
-  const [state, setState] = useGame(circle.members.length > 1 ? circle.id : undefined, open, initial);
+  const [state, setState] = useGame(circle.members.length > 1 ? circle.id : undefined, open, circle.game ?? null, initial);
   const [seen, setSeen] = useState(0);
   const game = state?.game ?? null;
   useEffect(() => { if (game) setSeen(seenOf(game.id)); }, [game]);

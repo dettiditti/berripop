@@ -35,6 +35,8 @@ export type GameDTO = {
 };
 /** `busy`: others in the circle are playing without this member. */
 export type GameState = { game: GameDTO | null; busy: boolean };
+/** A game for the line on Today. */
+export type GameNews = { id: string; circleId: string; circleName: string; kind: "vote" | "pair"; host: string; /** 0: nothing played yet. */ question: number; total: number; done: boolean };
 
 /** The questions of a new game: random, the circle's recent ones only when nothing else is left. */
 export function pickQuestions(kind: GameKind, mode: GameMode, category: GameCategory | null, recent: readonly string[], random: () => number = Math.random): string[] {

@@ -5,14 +5,14 @@ import { Dices } from "lucide-react";
 import { GAME_COPY } from "@/lib/games/copy";
 import { useI18n } from "@/lib/i18n/client";
 import { gameNewsAction } from "@/lib/server/actions";
-import type { GameNews } from "@/lib/server/games";
+import type { GameNews } from "@/lib/games/rules";
 import HomeNotice from "../home/HomeNotice";
-import { seenOf } from "./useGame";
+import { seenOf, votedOf } from "./useGame";
 
 const closedKey = "berripop.gameNoticeClosed";
 
 /** On Today: a game waits for this member, or has just ended. Closing it hides that question's line only. */
-export default function GameNotice({ onOpen, initial }: { onOpen: (circleId: string) => void; /** Sample for the local preview. */ initial?: GameNews[] }) {
+export default function GameNotice({ loaded, onOpen, initial }: { /** From the app's own load. */ loaded?: GameNews[]; onOpen: (circleId: string) => void; /** Sample for the local preview. */ initial?: GameNews[] }) {
   const { locale } = useI18n();
   const c = GAME_COPY[locale === "en" ? "en" : "hu"];
   const [news, setNews] = useState<GameNews[]>([]);
@@ -21,15 +21,16 @@ export default function GameNotice({ onOpen, initial }: { onOpen: (circleId: str
     let live = true;
     const load = () => {
       if (document.visibilityState !== "visible") return;
-      const show = (list: GameNews[]) => { if (live) setNews(list.filter(g => !g.done || seenOf(g.id) <= g.total)); };
+      const show = (list: GameNews[]) => { if (live) setNews(list.filter(g => (g.done ? seenOf(g.id) <= g.total : votedOf(g.id) <= g.question))); };
       if (initial) return show(initial);
+      show(loaded ?? []);
       void gameNewsAction().then(show).catch(() => {});
     };
     try { setClosed(window.localStorage.getItem(closedKey)); } catch { /* private mode */ }
     load();
     document.addEventListener("visibilitychange", load);
     return () => { live = false; document.removeEventListener("visibilitychange", load); };
-  }, [initial]);
+  }, [initial, loaded]);
   const item = news.find(g => `${g.id}:${g.question}` !== closed);
   if (!item) return null;
   const close = () => {
