@@ -143,7 +143,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
     <div className="stack">
       <header className="page-head home-head">
         <div>
-          {view.snapshot.circles.length > 1 && circle ? <CirclePicker small view={view} run={run} onNew={onNewCircle} /> : <span className="eyebrow">{td.eyebrow}</span>}
+          <span className="eyebrow">{td.eyebrow}</span>
           <h1>{view.snapshot.me.name ? t(td.titleNamed, { name: view.snapshot.me.name }) : td.title}</h1>
         </div>
         <div className="home-chips"><ThemeToggle /></div>
@@ -163,6 +163,8 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
 
       <BerriHome view={view} covered={!!covered} onWorld={() => go("world")} onChest={openChest} onFeed={feed} fullMessage={berripopSays(d, key, view.today, { n: view.streak.current })} />
 
+      {/* Right above what it changes: the circle's counters and its question of the day. */}
+      <CirclePicker small view={view} run={run} onNew={onNewCircle} />
       <CounterStrip circle={circle ?? null} own={view.snapshot.counters} today={view.today} onOpen={mine => { go(mine ? "profile" : "circle"); openFold(mine ? "profile-counters" : "circle-counters"); }} />
 
       {firstDay && (

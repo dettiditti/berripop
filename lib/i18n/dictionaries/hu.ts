@@ -2208,6 +2208,7 @@ export const hu: Dictionary = {
     haveCode: "Kaptál meghívókódot? Csatlakozz vele:",
   },
   circlePicker: {
+    labelSmall: "Most ezzel a körrel",
     label: "Válassz kört:",
     news: "Új válasz",
     newsElsewhere: "Új válasz egy másik körben",

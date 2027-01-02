@@ -2215,6 +2215,7 @@ export const en = {
     haveCode: "Got an invite code? Join with it:",
   },
   circlePicker: {
+    labelSmall: "Right now with",
     label: "Choose a circle:",
     news: "New answer",
     newsElsewhere: "New answer in another circle",

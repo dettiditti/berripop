@@ -3489,9 +3489,11 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .home-notice strong { font-size: 15px; line-height: 1.25; }
 .home-notice small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--ink-2); }
 .home-notice .icon-btn { flex: none; }
-.circle-picker--small .circle-picker-box { flex: none; max-width: 100%; }
-.circle-picker--small .circle-picker-button { width: auto; max-width: 100%; min-height: 36px; gap: 6px; padding: 0 10px; margin-bottom: 4px; border-width: 1px; border-radius: 999px; font-size: 14px; }
-.circle-picker--small .circle-picker-menu { right: auto; width: min(300px, calc(100vw - 32px)); }
+.circle-picker--small { justify-content: space-between; margin: 0 4px -8px; }
+.circle-picker--small .circle-picker-label { font-size: 14px; color: var(--ink-2); }
+.circle-picker--small .circle-picker-box { flex: 0 1 auto; }
+.circle-picker--small .circle-picker-button { width: auto; max-width: 100%; min-height: 36px; gap: 6px; padding: 0 12px; border-width: 1px; border-radius: 999px; font-size: 14px; }
+.circle-picker--small .circle-picker-menu { left: auto; right: 0; width: min(300px, calc(100vw - 32px)); }
 
 /* The one-time "what's new" popup (components/habits/WhatsNew). */
 .review-ask { display: flex; flex-direction: column; gap: 8px; }

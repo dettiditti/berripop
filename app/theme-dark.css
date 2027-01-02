@@ -983,6 +983,7 @@ html[data-theme="dark"]:has(.app, .splash, .settings-page) .home-notice { border
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .home-notice-body { color: inherit }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .home-notice-icon { color: var(--purple-text) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .home-notice small { color: var(--ink-2) }
+html[data-theme="dark"]:has(.app, .splash, .settings-page) .circle-picker--small .circle-picker-label { color: var(--ink-2) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .circle-picker--small .circle-picker-button { border-width: 1px; border-radius: 999px }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .review-ask p { color: var(--muted) }
 html[data-theme="dark"]:has(.app, .splash, .settings-page) .review-ask-stars { color: var(--sun-text, #f5b82e) }
