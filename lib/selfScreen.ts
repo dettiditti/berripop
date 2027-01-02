@@ -5,7 +5,7 @@ import type { RelationshipState } from "./relationship/types";
 type Copy = {
   eyebrow: string; title: string; intro: string; back: string;
   tests: string; love: string; loveSub: string; attach: string; attachSub: string; snap: string; snapSub: string;
-  questions: string; saved: string; all: string;
+  questions: string; saved: string; savedSub: string; all: string; allSub: string;
   tools: string; translator: string; translatorSub: string; trigger: string; triggerSub: string; more: string; moreSub: string;
   free: string; premium: string; freeOnce: string; result: string;
 };
@@ -15,7 +15,7 @@ export const SELF_COPY: Record<"hu" | "en", Copy> = {
     eyebrow: "Tesztek, kérdések, eszközök", title: "Önismeret", intro: "Értsd meg jobban magad és a kapcsolataidat.", back: "Vissza az Önismerethez",
     tests: "Tesztek", love: "Mi a szeretetnyelved?", loveSub: "Szeretetnyelv-teszt", attach: "Hogyan kötődsz?", attachSub: "Kötődési teszt",
     snap: "Hogy vagytok most?", snapSub: "Pillanatkép a kapcsolatodról",
-    questions: "Kérdések téma szerint", saved: "Mentettek", all: "Minden kérdés",
+    questions: "Kérdések téma szerint", saved: "Mentettek", savedSub: "Amiket félretettél", all: "Minden kérdés", allSub: "Böngéssz kedvedre",
     tools: "Ha vita vagy feszültség van", translator: "Hogyan mondjam el?", translatorSub: "Kommunikációs fordító", trigger: "Mi indított be?", triggerSub: "Trigger-térkép",
     more: "Kapcsolati világ", moreSub: "Napi kérdés, minták, adataid kezelése",
     free: "Ingyenes", premium: "Premium", freeOnce: "1 ingyen", result: "Eredményed",
@@ -24,7 +24,7 @@ export const SELF_COPY: Record<"hu" | "en", Copy> = {
     eyebrow: "Tests, questions, tools", title: "Insights", intro: "Understand yourself and your relationships better.", back: "Back to Insights",
     tests: "Tests", love: "What is your love language?", loveSub: "Love language test", attach: "How do you attach?", attachSub: "Attachment test",
     snap: "How are you two now?", snapSub: "A snapshot of your relationship",
-    questions: "Questions by topic", saved: "Saved", all: "All questions",
+    questions: "Questions by topic", saved: "Saved", savedSub: "The ones you kept", all: "All questions", allSub: "Browse freely",
     tools: "When there is tension", translator: "How do I say it?", translatorSub: "Communication translator", trigger: "What set me off?", triggerSub: "Trigger map",
     more: "Relationship world", moreSub: "Daily question, patterns, your data",
     free: "Free", premium: "Premium", freeOnce: "1 free", result: "Your result",

@@ -3,14 +3,15 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Bookmark, Check, HeartHandshake, Languages, LibraryBig, Route } from "lucide-react";
 import { questThemes } from "@/lib/content";
+import type { QuestTheme } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/client";
 import type { RelationshipState } from "@/lib/relationship/types";
 import { SELF_COPY, type ExploreStart, type RelStart } from "@/lib/selfScreen";
 import { getRelationshipStateAction } from "@/lib/server/actions";
-import { BerriStill } from "../berripop/BerriVideo";
+import { BerriStill, type BerriPose } from "../berripop/BerriVideo";
 import BerripopMascot from "../berripop/BerripopMascot";
+import { RowButton } from "../Fold";
 import { useRelCopy } from "../relationship/shared";
-import ThemeGlyph from "../world/ThemeGlyph";
 import type { ScreenProps } from "./types";
 
 type Props = Pick<ScreenProps, "view" | "go" | "relationshipEnabled"> & {
@@ -19,6 +20,9 @@ type Props = Pick<ScreenProps, "view" | "go" | "relationshipEnabled"> & {
   /** Sample state for the local preview; otherwise loaded here. */
   initial?: RelationshipState;
 };
+
+/** How Berri feels about each topic. */
+const POSES: Record<QuestTheme, BerriPose> = { discover: "wonder", feel: "care", connect: "hi", recharge: "calm", grow: "celebrate" };
 
 /**
  * Önismeret: the tests, the questions by topic and the relationship tools in
@@ -84,13 +88,16 @@ export default function SelfScreen({ view, go, relationshipEnabled, openRelation
         <h2 id="self-questions" className="self-title">{c.questions}</h2>
         <div className="self-themes">
           {questThemes.map(theme => (
-            <button key={theme} type="button" className={`self-theme self-theme--${theme}`} onClick={() => openQuestions({ tab: "browse", theme })}>
-              <ThemeGlyph theme={theme} size={26} /> {d.themes[theme].name}
+            <button key={theme} type="button" className={`self-theme self-theme--${theme} lift`} onClick={() => openQuestions({ tab: "browse", theme })}>
+              <span><strong>{d.themes[theme].name}</strong><small>{d.themes[theme].tagline}</small></span>
+              <BerriStill pose={POSES[theme]} className="self-theme-berri" />
             </button>
           ))}
-          <button type="button" className="self-theme" onClick={() => openQuestions({ tab: "saved", theme: "all" })}><Bookmark size={26} aria-hidden /> {c.saved}</button>
         </div>
-        <button type="button" className="btn btn--text btn--inline self-all" onClick={() => openQuestions({ tab: "browse", theme: "all" })}><LibraryBig size={16} aria-hidden /> {c.all}</button>
+        <div className="card card--tight self-rows">
+          <RowButton icon={<Bookmark size={20} />} tone="coral" title={c.saved} sub={c.savedSub} onClick={() => openQuestions({ tab: "saved", theme: "all" })} />
+          <RowButton icon={<LibraryBig size={20} />} title={c.all} sub={c.allSub} onClick={() => openQuestions({ tab: "browse", theme: "all" })} />
+        </div>
       </section>
 
       {relationshipEnabled && (

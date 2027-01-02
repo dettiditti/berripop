@@ -3786,18 +3786,27 @@ html[data-app]:has(.berri-video--clear), html[data-app] body:has(.berri-video--c
 .self-snap > span:first-child { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .self-snap strong { font-size: 18px; }
 .self-snap small { font-size: 14px; font-weight: 700; }
-.self-themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.self-themes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .self-theme {
-  display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 78px; padding: 12px 4px; border-radius: 20px;
-  background: #fff; color: var(--ink); font-size: 14px; font-weight: 800; box-shadow: 0 6px 16px rgba(90, 60, 160, 0.07);
+  position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 158px; padding: 14px 14px 0; border-radius: 26px;
+  text-align: left; color: var(--ink); box-shadow: 0 10px 24px rgba(90, 60, 160, 0.1);
 }
-.self-theme svg { color: var(--purple); }
+.self-theme > span:first-child { display: flex; flex-direction: column; gap: 4px; }
+.self-theme strong { font-size: 17px; line-height: 1.2; }
+.self-theme small { font-size: 13px; line-height: 1.35; font-weight: 700; color: var(--ink-2); }
+.self-theme-berri { width: 84px; height: 84px; margin: auto -2px -6px auto; object-fit: contain; }
+/* The first topic is a wide card, so five topics fill the grid. */
+.self-theme:first-child { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; min-height: 124px; padding: 14px; }
+.self-theme:first-child > span:first-child { flex: 1; }
+.self-theme:first-child strong { font-size: 20px; }
+.self-theme:first-child small { font-size: 14px; }
+.self-theme:first-child .self-theme-berri { width: 104px; height: 104px; margin: 0; flex: none; }
 .self-theme:active { transform: scale(0.97); }
-.self-theme--discover { background: #fff0c2; }
-.self-theme--feel { background: #ffdcd1; }
-.self-theme--connect { background: #dff0ff; }
-.self-theme--recharge { background: #d4f6e4; }
-.self-theme--grow { background: #e9e0ff; }
+.self-theme--discover { background: linear-gradient(120deg, #ffe39a, #fff3d2); }
+.self-theme--feel { background: linear-gradient(160deg, #ffc9ba, #ffe7dd); }
+.self-theme--connect { background: linear-gradient(160deg, #bfe0ff, #e6f3ff); }
+.self-theme--recharge { background: linear-gradient(160deg, #b5efd1, #e0f9ec); }
+.self-theme--grow { background: linear-gradient(160deg, #d0bfff, #efe6ff); }
 .self-all { align-self: flex-start; min-height: 44px; }
 .self-rows { display: flex; flex-direction: column; }
 .self-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0; text-align: left; color: var(--ink); text-decoration: none; }
