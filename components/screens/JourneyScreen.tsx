@@ -1,12 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, Clock, Info, Lock, PartyPopper, RefreshCw, Sparkles, Sprout, Users } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, Clock, Info, Lock, PartyPopper, RefreshCw, Sparkles, Sprout, Trophy, Users } from "lucide-react";
 import { CHAPTERS, chapterNodes, chapterOf, chapterWeeks, journeyNodes } from "@/lib/content";
 import { didJourneyDay, journeyDaysOf, type JourneyStopState } from "@/lib/domain/rules";
 import { useI18n } from "@/lib/i18n/client";
 import { questionText, weekText, stopTitle } from "@/lib/i18n/content";
 import { goalNodes, goalQuestion } from "@/lib/journey/goal";
+import { HOME_COPY } from "@/lib/homeLayout";
+import { prefersReducedMotion } from "@/lib/motion";
+import AchievementBadge from "../AchievementBadge";
+import WeeklyRecap from "../WeeklyRecap";
+import XPProgress from "../XPProgress";
 import CirclePicker from "../circle/CirclePicker";
 import JourneyMap, { type JourneyMapDef } from "../JourneyMap";
 import { Sheet } from "../Modals";
@@ -18,8 +23,9 @@ import type { ScreenProps } from "./types";
  * built-in journey the circle walks together.
  */
 export default function JourneyScreen({ view, run, notify, go, startQuest, openQuestion, onNewCircle, journeyMode, openJourney, buildJourney, journeyBuilding, journeyTranslating }: ScreenProps) {
-  const { d, t, num, plural } = useI18n();
+  const { d, t, num, plural, locale } = useI18n();
   const j = d.journey;
+  const h = HOME_COPY[locale === "en" ? "en" : "hu"];
   const { circle, goalJourney, goalState } = view;
   const [stop, setStop] = useState<number | null>(null);
   const goalMode = !!goalJourney && !!goalState && !(circle && journeyMode === "shared");
@@ -66,6 +72,9 @@ export default function JourneyScreen({ view, run, notify, go, startQuest, openQ
 
       <button type="button" className="card card--tight path-goals-link lift" onClick={() => go("goals")}>
         <span aria-hidden><Sprout size={20} /></span> <strong>{d.navigation.goals}</strong> <ArrowRight size={17} aria-hidden />
+      </button>
+      <button type="button" className="card card--tight path-goals-link path-goals-link--sun lift" onClick={() => document.getElementById("path-progress")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" })}>
+        <span aria-hidden><Trophy size={20} /></span> <strong>{h.progress}<small className="muted">{h.progressSub}</small></strong> <ArrowDown size={17} aria-hidden />
       </button>
 
       {circle && goalJourney && (
@@ -173,6 +182,20 @@ export default function JourneyScreen({ view, run, notify, go, startQuest, openQ
         </ul>
       </details>
       <JourneyMap view={view} def={def} onOpen={open} />
+
+      <section id="path-progress" className="home-group" aria-labelledby="path-progress-title">
+        <div className="home-group-head"><h2 id="path-progress-title">{h.progress}</h2></div>
+        <section className="card progress-card">
+          <XPProgress xp={view.xp} label={`${d.dashboard.myXp} · ${num(view.xp)} XP`} />
+          {view.nextAchievement && (
+            <div className="home-next-badge">
+              <span className="shared-progress-label">{d.home.upNext}</span>
+              <AchievementBadge def={view.nextAchievement.def} unlocked={false} current={view.nextAchievement.current} />
+            </div>
+          )}
+        </section>
+        <WeeklyRecap view={view} />
+      </section>
 
       {stop && (goalMode ? <GoalStop day={stop} {...{ view, startQuest, openQuestion }} onClose={() => setStop(null)} /> : <SharedStop day={stop} {...{ view, startQuest, openQuestion }} onClose={() => setStop(null)} />)}
     </div>

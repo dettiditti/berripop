@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Lock, Pencil, Plus, X } from "lucide-react";
+import { Check, ListChecks, Lock, Pencil, Plus, X } from "lucide-react";
 import type { AccountDTO, HabitDTO } from "@/lib/domain/types";
 import { CUSTOM_ICON, CUSTOM_MAX, HABIT_ICONS, HABIT_KEYS, HABITS_COPY, cleanHabitTitle, habitLimit, popupDue, type HabitKey, type HabitPick } from "@/lib/habits";
+import { HOME_COPY } from "@/lib/homeLayout";
 import { useI18n } from "@/lib/i18n/client";
 import { hapticSuccess, hapticTap } from "@/lib/nativeBridge";
 import { checkHabitAction, saveHabitsAction, trackAction } from "@/lib/server/actions";
 import { Sheet } from "../Modals";
+import { StepRow } from "../home/StepRow";
 import UpgradePrompt from "../billing/UpgradePrompt";
 import type { Run } from "../screens/types";
 
@@ -63,32 +65,39 @@ function HabitRows({ list, onToggle }: { list: HabitDTO[]; onToggle: (h: HabitDT
   );
 }
 
-/** The "Mai szokásaim" card on Today. */
+/** The "Mai szokásaim" card on Today: one line until tapped, then the ticks. */
 export function HabitsCard({ habits, account, run }: Props) {
   const c = useCopy();
   const { list, toggle } = useTicks(habits, run);
+  const { locale } = useI18n();
+  const h = HOME_COPY[locale === "en" ? "en" : "hu"];
+  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const done = list.filter(h => h.doneToday).length;
   const all = list.length > 0 && done === list.length;
+  const names = (ticked: boolean) => list.filter(x => x.doneToday === ticked).map(x => titleOf(x, c)).join(", ");
+  const picker = editing && <HabitsPicker habits={habits} account={account} run={run} onClose={() => setEditing(false)} />;
+  if (!open || list.length === 0) {
+    const sub = list.length === 0 ? h.habitsPick : all ? c.allDone
+      : [done > 0 && `${h.habitsDone}: ${names(true)}`, `${h.habitsLeft}: ${names(false)}`].filter(Boolean).join(" · ");
+    return (
+      <>
+        <StepRow icon={<ListChecks size={20} />} tone="mint" title={h.habits} sub={sub} onOpen={() => (list.length === 0 ? setEditing(true) : setOpen(true))} />
+        {picker}
+      </>
+    );
+  }
   return (
     <section className={`card habits-card ${all ? "is-all-done" : ""}`} aria-labelledby="habits-title">
       <div className="habits-head">
-        <h2 id="habits-title">{c.title}</h2>
-        {list.length > 0 && <span className="pill habits-count">{c.progress(done, list.length)}</span>}
-        {list.length > 0 && <button type="button" className="habits-edit" onClick={() => setEditing(true)}><Pencil size={14} aria-hidden /> {c.edit}</button>}
+        <h2 id="habits-title">{h.habits}</h2>
+        <span className="pill habits-count">{c.progress(done, list.length)}</span>
+        <button type="button" className="habits-edit" onClick={() => setEditing(true)}><Pencil size={14} aria-hidden /> {c.edit}</button>
+        <button type="button" className="icon-btn" aria-label={h.collapse} onClick={() => setOpen(false)}><X size={18} /></button>
       </div>
-      {list.length === 0 ? (
-        <>
-          <p className="muted">{c.empty}</p>
-          <button type="button" className="btn btn--primary btn--block" onClick={() => setEditing(true)}><Plus size={16} /> {c.pick}</button>
-        </>
-      ) : (
-        <>
-          <HabitRows list={list} onToggle={h => void toggle(h, "card")} />
-          {all && <p className="habits-all"><strong>{c.allDone}</strong> <span className="muted">{c.allDoneBody}</span></p>}
-        </>
-      )}
-      {editing && <HabitsPicker habits={habits} account={account} run={run} onClose={() => setEditing(false)} />}
+      <HabitRows list={list} onToggle={x => void toggle(x, "card")} />
+      {all && <p className="habits-all"><strong>{c.allDone}</strong> <span className="muted">{c.allDoneBody}</span></p>}
+      {picker}
     </section>
   );
 }

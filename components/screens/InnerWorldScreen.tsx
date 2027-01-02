@@ -10,6 +10,7 @@ import { decorForBadge, deriveWorld, regionForWeek, type DecorId } from "@/lib/w
 import BerripopReaction from "../berripop/BerripopReaction";
 import Companion from "../world/Companion";
 import ThemeGlyph from "../world/ThemeGlyph";
+import { GrowthStrip } from "../world/BerriGrowth";
 import MoodCalendar from "../world/MoodCalendar";
 import { calendarMoods } from "@/lib/checkin/moodCalendar";
 import WorldScene from "../world/WorldScene";
@@ -90,6 +91,7 @@ export default function InnerWorldScreen({ view, run, notify, go, relationshipEn
       </header>
 
       <section className="card world-card">
+        <GrowthStrip growth={view.snapshot.berriGrowth} />
         <WorldScene world={world} label={sceneLabel} backdrop={stageClip} mood={justSaved ? "comforting" : moodFor[greetKey]} />
         <BerripopReaction mood={moodFor[greetKey]} message={berripopSays(d, greetKey, `${today}:${moments.length}`)} size={44} motion="none" className="world-reaction" />
         <p className="muted world-grows">{w.grows}</p>

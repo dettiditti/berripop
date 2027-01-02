@@ -627,6 +627,10 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
     covered: !!quest || !!reward || !!detail || !!streakWelcome || widgetTip,
     dayOneReminder, askReminder: offerReminder,
   };
+  const openers = {
+    openRelationship: (start: RelStart) => { go("relationship"); setRelStart(start); },
+    openQuestions: (start: ExploreStart) => { go("explore"); setExploreStart(start); },
+  };
   const questQuestion = quest ? view.question(quest.ref) : null;
   // Look-back days show the member's own earlier answers (never analysed, never sent anywhere).
   const questLookBack = quest?.context.kind === "journey"
@@ -660,7 +664,7 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
       <BottomNavigation active={tab} onChange={go} />
       <div className="app-topbar"><AccountMenu onProfile={() => go("profile")} active={tab === "profile"} /></div>
       <main className="screen" key={tab}>
-        {tab === "home" && <HomeScreen {...screenProps} />}
+        {tab === "home" && <HomeScreen {...screenProps} {...openers} />}
         {tab === "goals" && (
           <GoalsScreen
             go={go} account={snapshot.account} assessment={assessment} onAssessment={setAssessment} onResume={() => setAssessing(true)}
@@ -673,11 +677,10 @@ function AppShell({ snapshot, setSnapshot, relationshipEnabled }: { snapshot: Sn
         {tab === "self" && (
           <SelfScreen
             view={view} go={go} relationshipEnabled={relationshipEnabled}
-            openRelationship={start => { go("relationship"); setRelStart(start); }}
-            openQuestions={start => { go("explore"); setExploreStart(start); }}
+            {...openers}
           />
         )}
-        {tab === "relationship" && (relationshipEnabled ? <RelationshipScreen {...screenProps} start={relStart} /> : <HomeScreen {...screenProps} />)}
+        {tab === "relationship" && (relationshipEnabled ? <RelationshipScreen {...screenProps} start={relStart} /> : <HomeScreen {...screenProps} {...openers} />)}
         {tab === "explore" && <ExploreScreen {...screenProps} start={exploreStart} onCompose={() => setComposerOpen(true)} />}
         {tab === "circle" && (circle ? <CircleScreen {...screenProps} /> : <TogetherSetup onInvite={() => setInviteOpen("home")} onSnapshot={s => { setSnapshot(s); setTab("circle"); }} />)}
         {tab === "profile" && <ProfileScreen {...screenProps} />}

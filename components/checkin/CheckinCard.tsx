@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, HeartHandshake, NotebookPen, Pencil, Sparkles, Trash2, X } from "lucide-react";
 import { CHECKIN_NEEDS, CHECKIN_STATES, CHECKIN_TOPICS, MAX_NOTE, MAX_TOPICS, cleanCheckin, responseKeys, type CheckinNeed, type CheckinState, type CheckinTopic } from "@/lib/checkin/checkin";
 import type { CheckinDTO } from "@/lib/domain/types";
+import { HOME_COPY } from "@/lib/homeLayout";
 import { useI18n } from "@/lib/i18n/client";
 import { deleteCheckinAction, saveCheckinAction, thinkTogetherAction } from "@/lib/server/actions";
 import { useAiConsent } from "../AiConsent";
 import { crisisSignal } from "@/lib/safety/crisis";
 import { SafetyCard, SafetyLink } from "../safety/SafetyCard";
 import CalmButton from "../calm/CalmButton";
+import { StepRow } from "../home/StepRow";
 import type { Run } from "../screens/types";
 
 /** After these, "Nyugodj meg Berrivel" is offered. */
@@ -23,18 +25,30 @@ const draftOf = (c: CheckinDTO | null): Draft => ({ state: c?.state ?? null, top
 /**
  * The daily check-in on Today: three skippable steps (how you are, what's on
  * your mind, what would help), then a prepared answer. No AI, no XP, no streak.
+ * On Today it is one line until tapped (or asked for from elsewhere: `openRequest`).
  * "Think it through together" is a separate AI request the member starts.
  */
-export default function CheckinCard({ checkin, run, notify, onJournal }: {
+export default function CheckinCard({ checkin, run, notify, onJournal, openRequest = 0 }: {
   checkin: CheckinDTO | null;
   run: Run;
   notify: (m: string) => void;
   /** Opens a new journal entry starting with this text. */
   onJournal: (starter: string) => void;
+  /** Each new number opens the card. */
+  openRequest?: number;
 }) {
-  const { d, t } = useI18n();
+  const { d, t, locale } = useI18n();
+  const h = HOME_COPY[locale === "en" ? "en" : "hu"];
   const c = d.checkin;
   const [phase, setPhase] = useState<Phase>(checkin ? "done" : "intro");
+  const [open, setOpen] = useState(false);
+  const openCard = () => { setOpen(true); setPhase(p => (p === "intro" ? 1 : p)); };
+  const asked = useRef(openRequest);
+  useEffect(() => {
+    if (asked.current === openRequest) return;
+    asked.current = openRequest;
+    openCard();
+  }, [openRequest]);
   const [draft, setDraft] = useState<Draft>(() => draftOf(checkin));
   const [busy, setBusy] = useState(false);
   const [thinking, setThinking] = useState(false);
@@ -49,13 +63,13 @@ export default function CheckinCard({ checkin, run, notify, onJournal }: {
   async function finish(final: Draft) {
     if (!cleanCheckin(final)) {
       notify(c.empty);
-      setPhase(checkin ? "done" : "intro");
+      close();
       return;
     }
     setBusy(true);
     const r = await run(saveCheckinAction(final));
     setBusy(false);
-    if (r) setPhase("done");
+    if (r) { setPhase("done"); setOpen(true); }
   }
 
   async function remove() {
@@ -65,6 +79,7 @@ export default function CheckinCard({ checkin, run, notify, onJournal }: {
     if (r) {
       setDraft(draftOf(null));
       setPhase("intro");
+      setOpen(false);
       notify(c.removed);
     }
   }
@@ -79,19 +94,14 @@ export default function CheckinCard({ checkin, run, notify, onJournal }: {
     if (r?.data?.safety) setAiSafety(true);
   }
 
-  const close = () => { setDraft(draftOf(checkin)); setPhase(checkin ? "done" : "intro"); };
+  const close = () => { setDraft(draftOf(checkin)); setPhase(checkin ? "done" : "intro"); setOpen(!!checkin && open); };
   const forward = (from: 1 | 2 | 3, next: Draft = draft) => (from === 3 ? void finish(next) : setPhase((from + 1) as 2 | 3));
 
-  if (phase === "intro") {
-    return (
-      <section className="card checkin-card" aria-labelledby="checkin-title">
-        <span className="eyebrow"><HeartHandshake size={14} /> {c.eyebrow}</span>
-        <h2 id="checkin-title">{c.title}</h2>
-        <p className="muted">{c.intro}</p>
-        <SafetyLink />
-        <button type="button" className="btn btn--primary btn--block" onClick={() => setPhase(1)}>{c.start} <ArrowRight size={18} /></button>
-      </section>
-    );
+  // A possible crisis in today's note is never folded away.
+  const urgent = phase === "done" && (crisisSignal((checkin ?? draft).note) || aiSafety);
+  if ((phase === "intro" || phase === "done") && (phase === "intro" || !open) && !urgent) {
+    const line = [checkin?.state && c.states[checkin.state], checkin?.topics.map(x => c.topics[x]).join(", ")].filter(Boolean).join(" · ");
+    return <StepRow icon={<HeartHandshake size={20} />} tone="coral" title={c.title} sub={phase === "intro" ? h.checkinSub : line || c.doneTitle} onOpen={openCard} />;
   }
 
   if (phase === "done") {
@@ -101,7 +111,10 @@ export default function CheckinCard({ checkin, run, notify, onJournal }: {
     const starter = `${t(c.journalStarter, { summary: summary || c.doneTitle })}${shown.note ? `\n${shown.note}` : ""}\n\n`;
     return (
       <section className="card checkin-card" aria-labelledby="checkin-title">
-        <span className="eyebrow"><HeartHandshake size={14} /> {c.doneTitle}</span>
+        <div className="checkin-top">
+          <span className="eyebrow"><HeartHandshake size={14} /> {c.doneTitle}</span>
+          {!urgent && <button type="button" className="icon-btn" aria-label={h.collapse} onClick={() => setOpen(false)}><X size={18} /></button>}
+        </div>
         {summary && <h2 id="checkin-title" className="checkin-summary">{summary}</h2>}
         {shown.note && <p className="checkin-note">{shown.note}</p>}
         {(crisisSignal(shown.note) || aiSafety) && <SafetyCard />}
@@ -146,6 +159,7 @@ export default function CheckinCard({ checkin, run, notify, onJournal }: {
       {step === 1 && (
         <fieldset className="checkin-step">
           <legend id="checkin-q"><h2>{c.stateQuestion}</h2></legend>
+          <p className="muted checkin-hint">{c.intro}</p>
           <div className="chip-row" role="radiogroup" aria-labelledby="checkin-q">
             {CHECKIN_STATES.map(id => (
               <button key={id} type="button" role="radio" aria-checked={draft.state === id} className={`chip ${draft.state === id ? "is-active" : ""}`} onClick={() => set({ state: draft.state === id ? null : id })}>{c.states[id]}</button>
@@ -194,6 +208,7 @@ export default function CheckinCard({ checkin, run, notify, onJournal }: {
           </button>
         </span>
       </div>
+      {step === 1 && <SafetyLink />}
     </section>
   );
 }

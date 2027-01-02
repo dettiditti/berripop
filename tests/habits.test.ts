@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cleanHabitPicks, cleanHabitTitle, FREE_HABITS, HABIT_ICONS, HABIT_KEYS, HABITS_COPY, habitLimit, MAX_HABITS, popupDue } from "../lib/habits";
-import { todayCount } from "../lib/homeLayout";
+import { suggestFor, todaySteps } from "../lib/homeLayout";
 
 describe("daily habits", () => {
   it("Free keeps three, Premium more", () => {
@@ -31,9 +31,15 @@ describe("daily habits", () => {
     expect(popupDue([], null, "2026-12-13")).toBe(false);
   });
 
-  it("counts today's to-dos: the main step, the check-in and every habit", () => {
-    expect(todayCount(true, false, [{ doneToday: true }, { doneToday: false }])).toEqual({ done: 2, total: 4 });
-    expect(todayCount(false, false, [])).toEqual({ done: 0, total: 2 });
+  it("counts today's three steps, with the habits as one", () => {
+    expect(todaySteps(true, false, [{ doneToday: true }, { doneToday: false }])).toMatchObject({ habits: false, done: 1, total: 3 });
+    expect(todaySteps(true, true, [{ doneToday: true }])).toMatchObject({ habits: true, done: 3, total: 3 });
+    expect(todaySteps(false, false, [])).toMatchObject({ habits: false, done: 0, total: 3 });
+  });
+
+  it("suggests the free test not taken yet, then the questions", () => {
+    const s = (love: boolean, attach: boolean, enabled = true) => suggestFor({ enabled, loveLanguage: love ? {} : null, attachment: attach ? {} : null } as never);
+    expect([s(false, false), s(true, false), s(false, true), s(true, true), s(false, false, false), suggestFor(null)]).toEqual(["love", "attach", "love", "questions", "questions", "questions"]);
   });
 
   it("has an icon and both languages for every ready habit", () => {

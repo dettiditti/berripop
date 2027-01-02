@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Crown, Heart, Lock, LogOut, MessageCircle, Route, ShieldCheck, Trash2, Trophy, UserMinus, UserPlus } from "lucide-react";
+import { Crown, Heart, Lock, LogOut, MessageCircle, Route, ShieldCheck, Sparkles, Trash2, Trophy, UserMinus, UserPlus } from "lucide-react";
 import { milestoneDefs } from "@/lib/domain/rules";
 import { useI18n } from "@/lib/i18n/client";
 import {
@@ -17,7 +17,7 @@ import TogetherCard from "../circle/TogetherCard";
 import type { ScreenProps } from "./types";
 
 export default function CircleScreen({ view, run, notify, go, openQuestion, onInvite, onNewCircle, openJourney }: ScreenProps) {
-  const { d, t } = useI18n();
+  const { d, t, num } = useI18n();
   const c = d.circle;
   const { circle, facts } = view;
   const [name, setName] = useState(circle?.name ?? "");
@@ -65,6 +65,24 @@ export default function CircleScreen({ view, run, notify, go, openQuestion, onIn
         </ul>
         {notes.canSend && <button type="button" className="btn btn--primary btn--block" onClick={() => notes.openComposer()}>💌 {d.notes.sendCta}</button>}
         <button className="btn btn--coral btn--block" onClick={onInvite}><UserPlus size={18} /> {circle.members.length > 1 ? c.invite : d.partnerInvite.cta}</button>
+      </section>
+
+      <section className="card stack-sm">
+        <span className="eyebrow">{d.dashboard.progressTitle}</span>
+        {circle.members.length > 1 && <p className="muted">{t(d.today.dailyCircle, { done: circle.daily.completedBy.length, total: circle.members.length })}</p>}
+        <div className="shared-progress">
+          <span className="shared-progress-icon"><Sparkles size={18} /></span>
+          <div className="shared-progress-body">
+            <span className="shared-progress-label">{d.dashboard.circleXp}</span>
+            <strong>{num(circle.xp.circle)} XP</strong>
+            {circle.members.length < 2 ? <small className="muted">{d.dashboard.soloMilestones}</small> : view.nextMilestone ? (
+              <>
+                <small className="muted">{d.dashboard.nextMilestone}: {d.gamification.milestones[view.nextMilestone.id].title}</small>
+                <div className="bar bar--thin tone-coral"><span style={{ width: `${(view.nextMilestone.current / view.nextMilestone.target) * 100}%` }} /></div>
+              </>
+            ) : <small className="muted">{d.dashboard.allMilestones}</small>}
+          </div>
+        </div>
       </section>
 
       <TogetherCard key={circle.id} circle={circle} account={view.snapshot.account} today={view.today} run={run} notify={notify} />

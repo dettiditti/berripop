@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, CalendarHeart, Check, Clock, Compass, HeartHandshake, Lightbulb, Lock, NotebookPen, Sparkles, Sprout, UserPlus, Users } from "lucide-react";
-import { chapterNodes, chapterOf, journeyNodes } from "@/lib/content";
+import { ArrowRight, CalendarHeart, Check, Clock, Compass, HeartHandshake, Lock, NotebookPen, Sparkles, Sprout } from "lucide-react";
+import { journeyNodes } from "@/lib/content";
 import { berripopSays, type MessageKey } from "@/lib/berripop-messages";
 import { pathStartsToday, recommendNext } from "@/lib/domain/next";
 import { didJourneyDay } from "@/lib/domain/rules";
@@ -11,10 +11,9 @@ import { useI18n } from "@/lib/i18n/client";
 import type { AccountDTO } from "@/lib/domain/types";
 import { questionText, stopTitle } from "@/lib/i18n/content";
 import { getRelationshipStateAction, trackAction } from "@/lib/server/actions";
-import { goalNodes, goalRef } from "@/lib/journey/goal";
+import { goalRef } from "@/lib/journey/goal";
 import type { Meal } from "@/lib/berriHunger";
 import { prefersReducedMotion } from "@/lib/motion";
-import AchievementBadge from "../AchievementBadge";
 import AdventCard from "../AdventCard";
 import BerriGrowth from "../world/BerriGrowth";
 import UpgradePrompt from "../billing/UpgradePrompt";
@@ -25,28 +24,23 @@ import TomorrowTeaser from "../TomorrowTeaser";
 import { doneToday, inFirstDays, isFirstDay } from "@/lib/domain/dayOne";
 import DayOneCard, { type DayOnePath } from "../DayOneCard";
 import { isNativeApp } from "@/lib/native";
-import RelationshipHomeCard from "../relationship/RelationshipHomeCard";
-import CalmButton from "../calm/CalmButton";
 import { HabitsCard, HabitsPopup } from "../habits/Habits";
 import WhatsNew from "../habits/WhatsNew";
 import ReviewAsk from "../ReviewAsk";
-import { HOME_GROUPS, todayCount } from "@/lib/homeLayout";
+import { HOME_COPY, todaySteps } from "@/lib/homeLayout";
 import CheckinCard from "../checkin/CheckinCard";
-import Feed from "../Feed";
 import AnswerArrived from "../circle/AnswerArrived";
 import CirclePicker from "../circle/CirclePicker";
 import CircleKindAsk from "../circle/CircleKindAsk";
-import StarChip from "../StarChip";
 import ThemeToggle from "../ThemeToggle";
-import StreakIndicator from "../StreakIndicator";
 import ThemeGlyph from "../world/ThemeGlyph";
 import BerriHome from "../world/BerriHome";
-import WeeklyRecap from "../WeeklyRecap";
-import XPProgress from "../XPProgress";
 import GiftCard from "../GiftCard";
 import PremiumShare from "../billing/PremiumShare";
 import { canShare } from "@/lib/billing/share";
-import { useNotes } from "../notes/NotesLayer";
+import { DayStep } from "../home/StepRow";
+import HomeCards from "../home/HomeCards";
+import type { ExploreStart, RelStart } from "@/lib/selfScreen";
 import type { ScreenProps } from "./types";
 
 /** Chooses Berripop's line from real state only. */
@@ -73,16 +67,15 @@ function Avatar({ name, tone = "purple", done }: { name: string; tone?: string; 
 
 const TONES = ["purple", "coral", "mint", "sky", "sun"];
 
-/** Today ("Ma"): one recommended step first, the other options in one row, then progress and the circle. */
-export default function HomeScreen({ view, run, notify, go, startQuest, openQuestion, onInvite, onNewCircle, openJourney, assessmentStatus, openAssessment, journeyBuilding, writeInJournal, covered, relationshipEnabled, dayOneReminder = "na", askReminder }: ScreenProps) {
-  const { d, t, num, plural, locale } = useI18n();
+/** Today ("Ma"): Berri's world, the day's three steps, then two picture cards. Progress lives on Utam, the circle on Együtt. */
+export default function HomeScreen({ view, run, notify, go, startQuest, openQuestion, onInvite, onNewCircle, assessmentStatus, openAssessment, journeyBuilding, writeInJournal, covered, relationshipEnabled, dayOneReminder = "na", askReminder, openRelationship, openQuestions }: ScreenProps & { openRelationship: (start: RelStart) => void; openQuestions: (start: ExploreStart) => void }) {
+  const { d, t, plural, locale } = useI18n();
   const h = d.dashboard;
   const td = d.today;
   const { circle } = view;
   const key = greetingKey(view);
   const daily = view.dailyQuestion;
   const members = circle?.members ?? [];
-  const notes = useNotes();
   // Members who shared today's answer that this member has not answered yet (its words stay locked).
   const waiting = view.dailyRef ? view.sharedFor(view.dailyRef).filter(a => a.locked) : [];
   const together = members.length > 1;
@@ -98,15 +91,15 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
   const own = goal && view.goalState ? { state: view.goalState, done: goal.done, title: (n: number) => goal.days.find(x => x.day === n)?.title ?? "" } : null;
   const jState = own?.state ?? view.journey;
   const jNext = jState.next;
-  // Progress within the current chapter (a goal journey is one chapter of 21 days).
-  const chapter = own ? 1 : chapterOf(jNext?.day ?? journeyNodes.length);
-  const jNodes = own ? goalNodes : chapterNodes(chapter);
-  const jDone = jNodes.filter(n => (own?.done ?? view.myJourney)[n.day]).length;
   const startJourneyDay = (day: number) =>
     own ? startQuest(goalRef(goal!.id, day), { kind: "goal", day }) : startQuest(view.journeyRef(day), { kind: "journey", day });
 
   // Feeding Berri: today's question (or the next journey day), the check-in card, or a moment in the inner world.
-  const toCheckin = () => document.getElementById("home-checkin")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  const [checkinRequest, setCheckinRequest] = useState(0);
+  const toCheckin = () => {
+    setCheckinRequest(n => n + 1);
+    document.getElementById("home-checkin")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  };
   // Tomorrow's stop once today's is done: something to come back for.
   // A day done today with an easier question: its own, deeper question is offered, never required.
   const doneTodayDay = own ? null : journeyNodes.find(n => view.myJourney[n.day] === view.today)?.day ?? null;
@@ -114,7 +107,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
   const deeperQ = deeperRef ? view.question(deeperRef) : null;
   const tomorrow = jNext && jState.doneToday ? { day: jNext.day, title: own ? own.title(jNext.day) : stopTitle(view, jNext.day, d) } : null;
   // The treasure chest lives in the inner world: go there and bring it into view once it is on screen.
-  const openChest = (from = "chip") => {
+  const openChest = (from = "home") => {
     void trackAction("chest_opened", from).catch(() => {});
     go("world");
     scrollToId("chest");
@@ -140,9 +133,9 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
   const [native, setNative] = useState(false);
   useEffect(() => setNative(isNativeApp(navigator.userAgent)), []);
 
-  const g = HOME_GROUPS[locale === "en" ? "en" : "hu"];
+  const g = HOME_COPY[locale === "en" ? "en" : "hu"];
   const habits = view.snapshot.progress.habits ?? [];
-  const todo = todayCount(doneToday(view), !!view.snapshot.progress.checkin, habits);
+  const todo = todaySteps(doneToday(view), !!view.snapshot.progress.checkin, habits);
 
   return (
     <div className="stack">
@@ -151,7 +144,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
           <span className="eyebrow">{td.eyebrow}</span>
           <h1>{view.snapshot.me.name ? t(td.titleNamed, { name: view.snapshot.me.name }) : td.title}</h1>
         </div>
-        <div className="home-chips"><ThemeToggle /><StreakIndicator streak={view.streak} /><StarChip wardrobe={view.snapshot.wardrobe} onOpen={() => openChest()} /></div>
+        <div className="home-chips"><ThemeToggle /></div>
       </header>
 
       {/* News from the other person comes before everything else, and only until it is opened. */}
@@ -184,7 +177,9 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
       <HabitsPopup habits={habits} account={view.snapshot.account} today={view.today} run={run} name={view.snapshot.me.name} holdIntro={firstDay} />
 
       <section className="home-group" aria-labelledby="home-today-title">
-        <div className="home-group-head"><h2 id="home-today-title">{g.today}</h2><span className="pill">{g.todayCount(todo.done, todo.total)}</span></div>
+        <div className="home-group-head"><h2 id="home-today-title">{g.steps}</h2><span className="pill">{g.stepsCount(todo.done, todo.total)}</span></div>
+        <ol className="day-steps">
+        <DayStep done={todo.main}>
         <section className="quest-card" aria-labelledby="next-title">
           {step.kind === "daily" && daily && view.dailyRef ? (
             <>
@@ -273,14 +268,17 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
           )}
         </section>
 
-        {circle && !firstDay && <CircleKindAsk key={circle.id} circle={circle} run={run} notify={notify} />}
-
-        <div id="home-checkin" className="home-checkin-anchor">
-          <CheckinCard checkin={view.snapshot.progress.checkin} run={run} notify={notify} onJournal={writeInJournal} />
-        </div>
-
-        <HabitsCard habits={habits} account={view.snapshot.account} today={view.today} run={run} />
+        </DayStep>
+        <DayStep id="home-checkin" done={todo.checkin}>
+          <CheckinCard checkin={view.snapshot.progress.checkin} run={run} notify={notify} onJournal={writeInJournal} openRequest={checkinRequest} />
+        </DayStep>
+        <DayStep done={todo.habits}>
+          <HabitsCard habits={habits} account={view.snapshot.account} today={view.today} run={run} />
+        </DayStep>
+        </ol>
       </section>
+
+      {circle && !firstDay && <CircleKindAsk key={circle.id} circle={circle} run={run} notify={notify} />}
 
       {/* One card for right now: only the first of these that has something to say is shown (the rest render nothing or are hidden by CSS). */}
       <div className="home-now">
@@ -290,83 +288,7 @@ export default function HomeScreen({ view, run, notify, go, startQuest, openQues
         <ReviewAsk activeDates={view.facts.myActiveDates} doneToday={doneToday(view)} today={view.today} />
       </div>
 
-      <section className="home-group" aria-labelledby="home-tools-title">
-        <div className="home-group-head"><h2 id="home-tools-title">{g.tools}</h2></div>
-        <nav className="home-tools" aria-label={g.tools}>
-          <CalmButton from="home" tile />
-          <button type="button" className="card home-tool lift" onClick={() => go("journal")}><NotebookPen size={20} aria-hidden /> {td.choiceJournal}</button>
-          <button type="button" className="card home-tool lift" onClick={() => go("goals")}><Sprout size={20} aria-hidden /> {d.navigation.goals}</button>
-          <button type="button" className="card home-tool lift" onClick={() => go("self")}><Lightbulb size={20} aria-hidden /> {d.navigation.self}</button>
-        </nav>
-      </section>
-
-      <section className="home-group" aria-labelledby="home-growth-title">
-        <div className="home-group-head"><h2 id="home-growth-title">{g.growth}</h2></div>
-        <button type="button" className="card home-journey lift" onClick={() => openJourney(own ? "own" : circle ? "shared" : "own")}>
-          <span className="eyebrow">{own ? <><Sprout size={13} /> {d.journey.eyebrowGoals}</> : <><Compass size={13} /> {t(d.journey.chapterLabel, { n: chapter })} · {d.journey.chapters[chapter - 1]}</>}</span>
-          <span className="home-journey-row">
-            <strong>{jNext ? (own ? own.title(jNext.day) : stopTitle(view, jNext.day, d)) : h.journeyDone}</strong>
-            <small className="muted">{t(td.journeyProgress, { done: jDone, total: jNodes.length })}</small>
-          </span>
-          <span className="bar bar--thin tone-mint"><span style={{ width: `${(jDone / jNodes.length) * 100}%` }} /></span>
-        </button>
-
-        {relationshipEnabled && <RelationshipHomeCard onOpen={() => go("relationship")} />}
-
-        <section className="card progress-card">
-          <span className="eyebrow">{td.progressTitle}</span>
-          <XPProgress xp={view.xp} label={`${h.myXp} · ${num(view.xp)} XP`} />
-          {view.nextAchievement && (
-            <div className="home-next-badge">
-              <span className="shared-progress-label">{d.home.upNext}</span>
-              <AchievementBadge def={view.nextAchievement.def} unlocked={false} current={view.nextAchievement.current} />
-            </div>
-          )}
-        </section>
-
-        <WeeklyRecap view={view} />
-
-      </section>
-
-      {circle ? (
-        <section className="card together-card stack-sm" aria-labelledby="together-title">
-          <span className="eyebrow"><Users size={13} /> {d.navigation.circle}</span>
-          <div className="together-card-head">
-            <h2 id="together-title">{circle.name}</h2>
-            <div className="member-stack" aria-label={members.map(m => m.name).join(", ")}>
-              {members.map(m => <Avatar key={m.id} name={m.name || d.common.you} tone={memberTone(m.id)} />)}
-              <button className="avatar avatar--sm avatar--add" onClick={onInvite} aria-label={h.invite}><UserPlus size={14} /></button>
-            </div>
-          </div>
-          {step.kind !== "daily" && together && <p className="muted">{t(td.dailyCircle, { done: circle.daily.completedBy.length, total: members.length })}</p>}
-          {!together && <p className="muted">{h.soloHint}</p>}
-          <div className="shared-progress">
-            <span className="shared-progress-icon"><Sparkles size={18} /></span>
-            <div className="shared-progress-body">
-              <span className="shared-progress-label">{h.circleXp}</span>
-              <strong>{num(circle.xp.circle)} XP</strong>
-              {!together ? <small className="muted">{h.soloMilestones}</small> : view.nextMilestone ? (
-                <>
-                  <small className="muted">{h.nextMilestone}: {d.gamification.milestones[view.nextMilestone.id].title}</small>
-                  <div className="bar bar--thin tone-coral"><span style={{ width: `${(view.nextMilestone.current / view.nextMilestone.target) * 100}%` }} /></div>
-                </>
-              ) : <small className="muted">{h.allMilestones}</small>}
-            </div>
-          </div>
-          {circle.feed.length > 0 && <Feed view={view} events={circle.feed.slice(0, 3)} onOpen={openQuestion} />}
-          {!together && <button type="button" className="btn btn--coral btn--block" onClick={onInvite}><UserPlus size={16} /> {d.partnerInvite.cta}</button>}
-          {notes.canSend && <button type="button" className="btn btn--primary btn--block" onClick={() => notes.openComposer()}>💌 {d.notes.sendCta}</button>}
-          <button type="button" className="btn btn--text btn--block" onClick={() => go("circle")}>{td.togetherOpen} <ArrowRight size={16} /></button>
-        </section>
-      ) : (
-        <section className="card together-card stack-sm" aria-labelledby="together-title">
-          <span className="eyebrow"><Users size={13} /> {d.navigation.circle}</span>
-          <h2 id="together-title">{td.togetherTitle}</h2>
-          <p className="muted">{td.togetherBody}</p>
-          <button className="btn btn--coral btn--block" onClick={onInvite}><UserPlus size={16} /> {d.partnerInvite.cta}</button>
-          <button className="btn btn--text btn--sm" onClick={() => go("circle")}>{d.partnerInvite.haveCode}</button>
-        </section>
-      )}
+      <HomeCards memberId={view.me.id} relationshipEnabled={relationshipEnabled} openRelationship={openRelationship} openQuestions={openQuestions} />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { addDays } from "@/lib/dates";
 import { appetiteOf, MEALS_PER_DAY, type Hunger, type Meal } from "@/lib/berriHunger";
 import { SPROUT_EAT_MS, stageArt, stageScene } from "@/lib/berriGrowth";
 import type { View } from "@/lib/domain/view";
+import { HOME_COPY } from "@/lib/homeLayout";
 import { useI18n } from "@/lib/i18n/client";
 import { hapticSuccess, widgetUpdate } from "@/lib/nativeBridge";
 import { trackAction } from "@/lib/server/actions";
@@ -19,6 +20,7 @@ import { GrowthStrip } from "./BerriGrowth";
 import SurpriseBox from "./SurpriseBox";
 import WorldScene from "./WorldScene";
 import { Sheet } from "../Modals";
+import StreakIndicator from "../StreakIndicator";
 
 const MOOD: Record<Hunger, BerripopMood> = { full: "proud", peckish: "curious", hungry: "encouraging", missing: "happy" };
 /**
@@ -86,8 +88,9 @@ function noteStarterShown() {
 }
 
 export default function BerriHome({ view, onWorld, onChest, onFeed, fullMessage, covered = false }: { view: View; onWorld: () => void; onChest?: (from?: string) => void; onFeed: (meal: Meal) => void; fullMessage?: string; covered?: boolean }) {
-  const { d, t } = useI18n();
+  const { d, t, locale } = useI18n();
   const b = d.berriHome;
+  const h = HOME_COPY[locale === "en" ? "en" : "hu"];
   const appetite = useAppetite(view);
   const world = useMemo(() => deriveWorld(view, view.snapshot.progress.moments), [view]);
   const eaten = new Set(appetite.mealsToday);
@@ -148,19 +151,18 @@ export default function BerriHome({ view, onWorld, onChest, onFeed, fullMessage,
 
   return (
     <section className={`card berri-home is-${appetite.hunger} ${feeding ? "is-feeding" : ""}`} aria-labelledby="berri-home-title">
-      <GrowthStrip growth={view.snapshot.berriGrowth} />
+      {/* Only while Berri is still growing; the full size is shown in Berri's world. */}
+      {view.snapshot.berriGrowth?.next && <GrowthStrip growth={view.snapshot.berriGrowth} />}
+      <div className="berri-home-stage">
+      <StreakIndicator streak={view.streak} />
       <button type="button" className="berri-home-world" onClick={onWorld} aria-label={b.open}>
         <WorldScene world={world} label={d.innerWorld.homeBody} compact backdrop={stageClip} mood={MOOD[appetite.hunger]} berri={<BerriStill key={`${pose}-${replay}`} pose={pose} wear={wear} art={view.snapshot.berriGrowth ? stageArt(view.snapshot.berriGrowth.stage, pose) : null} className={`world-berri-video${floating ? " is-floating" : ""}`} />} />
         <span className="berri-home-open pill">{b.open} <ArrowRight size={14} aria-hidden /></span>
       </button>
+      </div>
       <h2 id="berri-home-title" className="sr-only">{b.eyebrow}</h2>
       <BerripopSpeechBubble tail="top">
         {feeding ? b.yum : appetite.hunger === "full" && fullMessage ? fullMessage : b.hunger[appetite.hunger]}
-        {!feeding && !full && (
-          <button type="button" className="btn btn--primary btn--sm berri-feed-cta" onClick={() => setFeedOpen(true)}>
-            <Star size={15} fill="currentColor" aria-hidden /> {b.feedCta}
-          </button>
-        )}
       </BerripopSpeechBubble>
       {feedOpen && (
         <Sheet title={b.feedLabel} kicker={b.feedKicker} onClose={() => setFeedOpen(false)}>
@@ -176,27 +178,32 @@ export default function BerriHome({ view, onWorld, onChest, onFeed, fullMessage,
               );
             })}
           </div>
+          <p className="muted berri-feed-note">{b.bitesHint}</p>
+          <details className="berri-home-how">
+            <summary><Info size={15} aria-hidden /> {b.howTitle}</summary>
+            <ul>{[b.intro, ...b.how].map(line => <li key={line}>{line}</li>)}</ul>
+          </details>
         </Sheet>
       )}
-      {/* Today's bites and the treasure chest together: every bite is a star for the chest. */}
-      <button type="button" className="berri-bites" onClick={() => onChest?.("home")} disabled={!onChest} aria-label={`${full ? b.bitesFull : t(b.bites, { n: bites, total: MEALS_PER_DAY })}. ${b.chest}`}>
-        <span className="berri-bites-stars" aria-hidden>
-          {Array.from({ length: MEALS_PER_DAY }, (_, i) => (
-            <i key={i} className={`${i < bites ? "is-on" : ""} ${feeding && i === bites - 1 ? "is-new" : ""}`}>
-              <Star size={18} strokeWidth={2.2} fill={i < bites ? "currentColor" : "none"} />
-            </i>
-          ))}
-        </span>
-        <span className="berri-bites-text" aria-live="polite">
-          <strong>{full ? b.bitesFull : t(b.bites, { n: bites, total: MEALS_PER_DAY })}</strong>
-          <span>{starterHint ? b.starter.hint : b.bitesHint}</span>
-        </span>
-        {onChest && (
-          <span className="berri-bites-chest">
-            <Gift size={16} strokeWidth={2.4} aria-hidden /> {view.snapshot.wardrobe?.balance ?? 0} <ArrowRight size={15} aria-hidden />
+      {starterHint && <p className="berri-starter-hint">{b.starter.hint}</p>}
+      {/* Today's bites (every bite is a star) and the treasure chest the stars go into. */}
+      <div className="berri-home-actions">
+        <button type="button" className={`berri-bites ${full ? "is-full" : ""}`} onClick={() => setFeedOpen(true)} aria-label={`${full ? b.bitesFull : `${h.feed}. ${t(b.bites, { n: bites, total: MEALS_PER_DAY })}`}`}>
+          <span className="berri-bites-stars" aria-hidden>
+            {Array.from({ length: MEALS_PER_DAY }, (_, i) => (
+              <i key={i} className={`${i < bites ? "is-on" : ""} ${feeding && i === bites - 1 ? "is-new" : ""}`}>
+                <Star size={17} strokeWidth={2.2} fill={i < bites ? "currentColor" : "none"} />
+              </i>
+            ))}
           </span>
+          {!full && <strong>{h.feed}</strong>}
+        </button>
+        {onChest && (
+          <button type="button" className="berri-chest" onClick={() => onChest("home")}>
+            <Gift size={17} strokeWidth={2.4} aria-hidden /> <strong>{h.chest} · {view.snapshot.wardrobe?.balance ?? 0}</strong>
+          </button>
         )}
-      </button>
+      </div>
       {starterCard && onChest && (
         <div className="berri-starter">
           <p className="berri-starter-title">{t(b.starter.title, { n: STARTER_STARS })}</p>
@@ -205,10 +212,6 @@ export default function BerriHome({ view, onWorld, onChest, onFeed, fullMessage,
         </div>
       )}
       {w?.surprise && <SurpriseBox today={view.today} surprise={w.surprise} />}
-      <details className="berri-home-how">
-        <summary><Info size={15} aria-hidden /> {b.howTitle}</summary>
-        <ul>{[b.intro, ...b.how].map(line => <li key={line}>{line}</li>)}</ul>
-      </details>
       {treat && <BerriTreat clip={sprout ? stageScene("sprout", "eat", world.scene) : null} onDone={() => setTreat(false)} />}
     </section>
   );
