@@ -54,13 +54,14 @@ export default function CircleScreen({ view, run, notify, go, startQuest, openQu
 
   return (
     <div className="stack">
-      <CirclePicker view={view} run={run} onNew={onNewCircle} />
       <header className="page-head">
         <div>
           <span className="eyebrow">{alone ? g.aloneEyebrow : c.eyebrow}</span>
           <h1>{circle.name}</h1>
         </div>
       </header>
+      {/* Under the title: the top right corner belongs to the account button. */}
+      <CirclePicker small view={view} run={run} onNew={onNewCircle} />
 
       {circle.details && !alone && <CounterStrip circle={circle} today={view.today} onOpen={() => openFold("circle-counters")} onAdd={() => openFold("circle-counters")} />}
 

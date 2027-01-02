@@ -13,7 +13,7 @@ import { useCircleNews } from "./useCircleNews";
  * "Válassz kört:" for members of two or more circles; nothing for everyone
  * else. The dot says another circle has an unread answer.
  */
-export default function CirclePicker({ view, run, onNew, small = false }: { view: View; run: Run; onNew: () => void; /** A quiet line with a small pill (Ma) instead of a full-width field. */ small?: boolean }) {
+export default function CirclePicker({ view, run, onNew, small = false }: { view: View; run: Run; onNew: () => void; /** A quiet line with a small pill (Ma, Együtt) instead of a full-width field. */ small?: boolean }) {
   const { d } = useI18n();
   const c = d.circlePicker;
   const [open, setOpen] = useState(false);
